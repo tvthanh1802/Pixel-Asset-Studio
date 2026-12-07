@@ -65,3 +65,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Hồ sơ nhân vật: lưu tên, mô tả, bảng màu và ảnh tham chiếu local, lập portrait + walk từ cùng mô tả. Ảnh tham chiếu chưa gửi qua API.
 - Ghép bản đồ: chọn tileset đã có ảnh, tô lưới 8×8, cảnh báo cạnh pixel khác nhau (chỉ tham khảo); xuất TileSet .tres gồm từng tile độc lập, chưa thiết lập terrain/collision.
 - Timeline: chỉnh FPS 1–30, đổi thứ tự frame theo hoán vị, xem 4 hướng và onion skin, GIF, lưu thứ tự cho SpriteFrames. Chưa có timeline kéo thả hoặc nhân bản frame. Windows và Godot importer thực tế chưa kiểm chứng.
+
+## V1.7–V2.0 — Asset Factory
+- Factory catalog: 755 sheet, 10.256 ô asset/frame, gồm catalog cũ, 60 hồ sơ vai trò nhân vật, chân dung, 8 kiểu animation và địa hình theo biome. Đây là kế hoạch, không phải ảnh đã tạo.
+- Hàng đợi chỉ lấy sheet pending trong danh sách đang lọc; chọn số sheet cho mỗi lượt (mặc định tối đa 10). Dừng sau ảnh hiện tại; lỗi dừng lượt chạy, không tự thử lại.
+- Sidebar cuộn được; giữ nguyên workspace SQLite.
+- Kiểm tra dự án Godot: chọn thư mục chứa project.godot, xem số đường dẫn tồn tại, thiếu, xung đột với ảnh review; có thể lưu JSON. Không sửa dự án. Đường dẫn đã có nhưng chưa có ảnh review chỉ được ghi nhận là tồn tại, chưa xác minh nội dung.
+- ComfyUI local: chạy ComfyUI tại 127.0.0.1:8188; chuẩn bị model và workflow tạo atlas của bạn. Đặt đúng một marker `{{PROMPT}}` trong positive prompt, xuất workflow dạng API JSON (không phải JSON giao diện), cấu hình Save Image trả đúng một ảnh. Trong Studio chọn ComfyUI, bấm Workflow và chọn JSON, sau đó chạy sheet. Ảnh được xử lý qua cùng pipeline import/QC như Muse. Không cần khóa Muse ở chế độ local. Workflow và model cần được kiểm tra thực tế; timeout không hủy job trên ComfyUI, hãy xem history trước khi thử lại.

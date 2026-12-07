@@ -122,3 +122,37 @@ class TestPlanner(unittest.TestCase):
             txt=sprite_frames(r.get(s["id"])[1])
             self.assertIn('"speed": 12.0',txt);self.assertIn('ExtResource("4")',txt)
             r.db.close()
+
+class TestFactory(unittest.TestCase):
+    def test_factory_idempotence(self):
+        from factory import factory_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);p=factory_plan();r.load_plan(p);r.load_plan(p)
+            self.assertEqual(len(r.rows()),len(p))
+            self.assertGreaterEqual(sum(len(s["cells"]) for s in p),10_000)
+            r.db.close()
+
+    def test_project_audit(self):
+        from factory import audit_project
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(Path(d)/"work")
+            r.load_plan([dict(id="audit",rows=1,cols=2,width=16,height=16,cells=[dict(name="a",path="assets/sprites/a.png"),dict(name="b",path="assets/sprites/b.png")])])
+            b=io.BytesIO();Image.new("RGBA",(32,16),"red").save(b,format="PNG")
+            r.ingest("audit",b.getvalue())
+            p=Path(d)/"game";p.mkdir();(p/"project.godot").touch()
+            self.assertEqual(audit_project(r,p)["missing"],2)
+            target=p/"assets/sprites/a.png";target.parent.mkdir(parents=True);target.write_bytes(b"existing")
+            self.assertEqual(audit_project(r,p)["conflicts"],1)
+            self.assertEqual(target.read_bytes(),b"existing")
+            r.db.close()
+
+    def test_workflow_marker(self):
+        from providers import prepare_workflow
+        from planner import portrait_plan
+        spec=portrait_plan("Hero","green")[0]
+        graph={"1":{"class_type":"CLIPTextEncode","inputs":{"text":"{{PROMPT}}"}}}
+        result=prepare_workflow(graph,spec)
+        self.assertNotEqual(result,graph)
+        self.assertEqual(graph["1"]["inputs"]["text"],"{{PROMPT}}")
+        graph["1"]["inputs"]["text"]="{{PROMPT}} {{PROMPT}}"
+        with self.assertRaises(ValueError):prepare_workflow(graph,spec)

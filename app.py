@@ -6,6 +6,8 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from factory import factory_plan, audit_project
+from providers import generate_comfy, prepare_workflow
 from visual import gallery, editor
 from advanced_ui import character_window, world_window, timeline_window
 from ui import theme, BG, PANEL, INK, MUTED, STATES
@@ -16,11 +18,12 @@ class App:
         self.root=root
         self.registry=Registry(Path(__file__).parent/"workspace")
         self.busy=False
-        root.title("Pixel Asset Studio V1.0 · Bright Cozy")
+        root.title("Pixel Asset Studio V2.0 · Bright Cozy")
         root.geometry("1380x840")
         root.minsize(1000,680)
         theme(root)
         self.actions=[]
+        self.provider=tk.StringVar(value="Muse");self.workflow=None
         self.search=tk.StringVar();self.filter=tk.StringVar(value="Tất cả")
         self.status=tk.StringVar(value="Sẵn sàng")
         self.selection_title=tk.StringVar(value="Chọn một atlas")
@@ -29,16 +32,23 @@ class App:
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
         ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
-        ttk.Label(header,text="PixelFantasy  ·  Bright Cozy  ·  V1.0",style="Muted.TLabel").pack(side="right")
-        nav=ttk.Frame(shell,style="Panel.TFrame",padding=12);nav.grid(row=1,column=0,sticky="ns",padx=(0,12))
+        ttk.Label(header,text="PixelFantasy  ·  Bright Cozy  ·  V2.0",style="Muted.TLabel").pack(side="right")
+        nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
+        canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
+        scroll=ttk.Scrollbar(nav_shell,orient="vertical",command=canvas.yview)
+        canvas.configure(yscrollcommand=scroll.set);scroll.pack(side="right",fill="y");canvas.pack(side="left",fill="y",expand=True)
+        nav=ttk.Frame(canvas,style="Panel.TFrame",padding=10)
+        win=canvas.create_window(0,0,window=nav,anchor="nw")
+        nav.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>",lambda e:canvas.itemconfigure(win,width=e.width))
         def group(title,items):
             ttk.Label(nav,text=title,style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(10,4))
             for label,cmd in items:
                 b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
-        group("01  KẾ HOẠCH",[("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Phiên bản mới",self.revision)])
+        group("01  KẾ HOẠCH",[("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Phiên bản mới",self.revision)])
         group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Tileset",self.tileset),("Ghép bản đồ",self.world)])
         group("03  XỬ LÝ",[("Nhập ảnh có sẵn",self.ingest),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Xem animation",self.play)])
-        group("04  XUẤT GAME",[("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
+        group("04  XUẤT GAME",[("Kiểm tra dự án",self.audit),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
         main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
         metrics=ttk.Frame(main);metrics.grid(row=0,column=0,sticky="ew",pady=(0,12))
         self.metrics={}
@@ -53,6 +63,8 @@ class App:
             b=ttk.Button(toolbar,text=label,command=cmd,style=sty);b.pack(side="left",padx=(0,6))
             if cmd==self.stop:self.stop_button=b
             else:self.actions.append(b)
+        ttk.Combobox(toolbar,textvariable=self.provider,values=["Muse","ComfyUI"],state="readonly",width=9).pack(side="right")
+        b=ttk.Button(toolbar,text="Workflow",command=self.select_workflow);b.pack(side="right");self.actions.append(b)
         pane=ttk.Panedwindow(main,orient="horizontal");pane.grid(row=2,column=0,sticky="nsew")
         left=ttk.Frame(pane,style="Panel.TFrame",padding=10);right=ttk.Frame(pane,style="Panel.TFrame",padding=12);pane.add(left,weight=2);pane.add(right,weight=3)
         ttk.Label(left,text="Thư viện atlas",style="Title.TLabel").pack(anchor="w",pady=(0,8))
@@ -106,6 +118,26 @@ class App:
         state=self.registry.get(self.selected())[0]["status"] if self.tree.selection() else ""
         self.approve_button.configure(state="normal" if state=="review" and not self.busy else "disabled")
         self.export_button.configure(state="normal" if state=="approved" and not self.busy else "disabled")
+    def factory(self):
+        def run():
+            plan=factory_plan()
+            if not messagebox.askyesno("Factory",f"Lập {len(plan)} sheet, {sum(len(s['cells']) for s in plan)} asset/frame? Chưa gửi yêu cầu tạo ảnh."):return
+            self.registry.load_plan(plan);self.refresh()
+        self.guard(run)
+    def audit(self):
+        def run():
+            p=filedialog.askdirectory()
+            if not p:return
+            report=audit_project(self.registry,p)
+            messagebox.showinfo("Kiểm tra",f"Có: {report['existing']} | Thiếu: {report['missing']} | Xung đột: {report['conflicts']}")
+            dest=filedialog.asksaveasfilename(defaultextension=".json")
+            if dest:Path(dest).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+        self.guard(run)
+    def select_workflow(self):
+        def run():
+            p=filedialog.askopenfilename(filetypes=[("ComfyUI API JSON","*.json")])
+            if p:self.workflow=json.loads(Path(p).read_text(encoding="utf-8"));self.status.set("Đã chọn workflow ComfyUI")
+        self.guard(run)
     def production(self):
         def run():
             plan=production_plan()
@@ -230,15 +262,24 @@ class App:
     def one(self):
         self.guard(lambda:self.start([self.selected()]))
     def batch(self):
-        self.guard(lambda:self.start([r["id"] for r in self.registry.rows() if r["status"]=="pending"]))
+        def run():
+            ids=[i for i in self.tree.get_children() if self.registry.get(i)[0]["status"]=="pending"]
+            if not ids:return
+            n=simpledialog.askinteger("Hàng đợi","Số sheet muốn tạo trong danh sách đang hiển thị:",initialvalue=min(10,len(ids)),minvalue=1,maxvalue=len(ids),parent=self.root)
+            if n:self.start(ids[:n])
+        self.guard(run)
     def stop(self):
         self.stopping=True;self.status.set("Dừng sau ảnh hiện tại")
     def start(self,ids):
         ids=[i for i in ids if self.registry.get(i)[0]["status"]=="pending"]
         if not ids:return
         key=os.environ.get("MUSE_GATEWAY_KEY","")
-        if not key:raise ValueError("Cấu hình MUSE_GATEWAY_KEY trong CMD trước khi chạy")
-        if not messagebox.askyesno("Tạo ảnh",f"Gửi tối đa {len(ids)} yêu cầu Muse, tuần tự. Xác nhận quyền và hạn mức?"):return
+        provider=self.provider.get();workflow=self.workflow
+        if provider=="ComfyUI":
+            if not workflow:raise ValueError("Chọn workflow API JSON trước")
+            prepare_workflow(workflow,self.registry.get(ids[0])[1])
+        if provider=="Muse" and not key:raise ValueError("Cấu hình MUSE_GATEWAY_KEY trong CMD trước khi chạy")
+        if not messagebox.askyesno("Tạo ảnh",f"Gửi tối đa {len(ids)} yêu cầu {provider}, tuần tự. Xác nhận quyền và hạn mức?"):return
         self.busy=True;self.stopping=False;self.update_controls();self.progress.start(12)
         def worker():
             reg=Registry(self.registry.root)
@@ -246,7 +287,7 @@ class App:
                 for i in ids:
                     if self.stopping:break
                     self.root.after(0,lambda i=i:self.status.set("Đang tạo "+i))
-                    try:reg.ingest(i,generate(reg.get(i)[1],key))
+                    try:reg.ingest(i,generate_comfy(reg.get(i)[1],workflow) if provider=="ComfyUI" else generate(reg.get(i)[1],key))
                     except Exception as e:
                         reg.error(i,str(e));self.root.after(0,lambda:self.status.set("Dừng hàng đợi do lỗi; xem chi tiết sheet"));break
                     self.root.after(0,self.refresh)
