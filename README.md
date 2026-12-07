@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1000.0 RC
+# Pixel Asset Studio — V1001.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -195,3 +195,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Kiểm thử xuyên suốt: nhập ảnh giả lập → duyệt → backup → restore → ZIP release → verify → staging Godot. 60 test local.
 - Build EXE dist/v1000; giữ PIXEL_STUDIO_HOME để dùng workspace cũ.
 - Nâng trực tiếp từ V50; không tuyên bố các phiên bản trung gian đã triển khai. Windows, Godot và provider thật chưa nghiệm thu.
+
+## V1001.0 RC — Smart Grid Slicer
+- Xử lý → Smart Grid Slicer: chọn sheet pending và ảnh nguồn, chỉnh lề X/Y và khe X/Y theo pixel.
+- Xem trước vùng cắt đánh số theo thứ tự hàng/cột. Chặn lưới không chia đều hoặc ô trống; tùy chọn trim alpha có thể thay đổi điểm neo.
+- Chỉ nhập sau khi xác nhận mapping; giữ pipeline review/approve/export hiện có. Không tự nhận diện danh tính sprite.
+- 63 test local; EXE dist/v1001. Chưa nghiệm thu GUI Windows.

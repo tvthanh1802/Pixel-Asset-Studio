@@ -61,3 +61,6 @@ Khi lỗi/hạn mức, lượt chạy dừng. Dữ liệu đã tạo được gi
 
 ## Workspace Health V1000
 Mở WORKSPACE → Workspace Health V1000 trước khi sản xuất hoặc phát hành. Bỏ chọn chỉ hiện cảnh báo/lỗi để xem toàn bộ atlas. Xuất báo cáo JSON để lưu checksum, lịch sử và các mục cần kiểm tra. PASS nghĩa là không phát hiện lỗi cấu trúc trong phạm vi kiểm tra, không thay thế duyệt hình ảnh hoặc kiểm tra quyền sử dụng. Không tự xóa mục review không liên kết.
+
+## Smart Grid Slicer V1001
+Chọn atlas chờ tạo → Xử lý → Smart Grid Slicer → chọn ảnh. Điều chỉnh lề ngoài đối xứng và khe giữa ô theo pixel. Bấm Xem trước; kiểm tra số thứ tự trên ảnh. Có thể bật cắt lề alpha cho vật thể độc lập, nhưng nên tắt cho animation để giữ điểm neo. Nhập atlas rồi kiểm tra từng PNG trước khi duyệt.
