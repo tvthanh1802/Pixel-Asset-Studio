@@ -25,3 +25,10 @@
 - [ ] BUILD_EXE.cmd, mở EXE, xác nhận workspace đúng, chạy lại build không xóa bản cũ.
 
 Chỉ gọi Stable sau khi các mục thực tế đã được nghiệm thu. Không tự retry khi nhà cung cấp báo lỗi hoặc hết hạn mức.
+
+## Asset Director V11
+Mở Kế hoạch → Asset Director V11. Nạp example-director.md, chọn Xem trước.
+P0 là thiết yếu, P1 mở rộng, P2 hoàn thiện. Kiểm tra trạng thái new/pending/review/approved/exported/conflict.
+Nhập kế hoạch chỉ thêm mục mới; Nhập & chạy hàng đợi chỉ gửi các mục chưa có ảnh sau khi xác nhận.
+Nếu thiết kế thay đổi làm xung đột ID hoặc đường dẫn, dùng pack mới hoặc điều chỉnh yêu cầu; không ghi đè ảnh cũ.
+Thư mục build hiện tại là dist/v11; giữ PIXEL_STUDIO_HOME nếu dùng chung workspace.
