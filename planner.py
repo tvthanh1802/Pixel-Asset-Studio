@@ -41,3 +41,25 @@ def tileset_plan(terrain):
     return [dict(id=f"terrain_{name}",rows=4,cols=4,width=16,height=16,category="tileset",
         style=f"Original Bright Cozy orthographic top-down 16-bit pixel terrain tiles for {terrain}, consistent scale and seamless edges. No text. ",
         cells=[dict(name=f"{terrain}, {v}",path=f"assets/tilesets/generated/{name}/{slug(v)}.png",terrain=v) for v in variants])]
+
+EXPANSION = {
+    "buildings": ("cottage barn forge mill inn library greenhouse shrine watchtower bridge stable workshop".split(), "spring summer autumn winter".split(),64,64),
+    "furniture": ("chair table bed chest shelf lamp rug desk bench cupboard stool fireplace".split(), "oak birch walnut painted".split(),32,32),
+    "food": ("bread soup stew pie tea salad jam cheese cake dumpling juice roast".split(), "simple hearty deluxe".split(),32,32),
+    "decor": ("lantern banner fence gate planter fountain statue sign mailbox brazier arch well".split(), "wood stone copper floral".split(),32,32),
+    "creatures": ("slime moth beetle rabbit fox deer owl frog turtle squirrel snail bat".split(), "idle walk hop".split(),32,32),
+    "effects": ("spark heal frost flame wind leaf water dust lightning shield slash burst".split(), "small medium large".split(),32,32),
+}
+def production_plan():
+    """Stable IDs; existing V0.6 catalog unchanged."""
+    result=catalog_plan()
+    for group,(names,variants,w,h) in EXPANSION.items():
+        cells=[dict(name=f"{name} {variant}",path=f"assets/sprites/generated/{group}/{name}_{variant}.png") for name,variant in product(names,variants)]
+        for i in range(0,len(cells),4):
+            result.append(dict(id=f"production_{group}_{i//4+1:03d}",rows=2,cols=2,width=w,height=h,cells=cells[i:i+4]))
+    for terrain in ("grass","dirt","sand","snow","stone","mud","shallow water","moss","forest path","cave floor"):
+        result.extend(tileset_plan(terrain))
+    for character in ("wanderer male","wanderer female","Elara","Garrick","Lyra","Alden"):
+        for action in ("walk","idle","run","use tool","cast spell"):
+            result.extend(animation_plan(character,action))
+    return result

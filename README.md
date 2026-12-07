@@ -12,8 +12,8 @@ Dùng API local được mô tả trong Muse-ChatGPT-Web; không cần key nếu
 ## Quy trình
 1. Nhập example-plan.json hoặc một kế hoạch JSON tự tạo.
 2. Chọn sheet, tạo một ảnh hoặc chạy hàng đợi. Có thể nhập ảnh tải về tên bất kỳ bằng nút Nhập ảnh có sẵn: sheet đang chọn là ID liên kết.
-3. Atlas phải chia đều theo rows/cols, đúng tỷ lệ từng ô; cắt theo thứ tự từ trái sang phải, trên xuống dưới; resize nearest-neighbor. Kiểm tra thủ công từng ô, nền, nội dung, màu và quyền sử dụng trước khi duyệt. AI không bảo đảm sinh đúng layout.
-4. Xuất Godot: chọn thư mục chứa project.godot. Mặc định các đường dẫn mẫu nằm dưới assets/sprites/generated/ (thư mục mới, không ghi đè sprite đang dùng). Hỗ trợ assets/sprites/ và assets/tilesets/. Godot tự import PNG; chưa tự đăng ký animation/resources hoặc sửa scene.
+3. Atlas phải chia đều theo rows/cols, ưu tiên đúng tỷ lệ từng ô; cắt theo thứ tự từ trái sang phải, trên xuống dưới; resize nearest-neighbor. Kiểm tra thủ công từng ô, nền, nội dung, màu và quyền sử dụng trước khi duyệt. AI không bảo đảm sinh đúng layout.
+4. Xuất Godot: chọn thư mục chứa project.godot. Mặc định các đường dẫn mẫu nằm dưới assets/sprites/generated/ (thư mục mới, không ghi đè sprite đang dùng). Hỗ trợ assets/sprites/ và assets/tilesets/. Godot tự import PNG; không tự sửa scene.
 5. Registry SQLite lưu trạng thái. workspace/review/<sheet-id>/ chứa atlas và từng PNG; chỉ sheet đã duyệt mới xuất. Nếu file đích khác nội dung, xuất bị từ chối. Không chạy hai instance cùng workspace.
 
 ## Định dạng kế hoạch
@@ -39,4 +39,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Tileset: 16 biến thể địa hình 16×16; cần kiểm tra khả năng ghép cạnh trong Godot, chưa tạo terrain bitmask tự động.
 - Chỉnh ô / QC: xem từng ô, nhập tọa độ crop tuyệt đối từ atlas gốc, xóa nền liên thông viền theo màu góc trái (tùy chọn, không dùng cho nền phức tạp), sửa lại từ atlas gốc. Cảnh báo ô đục, trùng pixel, trống; kiểm tra nội dung thủ công.
 - Ảnh khác tỷ lệ ô được căn giữa, giữ tỷ lệ và padding trong suốt, có cảnh báo. Ảnh không chia hết lưới vẫn cần chỉnh nguồn trước khi nhập.
-- Xuất metadata JSON chứa res://, hàng/cột, kích thước, FPS và frame; chưa sinh tài nguyên SpriteFrames .tres tự động. Có nút xuất tất cả sheet đã duyệt.
+- Xuất metadata JSON chứa res://, hàng/cột, kích thước, FPS và frame; phiên bản V0.9 sinh SpriteFrames .tres khi xuất animation. Có nút xuất tất cả sheet đã duyệt.
+
+## V0.7–V0.9
+- Catalog mở rộng: 1.088 mục (bao gồm frame), 152 sheet, không thay đổi ID catalog V0.6.
+- Phiên bản mới: clone kế hoạch với ID và đường dẫn hậu tố riêng, không ghi đè bản cũ.
+- QC trước duyệt và xuất: kiểm tra tồn tại, kích thước, alpha không rỗng. Cảnh báo trùng/nền đục vẫn cần người dùng đánh giá.
+- Xuất cùng metadata JSON và SpriteFrames .tres Godot 4 cho animation, có 4 hướng, FPS và thứ tự frame; lưu tại assets/sprites/generated/metadata. Kéo resource vào AnimatedSprite2D trong Godot. Chưa chạy kiểm chứng importer Godot thực tế.
+- Catalog là kế hoạch sản xuất chứ không phải ảnh đã tạo. Chỉ chạy số lượng yêu cầu phù hợp với quyền sử dụng và hạn mức.

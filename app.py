@@ -6,7 +6,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
-from planner import catalog_plan, animation_plan, portrait_plan, tileset_plan
+from planner import catalog_plan, animation_plan, portrait_plan, tileset_plan, production_plan
 
 class App:
     def __init__(self, root):
@@ -14,7 +14,7 @@ class App:
         self.registry=Registry(Path(__file__).parent/"workspace")
         self.busy=False
         root.title("Pixel Asset Studio · Bright Cozy")
-        root.geometry("1160x760")
+        root.geometry("1440x800")
         root.configure(bg="#e8eadc")
         style=ttk.Style();style.theme_use("clam")
         style.configure("TButton",padding=8)
@@ -26,7 +26,7 @@ class App:
         for label,cmd in [("Nhập kế hoạch JSON",self.load),("Tạo ảnh đang chọn",self.one),("Chạy hàng đợi",self.batch),("Dừng sau ảnh hiện tại",self.stop),("Nhập ảnh có sẵn",self.ingest),("Duyệt atlas",self.approve),("Xuất Godot",self.export)]:
             ttk.Button(bar,text=label,command=cmd).pack(side="left",padx=3)
         tools=ttk.Frame(root,padding=8);tools.pack(fill="x")
-        for label,cmd in [("Catalog tự động",self.catalog),("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Tileset",self.tileset),("Chỉnh ô / QC",self.edit),("Xem animation",self.play),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)]:
+        for label,cmd in [("Catalog tự động",self.catalog),("Catalog mở rộng",self.production),("Phiên bản mới",self.revision),("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Tileset",self.tileset),("Chỉnh ô / QC",self.edit),("Xem animation",self.play),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)]:
             ttk.Button(tools,text=label,command=cmd).pack(side="left",padx=3)
         self.search=tk.StringVar()
         ttk.Entry(tools,textvariable=self.search,width=15).pack(side="right")
@@ -43,6 +43,16 @@ class App:
         self.status=tk.StringVar(value="Sẵn sàng")
         ttk.Label(root,textvariable=self.status,padding=12).pack(fill="x")
         self.refresh()
+    def production(self):
+        def run():
+            plan=production_plan()
+            self.registry.load_plan(plan);self.refresh()
+            self.status.set(f"Catalog: {sum(len(x['cells']) for x in plan)} mục; chưa tạo ảnh")
+        self.guard(run)
+    def revision(self):
+        def run():
+            new=self.registry.revision(self.selected());self.refresh();self.tree.selection_set(new)
+        self.guard(run)
     def catalog(self):
         def run():
             group=simpledialog.askstring("Catalog","all / items / farming / nature / tools",initialvalue="all")

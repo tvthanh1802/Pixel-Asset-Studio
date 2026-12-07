@@ -11,6 +11,7 @@ import urllib.error
 from pathlib import Path
 from PIL import Image
 from processing import quality, remove_border_background
+from godot_export import sprite_frames
 
 STYLE = "Original Bright Cozy fantasy, pure 2D 16-bit pixel art, warm readable palette, crisp pixel edges, no text, no logo, no shadows outside silhouette."
 ROOTS = ("assets/sprites/", "assets/tilesets/")
@@ -143,9 +144,38 @@ class Registry:
         _,spec=self.get(sheet_id)
         return {"sheet_id":sheet_id,"cell_size":[spec["width"],spec["height"]],"fps":spec.get("fps",8),"cells":[{**c,"resource":"res://"+c["path"],"row":i//spec["cols"],"column":i%spec["cols"]} for i,c in enumerate(spec["cells"])]}
 
+    def revision(self,sheet_id):
+        _,spec=self.get(sheet_id)
+        n=2
+        while self.db.execute("SELECT 1 FROM sheets WHERE id=?",(f"{sheet_id}_v{n}",)).fetchone():n+=1
+        spec["id"]=f"{sheet_id}_v{n}"
+        for c in spec["cells"]:
+            c["path"]=c["path"][:-4]+f"_v{n}.png"
+        spec["revision_of"]=sheet_id
+        self.load_plan([spec])
+        return spec["id"]
+
+    def stats(self):
+        counts={}
+        for row in self.rows():
+            state=row["status"];count=len(json.loads(row["spec"])["cells"])
+            n,m=counts.get(state,(0,0));counts[state]=(n+1,m+count)
+        return counts
+
+    def check(self,sheet_id):
+        _,spec=self.get(sheet_id)
+        warnings=[]
+        for i,p in enumerate(self.cells(sheet_id)):
+            if not p.is_file():raise ValueError(f"Missing cell {i+1}")
+            with Image.open(p) as im:
+                if im.size!=(spec["width"],spec["height"]):raise ValueError(f"Wrong size cell {i+1}")
+                if not im.convert("RGBA").getchannel("A").getbbox():raise ValueError(f"Empty cell {i+1}")
+        return self.report(sheet_id)
+
     def approve(self, sheet_id):
         row,_=self.get(sheet_id)
         if row["status"]!="review": raise ValueError("Only review sheets can be approved")
+        self.check(sheet_id)
         with self.db: self.db.execute("UPDATE sheets SET status='approved' WHERE id=?", (sheet_id,))
 
     def export(self, sheet_id, project):
@@ -153,6 +183,7 @@ class Registry:
         if row["status"]!="approved": raise ValueError("Approve first")
         project=Path(project).resolve()
         if not (project/"project.godot").is_file(): raise ValueError("Select Godot project root")
+        self.check(sheet_id)
         outputs=[]
         for i,c in enumerate(spec["cells"]):
             dst=(project/safe_path(c["path"])).resolve()
@@ -161,10 +192,23 @@ class Registry:
             if not src.is_file(): raise ValueError("Missing review file")
             if dst.exists() and dst.read_bytes()!=src.read_bytes(): raise FileExistsError(str(dst))
             outputs.append((src,dst))
+        extra={"assets/sprites/generated/metadata/"+sheet_id.lower()+".json":json.dumps(self.manifest(sheet_id),ensure_ascii=False,indent=2).encode()}
+        if spec.get("category")=="animation":
+            extra["assets/sprites/generated/metadata/"+sheet_id.lower()+".tres"]=sprite_frames(spec).encode()
+        extras=[]
+        for rel,data in extra.items():
+            dst=(project/rel).resolve()
+            if not dst.is_relative_to(project):raise ValueError("Unsafe metadata destination")
+            if dst.exists() and dst.read_bytes()!=data:raise FileExistsError(str(dst))
+            extras.append((dst,data))
         for src,dst in outputs:
             dst.parent.mkdir(parents=True,exist_ok=True)
             if not dst.exists():
                 with dst.open("xb") as f: f.write(src.read_bytes())
+        for dst,data in extras:
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            if not dst.exists():
+                with dst.open("xb") as f:f.write(data)
         with self.db: self.db.execute("UPDATE sheets SET status='exported' WHERE id=?", (sheet_id,))
         return [str(dst) for _,dst in outputs]
 

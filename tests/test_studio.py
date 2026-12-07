@@ -52,3 +52,28 @@ class TestPlanner(unittest.TestCase):
             self.assertEqual(r.manifest(s["id"])["cells"][4]["row"],1)
             self.assertTrue(r.report(s["id"]))
             r.db.close()
+
+    def test_production_and_revision(self):
+        from planner import production_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);p=production_plan();r.load_plan(p);r.load_plan(p)
+            self.assertEqual(sum(len(s["cells"]) for s in p),1088)
+            new=r.revision(p[0]["id"])
+            self.assertEqual(r.get(new)[1]["revision_of"],p[0]["id"])
+            self.assertEqual(r.stats()["pending"],(153,1092))
+            r.db.close()
+
+    def test_godot_resource(self):
+        from planner import animation_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(Path(d)/"work");s=animation_plan("Hero","walk")[0];r.load_plan([s])
+            b=io.BytesIO();Image.new("RGBA",(64,128),"red").save(b,format="PNG")
+            r.ingest(s["id"],b.getvalue());r.approve(s["id"])
+            p=Path(d)/"game";p.mkdir();(p/"project.godot").touch()
+            r.export(s["id"],p)
+            dest=p/"assets/sprites/generated/metadata"
+            txt=(dest/(s["id"]+".tres")).read_text()
+            self.assertEqual(txt.count('[ext_resource'),16)
+            self.assertIn('"name": &"down"',txt)
+            self.assertTrue((dest/(s["id"]+".json")).is_file())
+            r.db.close()
