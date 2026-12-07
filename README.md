@@ -47,3 +47,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - QC trước duyệt và xuất: kiểm tra tồn tại, kích thước, alpha không rỗng. Cảnh báo trùng/nền đục vẫn cần người dùng đánh giá.
 - Xuất cùng metadata JSON và SpriteFrames .tres Godot 4 cho animation, có 4 hướng, FPS và thứ tự frame; lưu tại assets/sprites/generated/metadata. Kéo resource vào AnimatedSprite2D trong Godot. Chưa chạy kiểm chứng importer Godot thực tế.
 - Catalog là kế hoạch sản xuất chứ không phải ảnh đã tạo. Chỉ chạy số lượng yêu cầu phù hợp với quyền sử dụng và hạn mức.
+
+## V1.0 UI refresh
+- Bright Cozy theme, sidebar grouped by workflow, metric cards counting planned cells by status.
+- Resizable library/inspector panes, search by ID or cell name, status filter, scrollable library.
+- Inspector tabs: atlas preview, prompt, row/column and exact Godot output paths.
+- Context-sensitive approve/export buttons, disabled editing during batch, progress feedback, safe close while a request is running.
+- Existing SQLite workspace unchanged. No new dependencies. Windows visual layout and live Muse/Godot integration still require a real-machine check.

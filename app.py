@@ -6,6 +6,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from ui import theme, BG, PANEL, INK, MUTED, STATES
 from planner import catalog_plan, animation_plan, portrait_plan, tileset_plan, production_plan
 
 class App:
@@ -13,36 +14,96 @@ class App:
         self.root=root
         self.registry=Registry(Path(__file__).parent/"workspace")
         self.busy=False
-        root.title("Pixel Asset Studio · Bright Cozy")
-        root.geometry("1440x800")
-        root.configure(bg="#e8eadc")
-        style=ttk.Style();style.theme_use("clam")
-        style.configure("TButton",padding=8)
-        style.configure("Treeview",rowheight=30)
-        header=ttk.Frame(root,padding=12);header.pack(fill="x")
-        ttk.Label(header,text="PIXEL ASSET STUDIO",font=("Segoe UI",22,"bold")).pack(side="left")
-        ttk.Label(header,text="PixelFantasy  /  Atlas production").pack(side="right")
-        bar=ttk.Frame(root,padding=8);bar.pack(fill="x")
-        for label,cmd in [("Nhập kế hoạch JSON",self.load),("Tạo ảnh đang chọn",self.one),("Chạy hàng đợi",self.batch),("Dừng sau ảnh hiện tại",self.stop),("Nhập ảnh có sẵn",self.ingest),("Duyệt atlas",self.approve),("Xuất Godot",self.export)]:
-            ttk.Button(bar,text=label,command=cmd).pack(side="left",padx=3)
-        tools=ttk.Frame(root,padding=8);tools.pack(fill="x")
-        for label,cmd in [("Catalog tự động",self.catalog),("Catalog mở rộng",self.production),("Phiên bản mới",self.revision),("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Tileset",self.tileset),("Chỉnh ô / QC",self.edit),("Xem animation",self.play),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)]:
-            ttk.Button(tools,text=label,command=cmd).pack(side="left",padx=3)
-        self.search=tk.StringVar()
-        ttk.Entry(tools,textvariable=self.search,width=15).pack(side="right")
-        self.search.trace_add("write",lambda *_:self.refresh())
-        pane=ttk.Panedwindow(root,orient="horizontal");pane.pack(fill="both",expand=True,padx=12)
-        left=ttk.Frame(pane);right=ttk.Frame(pane);pane.add(left,weight=2);pane.add(right,weight=3)
-        self.tree=ttk.Treeview(left,columns=("state","cells"),show="tree headings")
-        self.tree.heading("#0",text="Sheet ID");self.tree.heading("state",text="Trạng thái");self.tree.heading("cells",text="Số ô")
-        self.tree.column("#0",width=180);self.tree.column("state",width=100);self.tree.column("cells",width=55)
-        self.tree.pack(fill="both",expand=True);self.tree.bind("<<TreeviewSelect>>",self.preview)
-        self.text=tk.Text(right,height=12,wrap="word");self.text.pack(fill="x")
-        ttk.Button(right,text="Sao chép prompt",command=self.copy).pack(anchor="w")
-        self.image=ttk.Label(right);self.image.pack(fill="both",expand=True)
+        root.title("Pixel Asset Studio V1.0 · Bright Cozy")
+        root.geometry("1380x840")
+        root.minsize(1000,680)
+        theme(root)
+        self.actions=[]
+        self.search=tk.StringVar();self.filter=tk.StringVar(value="Tất cả")
         self.status=tk.StringVar(value="Sẵn sàng")
-        ttk.Label(root,textvariable=self.status,padding=12).pack(fill="x")
+        self.selection_title=tk.StringVar(value="Chọn một atlas")
+        self.selection_detail=tk.StringVar(value="Nhập kế hoạch để bắt đầu.")
+        shell=ttk.Frame(root,padding=14);shell.pack(fill="both",expand=True)
+        shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
+        header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
+        ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
+        ttk.Label(header,text="PixelFantasy  ·  Bright Cozy  ·  V1.0",style="Muted.TLabel").pack(side="right")
+        nav=ttk.Frame(shell,style="Panel.TFrame",padding=12);nav.grid(row=1,column=0,sticky="ns",padx=(0,12))
+        def group(title,items):
+            ttk.Label(nav,text=title,style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(10,4))
+            for label,cmd in items:
+                b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
+        group("01  KẾ HOẠCH",[("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Phiên bản mới",self.revision)])
+        group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Tileset",self.tileset)])
+        group("03  XỬ LÝ",[("Nhập ảnh có sẵn",self.ingest),("Chỉnh ô / QC",self.edit),("Xem animation",self.play)])
+        group("04  XUẤT GAME",[("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
+        main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
+        metrics=ttk.Frame(main);metrics.grid(row=0,column=0,sticky="ew",pady=(0,12))
+        self.metrics={}
+        for col,(state,label) in enumerate((("pending","Chờ tạo"),("review","Chờ duyệt"),("approved","Đã duyệt"),("exported","Đã xuất"))):
+            metrics.columnconfigure(col,weight=1,uniform="metric")
+            card=ttk.Frame(metrics,style="Panel.TFrame",padding=12);card.grid(row=0,column=col,sticky="ew",padx=(0,8 if col<3 else 0))
+            ttk.Label(card,text=label,style="Muted.TLabel").pack(anchor="w")
+            value=tk.StringVar(value="0");self.metrics[state]=value
+            ttk.Label(card,textvariable=value,style="Metric.TLabel").pack(anchor="w")
+        toolbar=ttk.Frame(main,style="Panel.TFrame",padding=10);toolbar.grid(row=1,column=0,sticky="ew",pady=(0,10))
+        for label,cmd,sty in [("Tạo ảnh đang chọn",self.one,"Primary.TButton"),("Chạy hàng đợi",self.batch,"TButton"),("Dừng",self.stop,"TButton")]:
+            b=ttk.Button(toolbar,text=label,command=cmd,style=sty);b.pack(side="left",padx=(0,6))
+            if cmd==self.stop:self.stop_button=b
+            else:self.actions.append(b)
+        pane=ttk.Panedwindow(main,orient="horizontal");pane.grid(row=2,column=0,sticky="nsew")
+        left=ttk.Frame(pane,style="Panel.TFrame",padding=10);right=ttk.Frame(pane,style="Panel.TFrame",padding=12);pane.add(left,weight=2);pane.add(right,weight=3)
+        ttk.Label(left,text="Thư viện atlas",style="Title.TLabel").pack(anchor="w",pady=(0,8))
+        filters=ttk.Frame(left,style="Panel.TFrame");filters.pack(fill="x",pady=(0,8))
+        ttk.Entry(filters,textvariable=self.search,width=14).pack(side="left",fill="x",expand=True)
+        ttk.Combobox(filters,textvariable=self.filter,state="readonly",values=["Tất cả",*STATES.values()],width=11).pack(side="left",padx=(6,0))
+        table=ttk.Frame(left,style="Panel.TFrame");table.pack(fill="both",expand=True)
+        self.tree=ttk.Treeview(table,columns=("state","cells"),show="tree headings",selectmode="browse")
+        self.tree.heading("#0",text="Sheet ID");self.tree.heading("state",text="Trạng thái");self.tree.heading("cells",text="Ô")
+        self.tree.column("#0",width=170,minwidth=100);self.tree.column("state",width=95,minwidth=80);self.tree.column("cells",width=42,stretch=False,anchor="center")
+        scroll=ttk.Scrollbar(table,command=self.tree.yview);self.tree.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right",fill="y");self.tree.pack(side="left",fill="both",expand=True)
+        for state,color in (("pending","#8b6d35"),("review","#916e35"),("approved","#367a58"),("exported","#356b86")):self.tree.tag_configure(state,foreground=color)
+        self.tree.bind("<<TreeviewSelect>>",self.preview)
+        ttk.Label(right,textvariable=self.selection_title,style="Title.TLabel").pack(anchor="w")
+        ttk.Label(right,textvariable=self.selection_detail,style="Muted.TLabel").pack(anchor="w",pady=(3,10))
+        tabs=ttk.Notebook(right);tabs.pack(fill="both",expand=True)
+        preview=ttk.Frame(tabs,style="Panel.TFrame",padding=8);prompt_tab=ttk.Frame(tabs,style="Panel.TFrame",padding=8);mapping=ttk.Frame(tabs,style="Panel.TFrame",padding=8)
+        tabs.add(preview,text="Xem atlas");tabs.add(prompt_tab,text="Prompt");tabs.add(mapping,text="Vị trí & file")
+        preview.pack_propagate(False)
+        self.image=ttk.Label(preview,text="Chưa có ảnh · chọn atlas để xem",style="Muted.TLabel",anchor="center");self.image.place(relx=0,rely=0,relwidth=1,relheight=1)
+        self.image.bind("<Configure>",self.schedule_preview)
+        self.text=tk.Text(prompt_tab,wrap="word",background=PANEL,foreground=INK,relief="flat",padx=8,pady=8);self.text.pack(fill="both",expand=True)
+        ttk.Button(prompt_tab,text="Sao chép prompt",command=self.copy).pack(anchor="e",pady=(8,0))
+        self.mapping=tk.Text(mapping,wrap="word",background=PANEL,foreground=INK,relief="flat",padx=8,pady=8);self.mapping.pack(fill="both",expand=True)
+        bottom=ttk.Frame(right,style="Panel.TFrame");bottom.pack(fill="x",pady=(10,0))
+        self.approve_button=ttk.Button(bottom,text="Duyệt atlas",command=self.approve);self.approve_button.pack(side="left")
+        self.export_button=ttk.Button(bottom,text="Xuất Godot",command=self.export,style="Primary.TButton");self.export_button.pack(side="right")
+        footer=ttk.Frame(shell,padding=(0,8));footer.grid(row=2,column=0,columnspan=2,sticky="ew")
+        ttk.Label(footer,textvariable=self.status).pack(side="left")
+        self.progress=ttk.Progressbar(footer,mode="indeterminate",length=160);self.progress.pack(side="right")
+        self.search.trace_add("write",lambda *_:self.refresh());self.filter.trace_add("write",lambda *_:self.refresh())
+        root.protocol("WM_DELETE_WINDOW",self.close)
         self.refresh()
+    def close(self):
+        if self.busy:
+            messagebox.showinfo("Đang tạo ảnh","Bấm Dừng, chờ ảnh hiện tại hoàn thành rồi đóng.");return
+        self.registry.db.close();self.root.destroy()
+    def schedule_preview(self,*_):
+        if getattr(self,"preview_timer",None):self.root.after_cancel(self.preview_timer)
+        self.preview_timer=self.root.after(120,self.resize_preview)
+    def resize_preview(self,*_):
+        self.preview_timer=None
+        if getattr(self,"preview_path",None):
+            with Image.open(self.preview_path) as im:
+                im.thumbnail((max(1,self.image.winfo_width()-12),max(1,self.image.winfo_height()-12)),Image.Resampling.NEAREST)
+                self.photo=ImageTk.PhotoImage(im);self.image.configure(image=self.photo,text="")
+    def update_controls(self):
+        for b in self.actions:b.configure(state="disabled" if self.busy else "normal")
+        self.stop_button.configure(state="normal" if self.busy else "disabled")
+        state=self.registry.get(self.selected())[0]["status"] if self.tree.selection() else ""
+        self.approve_button.configure(state="normal" if state=="review" and not self.busy else "disabled")
+        self.export_button.configure(state="normal" if state=="approved" and not self.busy else "disabled")
     def production(self):
         def run():
             plan=production_plan()
@@ -143,21 +204,32 @@ class App:
     def refresh(self):
         old=self.tree.selection()
         self.tree.delete(*self.tree.get_children())
+        stats=self.registry.stats()
+        for state,value in self.metrics.items():value.set(str(stats.get(state,(0,0))[1]))
         for r in self.registry.rows():
             spec=json.loads(r["spec"])
-            if self.search.get().lower() not in (r["id"]+" "+r["status"]).lower():continue
-            self.tree.insert("", "end",iid=r["id"],text=r["id"],values=(r["status"],len(spec["cells"])))
-        if old and self.tree.exists(old[0]): self.tree.selection_set(old[0])
+            if self.filter.get()!="Tất cả" and STATES.get(r["status"])!=self.filter.get():continue
+            if self.search.get().lower() not in (r["id"]+" "+r["status"]+" "+ " ".join(c["name"] for c in spec["cells"])).lower():continue
+            self.tree.insert("", "end",iid=r["id"],text=r["id"],values=(STATES.get(r["status"],r["status"]),len(spec["cells"])),tags=(r["status"],))
+        if old and self.tree.exists(old[0]):self.tree.selection_set(old[0])
+        elif self.tree.get_children():self.tree.selection_set(self.tree.get_children()[0])
+        self.preview()
     def preview(self,*_):
-        if not self.tree.selection():return
+        self.preview_path=None
+        if getattr(self,"preview_timer",None):self.root.after_cancel(self.preview_timer);self.preview_timer=None
+        self.image.configure(image="",text="Chưa có ảnh")
+        self.text.delete("1.0","end");self.mapping.delete("1.0","end")
+        if not self.tree.selection():
+            self.selection_title.set("Chọn một atlas");self.selection_detail.set("Nhập kế hoạch để bắt đầu.");self.update_controls();return
         r,s=self.registry.get(self.selected())
-        self.text.delete("1.0","end");self.text.insert("1.0",prompt(s)+"\n\n"+str(r["error"] or ""))
+        self.selection_title.set(r["id"])
+        self.selection_detail.set(f"{STATES.get(r['status'],r['status'])}  ·  {s['cols']} × {s['rows']} ô  ·  {s['width']} × {s['height']} px")
+        self.text.insert("1.0",prompt(s)+"\n\n"+str(r["error"] or ""))
+        self.mapping.insert("1.0","\n\n".join(f"Hàng {i//s['cols']+1}, cột {i%s['cols']+1} · {c['name']}\nres://{c['path']}" for i,c in enumerate(s["cells"])))
         p=self.registry.root/"review"/r["id"]/"atlas.png"
-        self.image.configure(image="")
-        if p.exists():
-            with Image.open(p) as im:
-                im.thumbnail((600,440),Image.Resampling.NEAREST)
-                self.photo=ImageTk.PhotoImage(im);self.image.configure(image=self.photo)
+        if p.exists() and r["status"]!="pending":
+            self.preview_path=p;self.resize_preview()
+        self.update_controls()
     def copy(self):
         if self.tree.selection():
             self.root.clipboard_clear();self.root.clipboard_append(prompt(self.registry.get(self.selected())[1]))
@@ -193,7 +265,7 @@ class App:
         key=os.environ.get("MUSE_GATEWAY_KEY","")
         if not key:raise ValueError("Cấu hình MUSE_GATEWAY_KEY trong CMD trước khi chạy")
         if not messagebox.askyesno("Tạo ảnh",f"Gửi tối đa {len(ids)} yêu cầu Muse, tuần tự. Xác nhận quyền và hạn mức?"):return
-        self.busy=True;self.stopping=False
+        self.busy=True;self.stopping=False;self.update_controls();self.progress.start(12)
         def worker():
             reg=Registry(self.registry.root)
             try:
@@ -208,7 +280,7 @@ class App:
                 reg.db.close();self.root.after(0,self.finished)
         threading.Thread(target=worker,daemon=True).start()
     def finished(self):
-        self.busy=False;self.refresh();self.preview()
+        self.busy=False;self.progress.stop();self.refresh();self.preview()
         if not self.status.get().startswith("Dừng"):self.status.set("Hoàn tất lượt chạy")
 if __name__=="__main__":
     root=tk.Tk();App(root);root.mainloop()
