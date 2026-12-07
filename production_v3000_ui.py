@@ -8,9 +8,9 @@ def production_window_v3000(app):
     project=app.choose_game()
     if not project:return
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("Production Control V3000");win.geometry("1060x700");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Production Control");win.geometry("1060x700");win.transient(app.root);win.grab_set()
     frame=ttk.Frame(win,padding=16);frame.pack(fill="both",expand=True)
-    ttk.Label(frame,text="Production Control · V3000",style="Title.TLabel").pack(anchor="w")
+    ttk.Label(frame,text="Production Control",style="Title.TLabel").pack(anchor="w")
     ttk.Label(frame,text="Ưu tiên sheet thiếu theo số file tham chiếu; nhóm theo thư mục nguồn, không tự suy đoán bản đồ.").pack(anchor="w")
     bar=ttk.Frame(frame);bar.pack(fill="x",pady=10)
     area=ttk.Combobox(bar,state="readonly",width=38);area.pack(side="left")

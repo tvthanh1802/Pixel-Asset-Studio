@@ -11,7 +11,7 @@ from release_v30_ui import release_center
 from director_ui import director_window
 
 def unified_window(app):
-    win=tk.Toplevel(app.root);win.title("Unified Asset Studio · V40");win.geometry("1260x760");win.minsize(900,580);win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Unified Asset Studio");win.geometry("1260x760");win.minsize(900,580);win.transient(app.root);win.grab_set()
     ttk.Label(win,text="Unified Asset Studio",style="Title.TLabel").pack(anchor="w",padx=12,pady=10)
     top=ttk.Frame(win,padding=8);top.pack(fill="x")
     index=AssetIndex(app.registry);facets=index.facets();q=tk.StringVar()

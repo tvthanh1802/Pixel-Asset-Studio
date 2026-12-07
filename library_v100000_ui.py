@@ -7,7 +7,7 @@ from ui import STATES
 
 def library_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("Asset Library V100000");win.geometry("1100x700");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Asset Library");win.geometry("1100x700");win.transient(app.root);win.grab_set()
     frame=ttk.Frame(win,padding=16);frame.pack(fill="both",expand=True)
     ttk.Label(frame,text="Asset Library · Production Suite",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(frame);bar.pack(fill="x",pady=10)

@@ -14,7 +14,7 @@ def integration_window(app):
         return
     reg = app.registry
     win = tk.Toplevel(app.root)
-    win.title("Godot Integration V2000")
+    win.title("Godot Integration")
     win.geometry("1100x650")
     frame = ttk.Frame(win,padding=16); frame.pack(fill="both",expand=True)
     ttk.Label(frame,text="Godot · Kiểm tra tài nguyên thiếu",font=("Segoe UI",18,"bold")).pack(anchor="w")

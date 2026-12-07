@@ -6,7 +6,7 @@ from unified_v40 import AssetIndex
 from ui import STATES
 
 def factory_window(app):
-    win=tk.Toplevel(app.root);win.title("AI Game Asset Factory · V50");win.geometry("1040x680");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Game Asset Factory");win.geometry("1040x680");win.transient(app.root);win.grab_set()
     ttk.Label(win,text="AI Game Asset Factory",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
     ttk.Label(win,text="Lập lượt sản xuất nhỏ, xem trước số yêu cầu; không tự gửi lại job đã thử.").pack(anchor="w",padx=16)
     bar=ttk.Frame(win,padding=10);bar.pack(fill="x")

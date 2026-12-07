@@ -8,9 +8,9 @@ def acceptance_window(app):
     game=app.choose_game()
     if not game:return
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("Asset Acceptance V10000");win.geometry("1080x650");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Asset Acceptance");win.geometry("1080x650");win.transient(app.root);win.grab_set()
     frame=ttk.Frame(win,padding=16);frame.pack(fill="both",expand=True)
-    ttk.Label(frame,text="Asset Acceptance · V10000",style="Title.TLabel").pack(anchor="w")
+    ttk.Label(frame,text="Asset Acceptance",style="Title.TLabel").pack(anchor="w")
     ttk.Label(frame,text="Đối chiếu SHA-256 của PNG, JSON, TRES đã duyệt với file game; không thay đổi dữ liệu.").pack(anchor="w")
     summary=tk.StringVar();ttk.Label(frame,textvariable=summary,wraplength=980).pack(anchor="w",pady=10)
     bar=ttk.Frame(frame);bar.pack(fill="x")

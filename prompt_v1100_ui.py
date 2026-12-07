@@ -5,7 +5,7 @@ from prompt_v1100 import prompt_report
 
 def prompt_window(app,sid):
     _,spec=app.registry.get(sid)
-    win=tk.Toplevel(app.root);win.title("Pixel Art Prompt Lab V1100");win.geometry("900x680");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Pixel Art Prompt Lab");win.geometry("900x680");win.transient(app.root);win.grab_set()
     ttk.Label(win,text="Pixel Art Prompt Lab",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
     provider=tk.StringVar(value=app.provider.get())
     ttk.Combobox(win,textvariable=provider,values=["Muse","ComfyUI"],state="readonly").pack(anchor="w",padx=16)

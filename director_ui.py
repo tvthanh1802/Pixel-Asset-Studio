@@ -5,7 +5,7 @@ import json
 from director import TEMPLATE,compile_design,audit,apply_plan
 
 def director_window(app):
-    win=tk.Toplevel(app.root);win.title("Asset Director · V11");win.geometry("1100x760");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Asset Director");win.geometry("1100x760");win.transient(app.root);win.grab_set()
     ttk.Label(win,text="Asset Director",style="Title.TLabel").pack(anchor="w",padx=16,pady=8)
     ttk.Label(win,text="ASSET | P0/P1/P2 | pack | type | subject | style · name:detail cho animation/portrait").pack(anchor="w",padx=16)
     text=tk.Text(win,height=12,wrap="word");text.pack(fill="x",padx=16,pady=8);text.insert("1.0",TEMPLATE)

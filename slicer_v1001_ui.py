@@ -13,7 +13,7 @@ def slicer_window(app,sid):
         from studio import MAX_IMAGE
         raw=f.read(MAX_IMAGE+1)
     im=open_source(raw)
-    win=tk.Toplevel(app.root);win.title("Smart Grid Slicer V1001");win.geometry("900x720");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Smart Grid Slicer");win.geometry("900x720");win.transient(app.root);win.grab_set()
     ttk.Label(win,text=f"{sid} · {s['cols']} cột × {s['rows']} hàng",style="Title.TLabel").pack(pady=8)
     bar=ttk.Frame(win);bar.pack(fill="x",padx=10)
     values=[]

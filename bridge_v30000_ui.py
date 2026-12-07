@@ -3,7 +3,7 @@ import tkinter as tk
 from bridge_v30000 import export_catalog, export_addon
 
 def bridge_window(app):
-    win=tk.Toplevel(app.root);win.title("Godot Editor Bridge V30000");win.geometry("700x380")
+    win=tk.Toplevel(app.root);win.title("Godot Editor Bridge");win.geometry("700x380")
     win.transient(app.root);win.grab_set()
     frame=ttk.Frame(win,padding=20);frame.pack(fill="both",expand=True)
     ttk.Label(frame,text="Godot Editor Bridge",style="Title.TLabel").pack(anchor="w")

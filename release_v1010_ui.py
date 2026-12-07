@@ -5,8 +5,8 @@ from production_v30 import CHECKS
 from release_v1010 import readiness_report,prepare_release,write_report
 
 def production_center(app):
-    win=tk.Toplevel(app.root);win.title("Production Gate V1010");win.geometry("1050x740");win.transient(app.root);win.grab_set()
-    ttk.Label(win,text="Production Gate · V1010",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
+    win=tk.Toplevel(app.root);win.title("Production Gate");win.geometry("1050x740");win.transient(app.root);win.grab_set()
+    ttk.Label(win,text="Production Gate",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
     bar=ttk.Frame(win,padding=8);bar.pack(fill="x")
     packs=sorted({r["pack"] for r in catalog(app.registry)})
     combo=ttk.Combobox(bar,values=["Tất cả",*[p or "(Không pack)" for p in packs]],state="readonly");combo.current(0);combo.pack(side="left")

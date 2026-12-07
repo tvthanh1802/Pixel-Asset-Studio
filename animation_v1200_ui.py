@@ -10,7 +10,7 @@ def animation_window(app,sid):
     cache=[]
     for p in app.registry.cells(sid):
         with Image.open(p) as im:cache.append(im.convert("RGBA"))
-    win=tk.Toplevel(app.root);win.title("Animation Timing Studio V1200");win.geometry("820x680");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Animation Timing Studio");win.geometry("820x680");win.transient(app.root);win.grab_set()
     direction=ttk.Combobox(win,values=list(groups),state="readonly");direction.pack(pady=8);direction.current(0)
     fps=tk.IntVar(value=s.get("fps",8));ttk.Label(win,text="FPS cơ sở (1–30)").pack();ttk.Spinbox(win,from_=1,to=30,textvariable=fps,width=6).pack()
     image=ttk.Label(win);image.pack(expand=True)

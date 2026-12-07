@@ -5,8 +5,8 @@ from pathlib import Path
 from production_v30 import compare_releases,inspect_update,stage_update,acceptance,CHECKS
 
 def release_center(app):
-    win=tk.Toplevel(app.root);win.title("V30 · Release Center");win.geometry("1050x700");win.transient(app.root);win.grab_set()
-    ttk.Label(win,text="Release Center · V30",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
+    win=tk.Toplevel(app.root);win.title("Release Center");win.geometry("1050x700");win.transient(app.root);win.grab_set()
+    ttk.Label(win,text="Release Center",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
     ttk.Label(win,text="So sánh ZIP, kiểm tra Godot và chuẩn bị file mới bên ngoài game. Không ghi đè asset.").pack(anchor="w",padx=16)
     tabs=ttk.Notebook(win);tabs.pack(fill="both",expand=True,padx=16,pady=12)
     tab=ttk.Frame(tabs);tabs.add(tab,text="So sánh / cập nhật")

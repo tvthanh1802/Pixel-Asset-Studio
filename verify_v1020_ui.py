@@ -5,8 +5,8 @@ from verify_v1020 import verify_release
 from release_v1010 import write_report
 
 def verify_window(app):
-    win=tk.Toplevel(app.root);win.title("Independent Release Verifier V1020");win.geometry("1000x680");win.transient(app.root);win.grab_set()
-    ttk.Label(win,text="Release Verifier · V1020",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
+    win=tk.Toplevel(app.root);win.title("Independent Release Verifier");win.geometry("1000x680");win.transient(app.root);win.grab_set()
+    ttk.Label(win,text="Release Verifier",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
     note=tk.StringVar(value="Chọn ZIP đã phát hành. Không sửa game hoặc giải nén ZIP.");ttk.Label(win,textvariable=note,wraplength=930).pack(anchor="w",padx=16)
     out=tk.Text(win,wrap="word");out.pack(fill="both",expand=True,padx=16,pady=8)
     state={}

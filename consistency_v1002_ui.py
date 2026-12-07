@@ -6,7 +6,7 @@ from consistency_v1002 import identity_plan,ACTIONS
 def consistency_window(app):
     data=profiles(app.registry)
     if not data:raise ValueError("Tạo hồ sơ nhân vật trước trong Character Studio")
-    win=tk.Toplevel(app.root);win.title("Character Consistency V1002");win.geometry("820x620");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Character Consistency");win.geometry("820x620");win.transient(app.root);win.grab_set()
     ttk.Label(win,text="Character Consistency",style="Title.TLabel").pack(pady=12)
     combo=ttk.Combobox(win,values=[p["name"] for p in data],state="readonly");combo.pack(fill="x",padx=14);combo.current(0)
     bar=ttk.Frame(win);bar.pack(fill="x",padx=14,pady=8)

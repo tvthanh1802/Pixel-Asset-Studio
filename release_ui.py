@@ -4,7 +4,7 @@ import json
 from production_v20 import gate,release_bundle,verify_bundle,write_catalog,catalog
 
 def release_window(app):
-    win=tk.Toplevel(app.root);win.title("Production Release · V20");win.geometry("1040x680");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Production Release");win.geometry("1040x680");win.transient(app.root);win.grab_set()
     ttk.Label(win,text="Production Release",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
     bar=ttk.Frame(win);bar.pack(fill="x",padx=16)
     packs=sorted({r["pack"] for r in catalog(app.registry)})

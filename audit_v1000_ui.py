@@ -4,7 +4,7 @@ import json
 from audit_v1000 import audit_workspace
 
 def audit_window(app):
-    win=tk.Toplevel(app.root);win.title("Workspace Health · V1000");win.geometry("1080x680");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Workspace Health");win.geometry("1080x680");win.transient(app.root);win.grab_set()
     ttk.Label(win,text="Workspace Health & Asset Provenance",style="Title.TLabel").pack(anchor="w",padx=16,pady=12)
     note=tk.StringVar();ttk.Label(win,textvariable=note,wraplength=1000).pack(anchor="w",padx=16)
     panel=ttk.Frame(win);panel.pack(fill="both",expand=True,padx=16,pady=10)

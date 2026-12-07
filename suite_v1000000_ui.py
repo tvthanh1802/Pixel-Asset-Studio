@@ -10,9 +10,9 @@ from bridge_v30000_ui import bridge_window
 
 def suite_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("Production Suite V1000000");win.geometry("1040x700");win.transient(app.root)
+    win=tk.Toplevel(app.root);win.title("Production Suite");win.geometry("1040x700");win.transient(app.root)
     frame=ttk.Frame(win,padding=16);frame.pack(fill="both",expand=True)
-    ttk.Label(frame,text="Production Suite · V1000000",style="Title.TLabel").pack(anchor="w")
+    ttk.Label(frame,text="Production Suite",style="Title.TLabel").pack(anchor="w")
     summary=tk.StringVar();ttk.Label(frame,textvariable=summary).pack(anchor="w",pady=8)
     nav=ttk.Frame(frame);nav.pack(fill="x")
     def navigate(fn):
