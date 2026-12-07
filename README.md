@@ -92,3 +92,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Asset pack: nhập ID bộ (ASCII tối đa 28 ký tự), chọn loại, style, template, danh sách 1–100 đối tượng. Mỗi đối tượng có một sheet 2×2; đường dẫn riêng assets/sprites/generated/packs/<pack>/<kind>/; kế hoạch mới không gửi yêu cầu AI. Tab thống kê pack, mở bộ trong thư viện.
 - Seasonal Studio: 4 biến thể xuân/hạ/thu/đông, 32×32; Building Studio: 4 mùa 64×64; Interior: 4 biến thể vật liệu 32×32. Prompt yêu cầu nhất quán hình dáng và phối cảnh, không đảm bảo model tạo đúng; vẫn cần QC.
 - Preset được chụp vào spec lúc lập kế hoạch. Sửa preset không đổi job đã có. Dùng pack ID mới nếu muốn thay phong cách, hoặc revision cho từng sheet. Catalog 755 sheet cũ không đổi.
+
+## V3.6–V4.0 — Production Pipeline
+- Production Studio có thêm Creature (32×32, 4 hướng × 4 frame walk, SpriteFrames), VFX (64×64, 4 frame anticipation/build/peak/fade), UI (32×32, normal/hover/pressed/disabled). VFX và UI xuất PNG + manifest, chưa tự tạo shader hoặc theme Godot. Prompt library cũ tự bổ sung template mới, giữ preset đã sửa.
+- Project Manager: workspace default giữ nguyên thư mục workspace/; dự án riêng tại projects/<id>/, bao gồm SQLite, atlas, palette, item DB và preset riêng. Chuyển khi không chạy hàng đợi; mỗi lần mở app bắt đầu ở default. Không tự di chuyển dữ liệu hoặc thay đổi dự án Godot.
+- Đóng gói ZIP: chọn toàn bộ hoặc một pack, chỉ lấy sheet approved/exported, kiểm tra ảnh trước khi xuất, giữ cấu trúc res:// tương ứng, kèm JSON metadata, SpriteFrames/TileSet nếu phù hợp và asset-package.json chứa SHA-256. Không ghi đè ZIP và không đổi trạng thái sheet. Không chứa model, khóa API hoặc dữ liệu tài khoản. Chưa tự giải nén vào game; người dùng kiểm tra xung đột trước khi chép.
+- Windows GUI, model thực tế và Godot importer vẫn cần kiểm thử trên máy người dùng.

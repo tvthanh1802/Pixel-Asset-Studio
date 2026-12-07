@@ -29,7 +29,7 @@ def production_window(app):
     ttk.Label(plan,text="ID bộ asset (ASCII, tối đa 28 ký tự, ví dụ greenhaven)").pack(anchor="w")
     ttk.Entry(plan,textvariable=pack).pack(fill="x")
     ttk.Label(plan,text="Loại asset").pack(anchor="w",pady=(8,0))
-    combo=ttk.Combobox(plan,textvariable=kind,values=["seasonal","building","interior"],state="readonly");combo.pack(fill="x")
+    combo=ttk.Combobox(plan,textvariable=kind,values=["seasonal","building","interior","creature","vfx","ui"],state="readonly");combo.pack(fill="x")
     ttk.Label(plan,text="Style preset").pack(anchor="w");styles=ttk.Combobox(plan,textvariable=style,state="readonly");styles.pack(fill="x")
     ttk.Label(plan,text="Prompt template").pack(anchor="w");templates=ttk.Combobox(plan,textvariable=template,state="readonly");templates.pack(fill="x")
     def reload_choices():
@@ -38,7 +38,7 @@ def production_window(app):
     subjects=tk.Text(plan,height=6);subjects.pack(fill="both",expand=True)
     def defaults(*_):
         template.set(kind.get());subjects.delete("1.0","end")
-        subjects.insert("1.0","\n".join({"seasonal":("oak","pine","fern","flower bed"),"building":BUILDINGS,"interior":INTERIORS}[kind.get()]))
+        subjects.insert("1.0","\n".join({"seasonal":("oak","pine","fern","flower bed"),"building":BUILDINGS,"interior":INTERIORS,"creature":("slime","forest fox","crystal beetle","moth"),"vfx":("heal","aether burst","frost","spark"),"ui":("inventory icon","settings icon","quest icon","map icon")}[kind.get()]))
     combo.bind("<<ComboboxSelected>>",defaults)
     table=ttk.Treeview(packs,columns=("sheets","cells","pending","review","approved","exported"),show="tree headings")
     table.heading("#0",text="Pack ID");table.column("#0",width=160)

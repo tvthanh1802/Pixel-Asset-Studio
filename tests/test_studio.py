@@ -230,3 +230,40 @@ class TestPacks(unittest.TestCase):
             with self.assertRaises(ValueError):pack_plan("greenhaven","building",["Forge","forge"],"a","b")
             with self.assertRaises(ValueError):r.load_plan(pack_plan("greenhaven","building",["forge"],"different style","template"))
             r.db.close()
+
+class TestPipeline(unittest.TestCase):
+    def test_new_pack_types_and_migration(self):
+        import json
+        from packs import library,pack_plan
+        from godot_export import sprite_frames
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/"prompt_library.json").write_text(json.dumps({"styles":{"bright_cozy":"custom"},"templates":{"seasonal":"old"}}))
+            data=library(root)
+            self.assertEqual(data["styles"]["bright_cozy"],"custom");self.assertIn("creature",data["templates"])
+            for kind,n in (("creature",16),("vfx",4),("ui",4)):
+                s=pack_plan("world",kind,["test"],"style",data["templates"][kind])[0]
+                self.assertEqual(len(s["cells"]),n)
+                if kind=="creature":self.assertIn('"name": &"up"',sprite_frames(s))
+    def test_workspace_and_zip(self):
+        from pipeline import workspace_path,project_names,package_assets
+        import zipfile,hashlib,json
+        from packs import pack_plan
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            a=Registry(workspace_path(base));b=Registry(workspace_path(base,"other"))
+            self.assertEqual(project_names(base),["default","other"])
+            with self.assertRaises(ValueError):workspace_path(base,"../bad")
+            spec=pack_plan("greenhaven","ui",["map"],"style","template")[0]
+            a.load_plan([spec]);self.assertEqual(len(b.rows()),0)
+            out=base/"pack.zip"
+            with self.assertRaises(ValueError):package_assets(a,out)
+            self.assertFalse(out.exists())
+            raw=io.BytesIO();Image.new("RGBA",(64,64),"green").save(raw,format="PNG")
+            a.ingest(spec["id"],raw.getvalue());a.approve(spec["id"])
+            manifest=package_assets(a,out,"greenhaven")
+            with zipfile.ZipFile(out) as z:
+                self.assertEqual(json.loads(z.read("asset-package.json")),manifest)
+                for f in manifest["files"]:self.assertEqual(hashlib.sha256(z.read(f["path"])).hexdigest(),f["sha256"])
+            self.assertEqual(a.get(spec["id"])[0]["status"],"approved")
+            with self.assertRaises(FileExistsError):package_assets(a,out)
+            a.db.close();b.db.close()
