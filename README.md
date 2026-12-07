@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V101.0 RC
+# Pixel Asset Studio — V120.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -289,3 +289,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Dùng phím lên/xuống, Enter, Esc. Không mở chức năng trong khi đang chạy hàng đợi hoặc cửa sổ modal.
 - Bỏ số phiên bản cũ trên tên menu/cửa sổ; lịch sử README vẫn giữ nguyên.
 - Build Windows: BUILD_EXE.cmd → dist/v101/PixelAssetStudio.
+
+## V120.0 RC — Production diagnostics
+
+- Kế hoạch → Production Diagnostics: kiểm tra SQLite, dung lượng trống, cấu hình provider và thống kê 50 batch gần nhất; xuất JSON không ghi đè.
+- Test cổng local là TCP, không kiểm tra quyền hay hạn mức. Báo cáo không chứa giá trị khóa, workflow, prompt hoặc lỗi thô từ provider.
+- Trước khi gửi batch, kiểm tra toàn bộ sheet, cấu hình provider và thư mục review còn dữ liệu. Nếu lỗi, dừng trước khi gửi bất kỳ yêu cầu nào.
+- V120 nối tiếp V101; không tuyên bố đã triển khai toàn bộ roadmap V102–V119. Windows: BUILD_EXE.cmd → dist/v120/PixelAssetStudio.
