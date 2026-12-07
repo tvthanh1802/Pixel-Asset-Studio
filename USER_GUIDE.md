@@ -39,3 +39,11 @@ Chọn Godot nếu muốn kiểm tra xung đột với dự án đích. Xem báo
 Tạo ZIP release chỉ khi toàn bộ phạm vi đã chọn đạt gate. ZIP không sửa trạng thái sheet hay game.
 Nút Kiểm tra ZIP đối chiếu checksum và đường dẫn, không giải nén. Checksum phát hiện thay đổi dữ liệu, không chứng minh tác giả.
 Có thể xuất CSV danh mục và JSON báo cáo riêng. Sau khi build EXE V20, chạy checklist Windows ở trên; không xóa workspace cũ.
+
+## Release Center V30 RC
+1. Tạo ZIP từ Production Release V20.
+2. Release Center V30 → So sánh 2 ZIP (chọn bản cũ rồi bản mới).
+3. Kiểm tra Godot: xem các file mới, giống, xung đột và đường dẫn không an toàn.
+4. Stage file mới: chọn đường dẫn thư mục mới ngoài game. Chỉ file chưa có ở game được sao chép; kể cả metadata mới cũng cần xem lại nếu nó tham chiếu asset xung đột. Không tự chép staging vào game; xem báo cáo update-report.json và backup trước khi tích hợp thủ công.
+5. Tab Nghiệm thu thủ công: chọn trạng thái thực tế rồi lưu JSON.
+6. BUILD_EXE.cmd xuất dist/v30; giữ PIXEL_STUDIO_HOME nếu muốn dùng chung dữ liệu.
