@@ -73,3 +73,6 @@ Mở Xuất game → Production Gate V1010. Chọn pack và thư mục project.g
 
 ## Release Verifier V1020
 Xuất game → Release Verifier V1020 → Kiểm tra ZIP. Sau khi tích hợp asset thủ công vào Godot, chọn Đối chiếu Godot. Metadata PASS và installed_match=true nghĩa là PNG/mapping đạt kiểm tra và các file trong gói khớp nội dung ở đích, không xác nhận scene chạy đúng. Xuất báo cáo JSON để lưu nghiệm thu.
+
+## Pixel Art Prompt Lab V1100
+Chọn atlas → Xử lý → Pixel Art Prompt Lab. Chọn Muse hoặc ComfyUI để xem prompt chính xác tương ứng; copy hoặc xuất JSON. Cảnh báo kích thước chỉ là gợi ý, không chặn asset tùy chỉnh. Prompt mới áp dụng cho yêu cầu tạo ảnh sau khi cập nhật, không thay đổi ảnh cũ.

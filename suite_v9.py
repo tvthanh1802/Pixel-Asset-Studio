@@ -18,8 +18,9 @@ GUIDANCE={
 def provider_prompt(spec,provider="Muse"):
     if provider not in ("Muse","ComfyUI"):raise ValueError("Unknown provider")
     base=prompt(spec);extra=GUIDANCE.get(spec.get("category"),"Consistent pixel scale, silhouette and palette across cells.")
-    format_hint="Return one atlas image only, without labels or captions." if provider=="Muse" else "Single sprite atlas, hard pixel edges, no labels, no grid lines."
-    return f"{base}\n{extra}\n{format_hint}"
+    format_hint="Return one atlas image only, without labels or captions." if provider=="Muse" else ("Single portrait atlas, clean illustration, no labels, no grid lines." if spec.get("category")=="portrait" else "Single sprite atlas, hard pixel edges, no labels, no grid lines.")
+    from prompt_v1100 import art_guidance
+    return f"{base}\n{extra}\n{art_guidance(spec)}\n{format_hint}"
 
 def normalize(im,size,remove=False,tolerance=12,alpha_threshold=0,trim=False,palette=None):
     if not 0<=tolerance<=80 or not 0<=alpha_threshold<=254:raise ValueError("Invalid normalization threshold")

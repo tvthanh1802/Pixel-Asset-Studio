@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1020.0 RC
+# Pixel Asset Studio — V1100.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -220,3 +220,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Đối chiếu tất cả file trong ZIP với Godot đã cài đặt; không sửa hoặc giải nén.
 - CLI: `python verify_v1020.py pack.zip --project "D:\\PixelFantasy"` (bỏ --project nếu chỉ kiểm tra ZIP).
 - 70 test local; EXE dist/v1020. Không thay thế kiểm tra cú pháp/khả năng chạy TRES trong Godot thật. Nâng trực tiếp từ V1010; chưa triển khai toàn bộ mục V1011–V1019.
+
+## V1100.0 RC — Pixel Art Prompt Lab
+- Xử lý → Pixel Art Prompt Lab: xem prompt theo provider, checksum và cảnh báo kích thước/lưới.
+- Quy chuẩn riêng cho animation, portrait, tileset, building, interior, creature, seasonal, UI và VFX; không ép chân dung anime thành sprite pixel nhỏ.
+- Prompt preview và adapter Muse/ComfyUI dùng cùng hàm; không ghi đè ảnh đã tạo.
+- 72 test local; EXE dist/v1100. Chất lượng ảnh AI thực tế chưa kiểm chứng; không tuyên bố toàn bộ V1030–V1090 hoàn thành.
