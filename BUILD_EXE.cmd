@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
-if exist "dist\v2000\PixelAssetStudio" (
-  echo Existing V2000 build found. Move or back it up before rebuilding.
+if exist "dist\v3000\PixelAssetStudio" (
+  echo Existing V3000 build found. Move or back it up before rebuilding.
   goto fail
 )
 if not exist .venv\Scripts\python.exe py -3 -m venv .venv
@@ -10,9 +10,9 @@ if errorlevel 1 goto fail
 if errorlevel 1 goto fail
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 if errorlevel 1 goto fail
-.venv\Scripts\python.exe -m PyInstaller --distpath dist\v2000 --onedir --windowed --name PixelAssetStudio app.py
+.venv\Scripts\python.exe -m PyInstaller --distpath dist\v3000 --onedir --windowed --name PixelAssetStudio app.py
 if errorlevel 1 goto fail
-echo Build ready: dist\v2000\PixelAssetStudio\PixelAssetStudio.exe
+echo Build ready: dist\v3000\PixelAssetStudio\PixelAssetStudio.exe
 echo Data stays next to the executable. Copy existing workspace separately if needed.
 pause
 exit /b 0

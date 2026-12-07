@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V2000.0 RC
+# Pixel Asset Studio — V3000.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -239,3 +239,12 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Không ghi đè game, không tạo ảnh tự động, không suy đoán nội dung/kích thước. Sheet đã có kế hoạch được tái sử dụng thay vì lập lại.
 - Xuất báo cáo JSON; tài nguyên ngoài phạm vi PNG hợp lệ được xử lý thủ công. Không phát hiện đầy đủ tham chiếu động, UID, addon hoặc file nhị phân.
 - Build Windows: BUILD_EXE.cmd → dist/v2000/PixelAssetStudio.
+
+## V3000.0 RC — Production Control
+
+- Xuất game → Production Control V3000: nhóm tham chiếu Godot theo thư mục nguồn, xem tiến độ file và trạng thái sản xuất.
+- Ưu tiên sheet pending có nhiều file nguồn tham chiếu nhất, rồi số PNG thiếu; lọc theo thư mục và chọn tối đa 100 sheet/lượt.
+- Sheet đã xuất hiện trong lịch sử hàng đợi không tự xếp lại; dùng hàng đợi cũ để kiểm tra/tiếp tục. Xem trước, xác nhận trước khi chạy qua provider hiện có.
+- Tổng toàn dự án đếm đường dẫn duy nhất; một asset dùng chung có thể xuất hiện trong nhiều thư mục. Đây là tham chiếu tĩnh, không phải bản đồ runtime.
+- Báo cáo JSON không ghi đè file; tạo kế hoạch PNG chưa có sheet bằng Godot Integration V2000.
+- Build Windows: BUILD_EXE.cmd → dist/v3000/PixelAssetStudio.
