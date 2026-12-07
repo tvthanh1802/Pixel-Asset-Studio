@@ -57,7 +57,7 @@ def pixel_window(app,sheet):
     bar=ttk.Frame(win,padding=8);bar.pack(fill="x")
     choice=ttk.Combobox(bar,values=[f"{i+1}: {c['name']}" for i,c in enumerate(spec["cells"])],state="readonly",width=35);choice.pack(side="left");choice.current(0)
     canvas=tk.Canvas(win,width=560,height=560,bg="#dce5db",highlightthickness=0);canvas.pack()
-    color=tk.StringVar(value="#367a58");erase=tk.BooleanVar();state={}
+    color=tk.StringVar(value="#367a58");erase=tk.BooleanVar();fill=tk.BooleanVar();state={}
     def render():
         im=state["im"];scale=max(1,min(560//im.width,560//im.height));state["scale"]=scale
         display=im.resize((im.width*scale,im.height*scale),Image.Resampling.NEAREST)
@@ -69,14 +69,19 @@ def pixel_window(app,sheet):
         from PIL import ImageColor
         x,y=e.x//state["scale"],e.y//state["scale"];im=state["im"]
         if 0<=x<im.width and 0<=y<im.height:
-            im.putpixel((x,y),(0,0,0,0) if erase.get() else (*ImageColor.getrgb(color.get()),255));state["dirty"]=True;render()
+            value=(0,0,0,0) if erase.get() else (*ImageColor.getrgb(color.get()),255)
+            if fill.get():
+                from suite_v7 import flood_fill
+                flood_fill(im,(x,y),value)
+            else:im.putpixel((x,y),value)
+            state["dirty"]=True;render()
     def pick():
         c=colorchooser.askcolor(color.get(),parent=win)[1]
         if c:color.set(c)
     def save():
         try:save_pixels(app.registry,sheet,state["index"],state["im"]);state["dirty"]=False;messagebox.showinfo("Pixel Editor","Đã lưu ô, atlas gốc không đổi.",parent=win)
         except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
-    ttk.Button(bar,text="Màu",command=pick).pack(side="left",padx=4);ttk.Checkbutton(bar,text="Tẩy",variable=erase).pack(side="left")
+    ttk.Button(bar,text="Màu",command=pick).pack(side="left",padx=4);ttk.Checkbutton(bar,text="Tẩy",variable=erase).pack(side="left");ttk.Checkbutton(bar,text="Tô vùng",variable=fill).pack(side="left")
     ttk.Button(bar,text="Lưu ô",command=save).pack(side="left")
     ttk.Button(bar,text="Nạp lại ô",command=lambda:load() if discard() else None).pack(side="left")
     def discard():

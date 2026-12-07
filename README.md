@@ -113,3 +113,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - ComfyUI reference: đặt ảnh của bạn trong thư mục input của ComfyUI, dùng workflow API có LoadImage.image = {{REFERENCE}} và positive prompt = {{PROMPT}}. Chọn tên ảnh bằng nút Ảnh tham chiếu. Chỉ hỗ trợ một ảnh local mỗi lượt, workflow phải thực sự sử dụng node đó (ví dụ image conditioning). Không upload tự động, không gửi ảnh tham chiếu sang Muse. Cần kiểm tra model/workflow thực tế.
 - QC toàn dự án: kiểm tra kích thước, alpha, lỗi file, trùng pixel chính xác giữa sheet, xuất JSON. Cảnh báo trùng có thể hợp lệ (frame idle); chưa đánh giá semantic bằng AI.
 - Liên kết game Godot: lưu thư mục chứa project.godot riêng mỗi workspace, xác nhận khi xuất. Không sửa scene/code game, không ghi đè tài nguyên khác nội dung. game-link.json là thiết lập local, không chuyển trong backup. V6.0 vẫn là RC cho tới khi Windows/provider/Godot được nghiệm thu thực tế.
+
+## V6.1–V7.0 — Game Asset Production Suite RC
+- Game Design → Asset: đọc Markdown/TXT, nhận các dòng có cấu trúc `- ASSET | greenhaven | building | forge | bright_cozy`. Loại: seasonal/building/interior/creature/vfx/ui; style theo library. Chỉ lập kế hoạch sau xác nhận, không phân tích văn xuôi tự do bằng AI.
+- Asset Dependencies: quét literal res:// trong .tscn/.tres/.cs/.gd/.godot của game liên kết, báo tài nguyên thiếu và thiếu chưa có sheet, danh sách file tham chiếu. Không nhận đường dẫn động, UID, chuỗi có khoảng trắng; bỏ qua addons, thư mục ẩn, file >4 MiB. Không sửa game.
+- Texture Atlas Packer: đóng gói sprite approved/exported theo trang PNG 256–4096, padding 1 pixel, tọa độ x/y/w/h và path trong atlas.json, ZIP không ghi đè. Không scale/rotate; chưa sinh AtlasTexture resource hoặc sửa scene game.
+- Pixel Editor có tô vùng cùng RGBA; Character Layer Studio bật/tắt lớp để xem biến thể; Map Composer preview nhiều tile cùng kích thước và vật thể/nhân vật/công trình theo vị trí chân, xuất PNG, chưa tạo TileMap runtime.
+- QC bảng màu toàn dự án: thống kê tỷ lệ pixel gần palette theo sheet, xuất JSON; chỉ là chỉ số màu, không đánh giá ngữ nghĩa/chất lượng nghệ thuật.
+- V7.0 cần nghiệm thu Windows và Godot thật; test Python chạy trên fixture, không phải audit repo PixelFantasy thật.

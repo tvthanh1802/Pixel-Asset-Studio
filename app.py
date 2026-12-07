@@ -7,6 +7,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from suite_ui import design_window,dependency_window,atlas_dialog,map_composer
 from v6_ui import downloads_window,pixel_window
 from production_v6 import qc_project
 from operations import Queue, catalog_page, snapshot, restore_snapshot
@@ -30,7 +31,7 @@ class App:
         Queue(self.registry).reconcile()
         self.page=0
         self.busy=False
-        root.title("Pixel Asset Studio V6.0 · Bright Cozy")
+        root.title("Pixel Asset Studio V7.0 · Bright Cozy")
         root.geometry("1380x840")
         root.minsize(1000,680)
         theme(root)
@@ -44,7 +45,7 @@ class App:
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
         ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
-        self.project_label=tk.StringVar(value="PixelFantasy · default · V6.0")
+        self.project_label=tk.StringVar(value="PixelFantasy · default · V7.0")
         ttk.Label(header,textvariable=self.project_label,style="Muted.TLabel").pack(side="right")
         nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
         canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
@@ -58,10 +59,10 @@ class App:
             ttk.Label(nav,text=title,style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(10,4))
             for label,cmd in items:
                 b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
-        group("01  KẾ HOẠCH",[("Dashboard / lịch sử",self.dashboard),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Phiên bản mới",self.revision)])
-        group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Item Database",lambda:items_window(self))])
-        group("03  XỬ LÝ",[("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("QC toàn dự án",self.project_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Xem animation",self.play)])
-        group("04  XUẤT GAME",[("Liên kết game Godot",self.link_game),("Kiểm tra dự án",self.audit),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
+        group("01  KẾ HOẠCH",[("Dashboard / lịch sử",self.dashboard),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision)])
+        group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Map Composer",lambda:self.guard(lambda:map_composer(self))),("Item Database",lambda:items_window(self))])
+        group("03  XỬ LÝ",[("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Xem animation",self.play)])
+        group("04  XUẤT GAME",[("Liên kết game Godot",self.link_game),("Kiểm tra dự án",self.audit),("Asset Dependencies",lambda:self.guard(lambda:dependency_window(self))),("Texture Atlas Packer",lambda:self.guard(lambda:atlas_dialog(self))),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
         main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
         metrics=ttk.Frame(main);metrics.grid(row=0,column=0,sticky="ew",pady=(0,12))
         self.metrics={}
@@ -136,6 +137,15 @@ class App:
         state=self.registry.get(self.selected())[0]["status"] if self.tree.selection() else ""
         self.approve_button.configure(state="normal" if state=="review" and not self.busy else "disabled")
         self.export_button.configure(state="normal" if state=="approved" and not self.busy else "disabled")
+    def palette_qc(self):
+        def run():
+            from suite_v7 import palette_audit
+            report=palette_audit(self.registry)
+            valid=[r for r in report if "match_percent" in r]
+            messagebox.showinfo("Palette QC",f"{len(valid)} sheet · {sum(r['match_percent']<80 for r in valid)} dưới 80% (tham khảo)")
+            p=filedialog.asksaveasfilename(defaultextension=".json")
+            if p:Path(p).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+        self.guard(run)
     def project_qc(self):
         def run():
             report=qc_project(self.registry)
@@ -173,7 +183,7 @@ class App:
                     if not messagebox.askyesno("Chuyển workspace","Dữ liệu dự án hiện tại vẫn được giữ. Tiếp tục?",parent=win):return
                     new=Registry(workspace_path(self.base,name))
                     self.registry.db.close();self.registry=new;self.project=name;self.workflow=None;self.reference=None;Queue(new).reconcile()
-                    self.project_label.set(name+" · V6.0");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
+                    self.project_label.set(name+" · V7.0");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
                 except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
             ttk.Button(win,text="Mở / tạo workspace",command=switch).pack(pady=12)
         self.guard(run)

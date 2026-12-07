@@ -22,7 +22,8 @@ def palette_window(app):
         try:
             paths=app.registry.cells(app.selected())
             reports=[]
-            for p in paths:
+            for p,on in zip(paths,enabled):
+                if not on:continue
                 with Image.open(p) as im:reports.append(color_report(im,values.get().split()))
             n=sum(r["visible"] for r in reports);out=sum(r["outside"] for r in reports)
             status.set(f"{len(reports)} ô · pixel gần bảng màu: {100*(n-out)/max(1,n):.1f}% (ngưỡng RGB 30). Chỉ là chỉ số màu, không đánh giá nội dung/phong cách.")
@@ -36,35 +37,41 @@ def layer_window(app):
     win.transient(app.root);win.grab_set()
     ttk.Label(win,text="Ghép lớp nhân vật · dưới → trên",style="Title.TLabel").pack(pady=12)
     ttk.Label(win,text="Base, trang phục, tóc, phụ kiện: PNG cùng kích thước và khớp frame.").pack()
-    paths=[];lst=tk.Listbox(win,height=7);lst.pack(fill="x",padx=16,pady=8)
+    paths=[];enabled=[];lst=tk.Listbox(win,height=7);lst.pack(fill="x",padx=16,pady=8)
     preview=ttk.Label(win);preview.pack(pady=8)
     state={}
     def render():
         state.clear();preview.configure(image="",text="")
         lst.delete(0,"end")
-        for p in paths:lst.insert("end",str(p))
+        for p,on in zip(paths,enabled):lst.insert("end",("✓ " if on else "– ")+str(p))
         if not paths:return
         try:
             images=[]
-            for p in paths:
+            for p,on in zip(paths,enabled):
+                if not on:continue
                 with Image.open(p) as im:
                     if im.width*im.height>4_000_000:raise ValueError("Layer too large")
                     images.append(im.convert("RGBA"))
+            if not images:return
             state["image"]=compose_layers(images)
             preview.photo=ImageTk.PhotoImage(checker(state["image"],(360,320)));preview.configure(image=preview.photo)
         except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
     def add():
         p=filedialog.askopenfilename(parent=win,filetypes=[("PNG","*.png")])
-        if p:paths.append(p);render()
+        if p:paths.append(p);enabled.append(True);render()
     def remove():
-        if lst.curselection():paths.pop(lst.curselection()[0]);render()
+        if lst.curselection():
+            i=lst.curselection()[0];paths.pop(i);enabled.pop(i);render()
     def move(delta):
         if not lst.curselection():return
         i=lst.curselection()[0];j=i+delta
-        if 0<=j<len(paths):paths[i],paths[j]=paths[j],paths[i];render();lst.selection_set(j)
+        if 0<=j<len(paths):paths[i],paths[j]=paths[j],paths[i];enabled[i],enabled[j]=enabled[j],enabled[i];render();lst.selection_set(j)
+    def toggle():
+        if lst.curselection():
+            i=lst.curselection()[0];enabled[i]=not enabled[i];render();lst.selection_set(i)
     def export():
         if "image" not in state:return
         p=filedialog.asksaveasfilename(parent=win,defaultextension=".png",filetypes=[("PNG","*.png")])
         if p:state["image"].save(p,format="PNG")
     bar=ttk.Frame(win);bar.pack()
-    for label,cmd in [("Thêm lớp",add),("Xóa lớp",remove),("Lên",lambda:move(-1)),("Xuống",lambda:move(1)),("Lưu PNG",export)]:ttk.Button(bar,text=label,command=cmd).pack(side="left",padx=2)
+    for label,cmd in [("Thêm lớp",add),("Xóa lớp",remove),("Ẩn/hiện",toggle),("Lên",lambda:move(-1)),("Xuống",lambda:move(1)),("Lưu PNG",export)]:ttk.Button(bar,text=label,command=cmd).pack(side="left",padx=2)

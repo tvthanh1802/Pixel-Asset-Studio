@@ -337,3 +337,42 @@ class TestV6(unittest.TestCase):
             im=Image.new("RGBA",(64,64));im.paste("red",(0,0,32,32));raw=io.BytesIO();im.save(raw,format="PNG")
             with self.assertRaises(ValueError):r.ingest(s["id"],raw.getvalue())
             self.assertFalse(r.cells(s["id"])[0].exists());r.db.close()
+
+class TestSuiteV7(unittest.TestCase):
+    def test_design_dependencies(self):
+        from suite_v7 import design_plan,dependency_report
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);r=Registry(root/"work")
+            s=design_plan("# Game\n- ASSET | greenhaven | building | forge | bright_cozy\n",r.root)
+            r.load_plan(s);r.load_plan(s)
+            game=root/"game";game.mkdir();(game/"project.godot").touch()
+            path=s[0]["cells"][0]["path"]
+            (game/"scene.tscn").write_text(f'[ext_resource path="res://{path}"]\n[ext_resource path="res://assets/sprites/unknown.png"]')
+            report=dependency_report(r,game)
+            self.assertEqual(report["missing"],2);self.assertEqual(report["unplanned_missing"],1)
+            self.assertEqual(next(x for x in report["references"] if x["path"]==path)["sheet"],s[0]["id"])
+            with self.assertRaises(ValueError):design_plan("narrative only",r.root)
+            r.db.close()
+    def test_atlas_pixels(self):
+        from suite_v7 import texture_atlas
+        from packs import pack_plan
+        import zipfile
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);r=Registry(root/"work");s=pack_plan("world","ui",["map"],"style","template")[0];r.load_plan([s])
+            im=Image.new("RGBA",(64,64),"red");im.paste("blue",(32,0,64,32))
+            raw=io.BytesIO();im.save(raw,format="PNG");r.ingest(s["id"],raw.getvalue());r.approve(s["id"])
+            output=root/"atlas.zip";m=texture_atlas(r,output,size=256)
+            with zipfile.ZipFile(output) as z:
+                for entry,p in zip(m["sprites"],r.cells(s["id"])):
+                    x,y,w,h=entry["rect"]
+                    with Image.open(io.BytesIO(z.read(f"atlas_{entry['page']:03d}.png"))) as atlas,Image.open(p) as source:
+                        self.assertEqual(atlas.crop((x,y,x+w,y+h)).tobytes(),source.tobytes())
+            with self.assertRaises(FileExistsError):texture_atlas(r,output)
+            r.db.close()
+    def test_fill_and_map(self):
+        from suite_v7 import flood_fill,composite_map
+        im=Image.new("RGBA",(4,4),"red");im.paste("blue",(2,0,3,4))
+        flood_fill(im,(0,0),(0,255,0,255))
+        self.assertEqual(im.getpixel((3,0)),(255,0,0,255))
+        out=composite_map([Image.new("RGBA",(16,16),"green")],[[0,0]],[(1,0,Image.new("RGBA",(8,8),"red"))])
+        self.assertEqual(out.size,(32,16));self.assertEqual(out.getpixel((24,12)),(255,0,0,255))
