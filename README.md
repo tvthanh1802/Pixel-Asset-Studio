@@ -86,3 +86,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Preview di chuyển: phím mũi tên, nhân vật mẫu hình tròn không đi qua ô chặn; xuất map JSON độc lập với danh sách source và collision. Không phải game runtime hay TileMap scene.
 - Item Database: ID, tên, loại, độ hiếm, giá nguyên, icon path lấy từ atlas hoặc nhập tay. Lưu workspace/items.json, xuất JSON; chưa nối tự động vào C# inventory. Kiểm tra icon đã xuất trước khi tích hợp.
 - Catalog và dữ liệu cũ giữ nguyên; collision chỉ chỉnh được khi review. Để sửa bản đã xuất, tạo revision.
+
+## V3.1–V3.5 — Production Studio
+- Prompt / Style: 3 preset phong cách gốc Bright Cozy, Mistwood, Ancient Mine; template seasonal/building/interior. Tạo hoặc sửa preset theo ID, lưu workspace/prompt_library.json. Prompt vẫn có ràng buộc lưới và mapping từng ô; xem prompt mẫu trước khi lập pack.
+- Asset pack: nhập ID bộ (ASCII tối đa 28 ký tự), chọn loại, style, template, danh sách 1–100 đối tượng. Mỗi đối tượng có một sheet 2×2; đường dẫn riêng assets/sprites/generated/packs/<pack>/<kind>/; kế hoạch mới không gửi yêu cầu AI. Tab thống kê pack, mở bộ trong thư viện.
+- Seasonal Studio: 4 biến thể xuân/hạ/thu/đông, 32×32; Building Studio: 4 mùa 64×64; Interior: 4 biến thể vật liệu 32×32. Prompt yêu cầu nhất quán hình dáng và phối cảnh, không đảm bảo model tạo đúng; vẫn cần QC.
+- Preset được chụp vào spec lúc lập kế hoạch. Sửa preset không đổi job đã có. Dùng pack ID mới nếu muốn thay phong cách, hoặc revision cho từng sheet. Catalog 755 sheet cũ không đổi.

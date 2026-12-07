@@ -6,6 +6,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from packs_ui import production_window
 from game_ui import map_window, items_window
 from art_ui import palette_window, layer_window
 from factory import factory_plan, audit_project
@@ -20,7 +21,7 @@ class App:
         self.root=root
         self.registry=Registry(Path(__file__).parent/"workspace")
         self.busy=False
-        root.title("Pixel Asset Studio V3.0 · Bright Cozy")
+        root.title("Pixel Asset Studio V3.5 · Bright Cozy")
         root.geometry("1380x840")
         root.minsize(1000,680)
         theme(root)
@@ -34,7 +35,7 @@ class App:
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
         ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
-        ttk.Label(header,text="PixelFantasy  ·  Bright Cozy  ·  V3.0",style="Muted.TLabel").pack(side="right")
+        ttk.Label(header,text="PixelFantasy  ·  Bright Cozy  ·  V3.5",style="Muted.TLabel").pack(side="right")
         nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
         canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
         scroll=ttk.Scrollbar(nav_shell,orient="vertical",command=canvas.yview)
@@ -47,7 +48,7 @@ class App:
             ttk.Label(nav,text=title,style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(10,4))
             for label,cmd in items:
                 b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
-        group("01  KẾ HOẠCH",[("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Phiên bản mới",self.revision)])
+        group("01  KẾ HOẠCH",[("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Phiên bản mới",self.revision)])
         group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Item Database",lambda:items_window(self))])
         group("03  XỬ LÝ",[("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Bảng màu / Style QC",lambda:palette_window(self)),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Kiểm tra dự án",self.audit),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])

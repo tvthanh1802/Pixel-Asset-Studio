@@ -212,3 +212,21 @@ class TestGameTools(unittest.TestCase):
             save_item(root,item);self.assertEqual(item_db(root)["moonroot"],item)
             with self.assertRaises(ValueError):save_item(root,{**item,"price":-1})
             self.assertEqual(item_db(root)["moonroot"],item)
+
+class TestPacks(unittest.TestCase):
+    def test_presets_and_pack(self):
+        from packs import library,save_entry,pack_plan,pack_summary
+        from studio import prompt
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);data=library(r.root);save_entry(r.root,"styles","custom","Warm original pixels")
+            self.assertEqual(library(r.root)["styles"]["custom"],"Warm original pixels")
+            p=pack_plan("greenhaven","building",["forge","inn"],data["styles"]["bright_cozy"],data["templates"]["building"])
+            self.assertEqual([c["variant"] for c in p[0]["cells"]],["spring","summer","autumn","winter"])
+            self.assertIn("Exact 2 columns by 2 rows",prompt(p[0]))
+            r.load_plan(p);r.load_plan(p)
+            q=pack_plan("mistwood","building",["forge"],"style","template");r.load_plan(q)
+            self.assertEqual(pack_summary(r)["greenhaven"]["cells"],8)
+            self.assertEqual(pack_summary(r)["mistwood"]["pending"],1)
+            with self.assertRaises(ValueError):pack_plan("greenhaven","building",["Forge","forge"],"a","b")
+            with self.assertRaises(ValueError):r.load_plan(pack_plan("greenhaven","building",["forge"],"different style","template"))
+            r.db.close()
