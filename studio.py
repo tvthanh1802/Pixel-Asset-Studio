@@ -32,6 +32,8 @@ def validate(spec):
             raise ValueError("Invalid " + key)
     if len(spec["cells"]) != spec["rows"] * spec["cols"]:
         raise ValueError("Cell count mismatch")
+    if "reference_digest" in spec and (not isinstance(spec["reference_digest"],str) or not re.fullmatch(r"[a-f0-9]{64}",spec["reference_digest"])):
+        raise ValueError("Invalid reference digest")
     paths = [safe_path(c["path"]) for c in spec["cells"]]
     if len(set(paths)) != len(paths):
         raise ValueError("Duplicate paths")
@@ -269,13 +271,30 @@ class Registry:
         with self.db: self.db.execute("UPDATE sheets SET status='exported' WHERE id=?", (sheet_id,))
         return [str(dst) for _,dst in outputs]
 
-def generate(spec, key, base="http://127.0.0.1:1413/v1"):
+def generate(spec, key, base="http://127.0.0.1:1413/v1",root=None):
     """Use documented Gateway API only; one request, no retry or account routing."""
     if base.rstrip("/") != "http://127.0.0.1:1413/v1": raise ValueError("Expected local Gateway")
     ratio=spec["cols"]*spec["width"]/(spec["rows"]*spec["height"])
     size=min(((1024,1024),(1536,1024),(1024,1536),(1536,864),(864,1536)),key=lambda wh:abs(wh[0]/wh[1]-ratio))
     from suite_v9 import provider_prompt
     payload={"model":"muse-image","prompt":provider_prompt(spec,"Muse"),"n":1,"size":f"{size[0]}x{size[1]}"}
+    if spec.get("reference_digest"):
+        if root is None:raise ValueError("Missing reference workspace")
+        from references_v6100 import reference_data
+        ref=reference_data(root,spec["reference_digest"])
+        prompt_text=payload["prompt"]+f"\nUse the attached image only as an art-style reference, not as a subject to copy. Output aspect ratio {size[0]}:{size[1]}."
+        chat_payload={"model":"muse-image","messages":[{"role":"user","content":[{"type":"text","text":prompt_text},{"type":"image_url","image_url":{"url":ref}}]}],"stream":False,"new_chat":True}
+        req=urllib.request.Request(base+"/chat/completions",data=json.dumps(chat_payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
+        with urllib.request.urlopen(req,timeout=600) as response:
+            raw=response.read(2_000_001)
+        if len(raw)>2_000_000:raise ValueError("Response too large")
+        meta=json.loads(raw).get("muse",{})
+        if meta.get("partial"):raise ValueError("Partial Muse result")
+        images=[r["url"] for r in meta.get("media",[]) if r.get("kind")=="image"]
+        if len(images)!=1:raise ValueError("Expected exactly one reference-guided image")
+        url=images[0]
+        if not url.startswith("http://127.0.0.1:1413/api/media/"):raise ValueError("Expected local Gateway media URL")
+        with urllib.request.urlopen(url,timeout=60) as response:return response.read(MAX_IMAGE+1)
     req=urllib.request.Request(base+"/images/generations",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
     with urllib.request.urlopen(req,timeout=600) as response:
         result=json.load(response)

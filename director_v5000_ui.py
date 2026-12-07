@@ -4,7 +4,7 @@ from tkinter import ttk,messagebox,filedialog
 from director_v5000 import plan,load_settings,save_settings,router_chat,ROUTER_MODELS
 
 def director_dialog(parent,root,category,style,on_result):
-    win=tk.Toplevel(parent);win.title("AI Prompt Director V6000");win.geometry("720x530");win.transient(parent);win.grab_set()
+    win=tk.Toplevel(parent);win.title("AI Prompt Director V6100");win.geometry("720x530");win.transient(parent);win.grab_set()
     body=ttk.Frame(win,padding=16);body.pack(fill="both",expand=True)
     ttk.Label(body,text="Mô tả game, khu vực, tài nguyên muốn tạo").pack(anchor="w")
     brief=tk.Text(body,height=10,wrap="word");brief.pack(fill="both",expand=True)
@@ -22,7 +22,12 @@ def director_dialog(parent,root,category,style,on_result):
     ttk.Button(body,text="Nhập GDD (.md / .txt)",command=load_gdd).pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
     settings=load_settings(root,category)
+    from bible_v6100 import load_bible
+    bible=load_bible(root)
     brief.insert("1.0",settings["game"])
+    if bible:
+        ttk.Label(body,text="Game Bible sẽ được đưa vào ngữ cảnh AI đã lưu").pack(anchor="w")
+    
     total=tk.StringVar(value=str(settings["total"]));group=tk.StringVar(value=str(settings["group"]))
     for label,var in (("Số asset",total),("Mỗi câu hỏi (1–25)",group)):
         ttk.Label(bar,text=label).pack(side="left",padx=4);ttk.Entry(bar,textvariable=var,width=7).pack(side="left")
@@ -40,7 +45,9 @@ def director_dialog(parent,root,category,style,on_result):
         nonlocal running
         try:
             n,g=int(total.get()),int(group.get());game=brief.get("1.0","end").strip()
-            if not 1<=n<=5000 or not 1<=g<=25 or not game:raise ValueError("Nhập mô tả và số lượng hợp lệ")
+            if not 1<=n<=5000 or not 1<=g<=25 or not (game or bible):raise ValueError("Nhập mô tả và số lượng hợp lệ")
+            request_game=("Game Bible: "+bible["name"]+"\n"+bible["context"]+"\nRequested assets: "+game) if bible else game
+            if len(request_game)>12000:raise ValueError("Game Bible + yêu cầu vượt 12.000 ký tự")
             source=provider.get();selected_model=model.get().strip()
             key_name="NINEROUTER_KEY" if source=="9Router" else "MUSE_GATEWAY_KEY"
             key=os.environ.get(key_name,"").strip()
@@ -48,11 +55,11 @@ def director_dialog(parent,root,category,style,on_result):
             options={"request":lambda p,k:router_chat(p,k,selected_model),"cache_namespace":"9router:"+selected_model} if source=="9Router" else {}
             if not messagebox.askyesno(source,f"Gửi tối đa {(n+g-1)//g} yêu cầu tuần tự (nhóm đã cache sẽ không gửi lại). Xác nhận?",parent=win):return
         except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win);return
-        try:save_settings(root,category,game,n,g)
+        try:save_settings(root,category,game or bible["name"],n,g)
         except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win);return
         event.clear();running=True;button.configure(state="disabled")
         def work():
-            try:messages.put(("done",plan(root,game,category,style,n,g,key,event.is_set,lambda a,b:messages.put(("progress",f"{a}/{b} asset")),**options)))
+            try:messages.put(("done",plan(root,request_game,category,style,n,g,key,event.is_set,lambda a,b:messages.put(("progress",f"{a}/{b} asset")),**options)))
             except Exception as e:messages.put(("error",str(e)))
         threading.Thread(target=work,daemon=True).start();poll()
     def poll():

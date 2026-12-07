@@ -8,7 +8,7 @@ from prompt_v4000 import PROFILES
 
 def ai_factory_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("AI Asset Factory V6000");win.geometry("1080x780");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Asset Factory V6100");win.geometry("1080x780");win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="AI Asset Factory · Tạo ảnh hàng loạt",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
@@ -21,6 +21,12 @@ def ai_factory_window(app):
     ttk.Checkbutton(body,text="Premium Prompt V4000 (mô tả theo loại asset)",variable=premium).pack(anchor="w")
     ttk.Label(body,text="Phong cách chung (áp dụng cho tất cả ảnh)").pack(anchor="w")
     style=tk.Text(body,height=3,wrap="word");style.pack(fill="x");style.insert("1.0",STYLE)
+    from bible_v6100 import load_bible,GRIDS
+    bible=load_bible(reg.root)
+    if bible:
+        style.delete("1.0","end");style.insert("1.0",bible["style"]+"\nGame: "+bible["name"]+". "+bible["context"][:1900])
+    def recommend():grid.set(str(GRIDS[category.get()]))
+    ttk.Button(body,text="Đề xuất lưới theo loại asset",command=recommend).pack(anchor="w")
     ttk.Label(body,text="Danh sách: asset_id | mô tả ảnh (mỗi dòng một asset, tối đa 5.000)").pack(anchor="w",pady=(8,3))
     entries=tk.Text(body,height=7,wrap="none");entries.pack(fill="x");entries.insert("1.0","moonroot_seed | magical moonroot seed\nbronze_pickaxe | bronze mining pickaxe\nherbal_potion | green healing herb potion\nriver_stone | smooth river stone")
     tabs=ttk.Notebook(body);tabs.pack(fill="both",expand=True,pady=8)
@@ -82,11 +88,18 @@ def ai_factory_window(app):
             entries.insert("1.0","\n".join(r["id"]+" | "+r["description"] for r in rows))
             premium.set(True);show()
         director_dialog(win,reg.root,category.get(),style.get("1.0","end").strip(),apply)
+    def bible_dialog():
+        from bible_v6100_ui import bible_window
+        def reload_profile():
+            updated=load_bible(reg.root)
+            if updated:
+                style.delete("1.0","end");style.insert("1.0",updated["style"]+"\nGame: "+updated["name"]+". "+updated["context"][:1900])
+        bible_window(app,win,reload_profile)
     def guard(fn):
         try:fn()
         except Exception as e:messagebox.showerror("AI Asset Factory",str(e),parent=app.root)
     tree.bind("<<TreeviewSelect>>",selected)
     buttons=ttk.Frame(body);buttons.pack(fill="x",pady=8)
-    for label,fn in (("AI viết prompt",director),("Nhập danh sách TXT",import_text),("Xem trước",show),("Xuất prompt JSON",save),("Lưu danh mục",register),("Chạy lượt mới",run)):
+    for label,fn in (("Game Bible",bible_dialog),("AI viết prompt",director),("Nhập danh sách TXT",import_text),("Xem trước",show),("Xuất prompt JSON",save),("Lưu danh mục",register),("Chạy lượt mới",run)):
         ttk.Button(buttons,text=label,command=lambda fn=fn:guard(fn)).pack(side="left",padx=3)
     show()

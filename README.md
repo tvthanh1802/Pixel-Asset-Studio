@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V6000.0 RC
+# Pixel Asset Studio — V6100.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -374,3 +374,16 @@ Muse Chat cần Gateway đang chạy tại 127.0.0.1:1413 và MUSE_GATEWAY_KEY c
 
 ### 9Router cho phân tích văn bản
 Khởi động 9Router như AudioStoryStudio, đặt biến môi trường `NINEROUTER_KEY` (key local); tùy chọn `NINEROUTER_URL` mặc định `http://localhost:20128/v1` và `NINEROUTER_TEXT_MODEL` mặc định `cx/gpt-5.6-sol`. Trong AI viết prompt chọn 9Router và model đang có. Tạo ảnh vẫn dùng Muse hoặc ComfyUI. Không lưu key, không tự chuyển provider khi lỗi, cache tách theo model. Model có sẵn hay không phụ thuộc cấu hình 9Router của bạn.
+
+## V6100 — Game Bible & Intelligent Prompt Engine
+
+1. Mở **AI Asset Factory → Game Bible** hoặc **Kế hoạch → Game Bible**. Có hồ sơ mẫu PixelFantasy (Bright Cozy, Aether, các vùng/NPC đã biết); đây không phải toàn bộ GDD chính thức.
+2. Nhập đồng thời tối đa 32 tài liệu Markdown/TXT, tổng tối đa 48.000 ký tự. Nút **Từ thư mục game** bắt đầu từ dự án Godot đã liên kết và cho bạn chọn tài liệu cụ thể. Xem và chỉnh nội dung trước khi gửi.
+3. Chọn 9Router hoặc Muse Chat, model, pack và số lượng tối đa 1–60. AI tóm tắt thế giới/gameplay/art direction và đề xuất asset mới theo category, group, ID, mô tả tiếng Anh. Đề xuất có thể ít hơn giới hạn; không tạo đủ chỉ để đạt chỉ tiêu. Các ID đã có trong pack không được đề xuất lại. Kiểm tra nội dung trước khi lưu hồ sơ.
+4. **Lưu hồ sơ** lưu game-bible.json trong workspace (không lưu key; các tài liệu nguồn vẫn ở máy bạn). AI viết prompt theo từng loại ở cửa sổ Factory cũng dùng hồ sơ đã lưu.
+5. Xem danh sách dạng `category | group | id | description`, sửa nếu cần. Tool nhóm các asset cùng loại và chủ đề; tùy loại chọn lưới tối đa 1–4, giảm lưới khi nhóm ít ảnh. Prompt đóng gói phong cách chung, phần tóm tắt game và mô tả riêng; đường dẫn xuất xác định trước.
+6. Tùy chọn **Ảnh mẫu**: lưu một PNG/JPEG/WebP của bạn dưới dạng ảnh PNG tối đa 1024px, gắn mã SHA-256 vào job để tiếp tục đúng ảnh. Chọn Muse tại màn hình chính; job có ảnh mẫu dùng endpoint local /v1/chat/completions, model muse-image, với phần image_url. Job không ảnh mẫu giữ endpoint /v1/images/generations. Gateway cũ không hiểu multimodal sẽ báo lỗi; không tự chuyển sang tạo ảnh không tham chiếu. ComfyUI vẫn dùng cơ chế reference riêng.
+7. **Xem trước job → Lưu hàng đợi / Chạy lượt mới**. Tạo ảnh mỗi lượt tối đa 10 job từ cửa sổ Game Bible, có xác nhận, giữ nguyên cơ chế lưu tiến trình. Các lượt sau có thể tiếp tục từ Factory hoặc bảng chính. Không tự ghi đè ảnh đã có. Lặp phân tích theo khu vực/pack để mở rộng catalog lớn.
+8. Snapshot lưu hồ sơ Game Bible và ảnh tham chiếu. Duyệt kết quả, dùng QC và xuất Godot như trước.
+
+Cần key Gateway local tương ứng (NINEROUTER_KEY hoặc MUSE_GATEWAY_KEY). Không dùng key OpenAI trực tiếp. Phần phân tích và gửi ảnh mẫu đã được kiểm thử offline bằng phản hồi giả lập, chưa chứng minh chất lượng AI hoặc tương thích với bản Gateway đang chạy của bạn.
