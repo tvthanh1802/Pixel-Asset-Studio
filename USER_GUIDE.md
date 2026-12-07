@@ -64,3 +64,6 @@ Mở WORKSPACE → Workspace Health V1000 trước khi sản xuất hoặc phát
 
 ## Smart Grid Slicer V1001
 Chọn atlas chờ tạo → Xử lý → Smart Grid Slicer → chọn ảnh. Điều chỉnh lề ngoài đối xứng và khe giữa ô theo pixel. Bấm Xem trước; kiểm tra số thứ tự trên ảnh. Có thể bật cắt lề alpha cho vật thể độc lập, nhưng nên tắt cho animation để giữ điểm neo. Nhập atlas rồi kiểm tra từng PNG trước khi duyệt.
+
+## Character Consistency V1002
+Lưu hồ sơ ở Studio → Hồ sơ nhân vật. Mở Character Consistency, chọn nhân vật, hành động và số frame. Xem trước rồi nhập kế hoạch. Revision cố định theo mô tả; đổi mô tả sẽ tạo đường dẫn mới. Kiểm tra ảnh thực tế trước khi duyệt, không tự gửi ảnh tham chiếu.

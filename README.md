@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1001.0 RC
+# Pixel Asset Studio — V1002.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -201,3 +201,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Xem trước vùng cắt đánh số theo thứ tự hàng/cột. Chặn lưới không chia đều hoặc ô trống; tùy chọn trim alpha có thể thay đổi điểm neo.
 - Chỉ nhập sau khi xác nhận mapping; giữ pipeline review/approve/export hiện có. Không tự nhận diện danh tính sprite.
 - 63 test local; EXE dist/v1001. Chưa nghiệm thu GUI Windows.
+
+## V1002.0 RC — Character Consistency
+- Studio → Character Consistency: dùng hồ sơ nhân vật sẵn có, chọn nhiều hành động và chân dung 8 biểu cảm.
+- Snapshot mô tả, palette và nhận diện cố định được nhúng vào từng prompt. Thay đổi hồ sơ tạo revision riêng, không ghi đè ảnh đã có.
+- Chọn 2–8 frame mỗi hướng; biến thể frame có ID và path riêng.
+- Đây là cơ chế đồng bộ mô tả, không đảm bảo AI giữ mặt giống tuyệt đối; ảnh tham chiếu vẫn lưu local.
+- 66 test local; EXE dist/v1002; GUI Windows và chất lượng ảnh thật chưa nghiệm thu.
