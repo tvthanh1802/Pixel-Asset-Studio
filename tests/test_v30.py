@@ -1,9 +1,9 @@
 import tempfile,unittest
 from pathlib import Path
-from studio import Registry
-from release_v10 import pixelfantasy_plan
-from production_v20 import release_bundle
-from production_v30 import compare_releases,inspect_update,stage_update,acceptance,CHECKS
+from src.core.registry import Registry
+from src.release.environment import pixelfantasy_plan
+from src.release.bundle import release_bundle
+from src.release.updates import compare_releases,inspect_update,stage_update,acceptance,CHECKS
 from test_release import png
 
 class TestV30(unittest.TestCase):
@@ -33,7 +33,7 @@ class TestV30(unittest.TestCase):
         self.assertTrue(acceptance(dict.fromkeys(CHECKS,"pass"))["all_confirmed"])
         with self.assertRaises(ValueError):acceptance({})
     def test_disallowed_entry(self):
-        from production_v30 import asset_entries
+        from src.release.updates import asset_entries
         with self.assertRaises(ValueError):asset_entries({"files":{"project.godot":{}}})
         with self.assertRaises(ValueError):asset_entries({"files":{"assets/sprites/../a.png":{}}})
     def test_identical_and_removed(self):

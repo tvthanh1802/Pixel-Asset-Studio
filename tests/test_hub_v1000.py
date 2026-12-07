@@ -1,9 +1,9 @@
 import tempfile,unittest
 from pathlib import Path
-from studio import Registry
+from src.core.registry import Registry
 from test_v400 import sample
-from atlas_v400 import prepare,import_atlas
-from studio_v1000 import readiness,eligible_ids,export_selected
+from src.processing.atlas_import import prepare,import_atlas
+from src.quality.readiness import readiness,eligible_ids,export_selected
 
 class HubTest(unittest.TestCase):
     def test_flow(self):

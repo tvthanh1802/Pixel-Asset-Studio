@@ -1,8 +1,8 @@
 import tempfile,json,unittest
 from pathlib import Path
-from studio import Registry
-from factory import factory_plan
-from library_v100000 import CellLibrary
+from src.core.registry import Registry
+from src.factory.starter_plans import factory_plan
+from src.core.cell_library import CellLibrary
 from test_release import png
 
 class TestLibrary(unittest.TestCase):

@@ -1,9 +1,9 @@
 import tempfile,unittest
-from studio import Registry
-from factory import factory_plan
-from factory_v50 import production_plan
-from operations import Queue
-from release_v10 import pixelfantasy_plan
+from src.core.registry import Registry
+from src.factory.starter_plans import factory_plan
+from src.factory.batch_planner import production_plan
+from src.core.operations import Queue
+from src.release.environment import pixelfantasy_plan
 from test_release import png
 
 class TestV50(unittest.TestCase):

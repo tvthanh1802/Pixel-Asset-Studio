@@ -1,8 +1,8 @@
 import unittest
-from planner import animation_plan,portrait_plan,tileset_plan
-from prompt_v1100 import prompt_report
-from suite_v9 import provider_prompt
-from providers import prepare_workflow
+from src.factory.planner import animation_plan,portrait_plan,tileset_plan
+from src.ai.prompts import prompt_report
+from src.ai.provider_assets import provider_prompt
+from src.ai.providers import prepare_workflow
 class TestPromptLab(unittest.TestCase):
     def test_portrait_and_animation(self):
         a=animation_plan("Elara","walk")[0];p=portrait_plan("Elara","green cloak")[0]

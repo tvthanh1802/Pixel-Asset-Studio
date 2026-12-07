@@ -1,5 +1,5 @@
 import unittest
-from navigation_v101 import normalize,search_commands,VERSION
+from src.ui.navigation import normalize,search_commands,VERSION
 
 class TestNavigation(unittest.TestCase):
     def test_search(self):
@@ -9,4 +9,4 @@ class TestNavigation(unittest.TestCase):
         self.assertEqual(search_commands(commands,"baO cao"),commands[1:2])
         self.assertEqual(search_commands(commands,""),commands)
         self.assertEqual(search_commands(commands,"unknown"),[])
-        self.assertEqual(VERSION,"V6200.0 RC")
+        self.assertEqual(VERSION,"V6300.0 RC")

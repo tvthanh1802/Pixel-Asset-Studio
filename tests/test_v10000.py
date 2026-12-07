@@ -1,9 +1,9 @@
 import tempfile,unittest
 from pathlib import Path
-from studio import Registry
-from planner import animation_plan
+from src.core.registry import Registry
+from src.factory.planner import animation_plan
 from test_release import png
-from acceptance_v10000 import acceptance_report
+from src.quality.acceptance import acceptance_report
 
 class TestAcceptance(unittest.TestCase):
     def test_export_and_drift(self):

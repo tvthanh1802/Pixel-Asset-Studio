@@ -1,8 +1,8 @@
 import tempfile,unittest
-from studio import Registry
-from factory import factory_plan
-from release_v10 import pixelfantasy_plan
-from unified_v40 import AssetIndex,sheet_detail
+from src.core.registry import Registry
+from src.factory.starter_plans import factory_plan
+from src.release.environment import pixelfantasy_plan
+from src.core.asset_index import AssetIndex,sheet_detail
 
 class TestV40(unittest.TestCase):
     def test_catalog_scale(self):

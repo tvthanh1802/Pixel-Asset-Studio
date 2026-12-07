@@ -2,11 +2,11 @@ import base64,io,json,tempfile,unittest,os
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
-from release_v10 import pixelfantasy_plan,studio_home
-from studio import Registry,generate
-from providers import generate_comfy,prepare_workflow
-from suite_v9 import readiness
-from pipeline import package_assets
+from src.release.environment import pixelfantasy_plan,studio_home
+from src.core.registry import Registry,generate
+from src.ai.providers import generate_comfy,prepare_workflow
+from src.ai.provider_assets import readiness
+from src.core.pipeline import package_assets
 
 def png(spec):
     w,h=spec["width"],spec["height"]

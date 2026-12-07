@@ -1,8 +1,8 @@
 import io,tempfile,unittest
 from pathlib import Path
 from PIL import Image
-from studio import Registry
-from atlas_v400 import prepare,import_atlas
+from src.core.registry import Registry
+from src.processing.atlas_import import prepare,import_atlas
 
 def sample():
     im=Image.new("RGBA",(35,35))

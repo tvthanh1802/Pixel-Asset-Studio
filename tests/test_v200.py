@@ -1,5 +1,5 @@
 import unittest
-from smoke_v200 import run_smoke
+from src.quality.smoke import run_smoke
 
 class TestSmoke(unittest.TestCase):
     def test_full_pipeline(self):

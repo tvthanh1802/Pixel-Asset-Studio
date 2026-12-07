@@ -1,3 +1,12 @@
+# V6300 — Sắp xếp mã nguồn
+
+- Gom module theo chức năng trong `src/`, bỏ hậu tố phiên bản khỏi tên module.
+- Gộp nhóm prompt và xử lý ảnh, chia sẻ checksum SHA-256.
+- Giữ launcher, dữ liệu và định dạng workspace.
+- CLI hiện tại: `python -m src.release.verify`, `python -m src.quality.smoke`. Mẫu nằm trong `examples/`.
+
+---
+
 # Pixel Asset Studio — V6100.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 

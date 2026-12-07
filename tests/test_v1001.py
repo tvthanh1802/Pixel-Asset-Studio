@@ -1,7 +1,7 @@
 import unittest,tempfile,io
 from PIL import Image
-from slicer_v1001 import grid_regions,open_source
-from studio import Registry
+from src.processing.slicer import grid_regions,open_source
+from src.core.registry import Registry
 
 class TestSlicer(unittest.TestCase):
     def test_gap_and_margin(self):

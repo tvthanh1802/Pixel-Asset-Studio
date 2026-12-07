@@ -1,6 +1,6 @@
 # Pixel Asset Studio — hướng dẫn sử dụng và nghiệm thu
 
-## Quy trình chính V6200
+## Quy trình chính V6300
 
 1. Khởi động 9Router hoặc Muse Gateway, đặt biến môi trường tương ứng như README. Muse dùng cổng 1413, 9Router dùng 20128.
 2. AI Asset Factory → Game Bible: nhập GDD, chọn model, phân tích tối đa 60 asset mỗi lượt. Xem lại mô tả, hồ sơ và mapping trước khi lưu kế hoạch. Có thể dùng danh sách thủ công.
@@ -13,7 +13,7 @@
 - Cài Python 3.11+ có Tk, chạy START.cmd. Không cần API key nếu nhập PNG thủ công.
 - Sao lưu dự án bằng Sao lưu / khôi phục trước khi cập nhật. Không xóa workspace cũ.
 - Muốn bản nguồn và EXE cùng dùng một workspace, đặt biến môi trường `PIXEL_STUDIO_HOME` trỏ đến thư mục chứa workspace/ và projects/ hiện hữu. Mặc định vẫn dùng thư mục ứng dụng.
-- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v6200. Không tự ghi đè bản build cũ.
+- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v6300. Không tự ghi đè bản build cũ.
 
 ## Sản xuất asset
 1. Kế hoạch → PixelFantasy V10 pack. 50 atlas / 260 ô, chỉ tạo kế hoạch, không tự gửi prompt hoặc phát sinh ảnh.
@@ -36,7 +36,7 @@
 Chỉ gọi Stable sau khi các mục thực tế đã được nghiệm thu. Không tự retry khi nhà cung cấp báo lỗi hoặc hết hạn mức.
 
 ## Asset Director V11
-Mở Kế hoạch → Asset Director V11. Nạp example-director.md, chọn Xem trước.
+Mở Kế hoạch → Asset Director V11. Nạp examples/example-director.md, chọn Xem trước.
 P0 là thiết yếu, P1 mở rộng, P2 hoàn thiện. Kiểm tra trạng thái new/pending/review/approved/exported/conflict.
 Nhập kế hoạch chỉ thêm mục mới; Nhập & chạy hàng đợi chỉ gửi các mục chưa có ảnh sau khi xác nhận.
 Nếu thiết kế thay đổi làm xung đột ID hoặc đường dẫn, dùng pack mới hoặc điều chỉnh yêu cầu; không ghi đè ảnh cũ.

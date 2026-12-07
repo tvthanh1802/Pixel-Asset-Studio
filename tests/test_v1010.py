@@ -1,11 +1,11 @@
 import tempfile,unittest
 from pathlib import Path
-from studio import Registry
-from release_v10 import pixelfantasy_plan
+from src.core.registry import Registry
+from src.release.environment import pixelfantasy_plan
 from test_release import png
-from release_v1010 import readiness_report,prepare_release
-from production_v30 import CHECKS
-from production_v20 import verify_bundle
+from src.release.readiness import readiness_report,prepare_release
+from src.release.updates import CHECKS
+from src.release.bundle import verify_bundle
 
 class TestProductionGate(unittest.TestCase):
     def test_gate(self):

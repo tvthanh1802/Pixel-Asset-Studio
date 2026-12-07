@@ -1,11 +1,11 @@
 import tempfile,unittest
 from pathlib import Path
-from studio import Registry
-from release_v10 import pixelfantasy_plan
-from operations import Queue,snapshot,restore_snapshot
-from audit_v1000 import audit_workspace
-from production_v20 import release_bundle,verify_bundle
-from production_v30 import stage_update
+from src.core.registry import Registry
+from src.release.environment import pixelfantasy_plan
+from src.core.operations import Queue,snapshot,restore_snapshot
+from src.quality.workspace_audit import audit_workspace
+from src.release.bundle import release_bundle,verify_bundle
+from src.release.updates import stage_update
 from test_release import png
 
 class TestV1000(unittest.TestCase):

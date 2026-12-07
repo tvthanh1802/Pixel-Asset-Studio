@@ -1,7 +1,7 @@
 import tempfile, unittest
 from pathlib import Path
-from studio import Registry
-from integration_v2000 import audit, build_missing_plan
+from src.core.registry import Registry
+from src.godot.integration import audit, build_missing_plan
 
 class TestIntegration(unittest.TestCase):
     def test_triage_and_plan(self):

@@ -1,11 +1,11 @@
 import io, json, tempfile, unittest
 from pathlib import Path
 from PIL import Image
-from studio import Registry
-from director_v5000 import plan
-from ai_factory_v3000 import compile_list, register_plan, next_batch
-from operations import Queue
-from quality_v6000 import inspect_sheet, retry_plan
+from src.core.registry import Registry
+from src.ai.prompt_director import plan
+from src.ai.asset_factory import compile_list, register_plan, next_batch
+from src.core.operations import Queue
+from src.quality.sheet_quality import inspect_sheet, retry_plan
 
 class ProductionWorkflow(unittest.TestCase):
     def test_end_to_end(self):
@@ -52,9 +52,9 @@ class ProductionWorkflow(unittest.TestCase):
 
     def test_router_request(self):
         from unittest.mock import patch
-        from director_v5000 import router_chat
+        from src.ai.prompt_director import router_chat
         with patch.dict("os.environ",{"NINEROUTER_URL":"http://localhost:20128/v1"}):
-            with patch("director_v5000._chat_request",return_value="ok") as req:
+            with patch("src.ai.prompt_director._chat_request",return_value="ok") as req:
                 self.assertEqual(router_chat("prompt","local","ag/gemini-3-flash"),"ok")
                 req.assert_called_once_with("http://localhost:20128/v1/chat/completions","ag/gemini-3-flash","prompt","local")
         with patch.dict("os.environ",{"NINEROUTER_URL":"https://example.com/v1"}):

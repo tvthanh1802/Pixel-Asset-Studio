@@ -2,11 +2,11 @@ import io,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
-from studio import Registry,generate
-from bible_v6100 import *
-from operations import snapshot,restore_snapshot
-from references_v6100 import store_reference,reference_data
-from diagnostics_v120 import preflight
+from src.core.registry import Registry,generate
+from src.ai.game_bible import *
+from src.core.operations import snapshot,restore_snapshot
+from src.ai.references import store_reference,reference_data
+from src.quality.diagnostics import preflight
 
 class BibleTests(unittest.TestCase):
     def profile(self):
@@ -49,7 +49,7 @@ class BibleTests(unittest.TestCase):
                     calls.append(req)
                     if len(calls)==1:return io.BytesIO(json.dumps({"muse":{"media":[{"kind":"image","url":"http://127.0.0.1:1413/api/media/result.png"}]}}).encode())
                     return io.BytesIO(b"test-image")
-                with patch("studio.urllib.request.urlopen",side_effect=request):
+                with patch("src.core.registry.urllib.request.urlopen",side_effect=request):
                     self.assertEqual(generate(s,"fake",root=reg.root),b"test-image")
                 sent=json.loads(calls[0].data)
                 self.assertEqual(sent["model"],"muse-image")

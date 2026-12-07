@@ -1,7 +1,7 @@
 import tempfile,unittest
-from director import TEMPLATE,compile_design,audit,apply_plan
-from studio import Registry
-from operations import Queue
+from src.factory.design_director import TEMPLATE,compile_design,audit,apply_plan
+from src.core.registry import Registry
+from src.core.operations import Queue
 
 class TestDirector(unittest.TestCase):
     def test_roundtrip(self):

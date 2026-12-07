@@ -1,8 +1,8 @@
 import tempfile,unittest
 from pathlib import Path
-from studio import Registry
-from operations import Queue
-from production_v3000 import schedule
+from src.core.registry import Registry
+from src.core.operations import Queue
+from src.factory.scheduler import schedule
 
 class TestProductionControl(unittest.TestCase):
     def test_shared_priority_and_queue_history(self):

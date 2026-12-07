@@ -1,7 +1,7 @@
 import tempfile,unittest
 from pathlib import Path
-from studio import Registry
-from suite_v1000000 import overview,snapshot_catalog,compare_catalogs,save_json,load_catalog
+from src.core.registry import Registry
+from src.core.catalog import overview,snapshot_catalog,compare_catalogs,save_json,load_catalog
 from test_release import png
 
 class TestSuite(unittest.TestCase):
@@ -26,7 +26,7 @@ class TestSuite(unittest.TestCase):
             finally:r.db.close()
 
     def test_large_snapshot(self):
-        from factory import factory_plan
+        from src.factory.starter_plans import factory_plan
         with tempfile.TemporaryDirectory() as d:
             r=Registry(d)
             try:

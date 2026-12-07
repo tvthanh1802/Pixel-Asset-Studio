@@ -1,5 +1,5 @@
 import json,tempfile,unittest
-from director_v5000 import plan,parse
+from src.ai.prompt_director import plan,parse
 class DirectorTest(unittest.TestCase):
     def test_resume(self):
         with tempfile.TemporaryDirectory() as d:

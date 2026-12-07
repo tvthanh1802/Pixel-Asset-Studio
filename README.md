@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V6200 RC
+# Pixel Asset Studio — V6300 RC
 
 > 🎧 **Nghiện Truyện Đêm — Kênh YouTube của người phát triển**
 >
@@ -47,3 +47,5 @@ Không cần API OpenAI trực tiếp; nhập ảnh thủ công không cần key
 - AI, hình ảnh và importer Godot vẫn cần nghiệm thu thực tế. QC kỹ thuật không thay thế duyệt ảnh bằng mắt.
 
 [Hướng dẫn sử dụng](USER_GUIDE.md) · [Lịch sử phát triển](docs/CHANGELOG.md)
+
+Mã nguồn chia theo chức năng trong `src/`; mẫu trong `examples/`. [Cấu trúc dự án](docs/STRUCTURE.md).

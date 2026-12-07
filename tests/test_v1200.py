@@ -1,10 +1,10 @@
 import unittest,tempfile
 from pathlib import Path
 from PIL import Image
-from studio import Registry
-from planner import animation_plan
-from animation_v1200 import tracks,set_timing,export_gif
-from godot_export import sprite_frames
+from src.core.registry import Registry
+from src.factory.planner import animation_plan
+from src.processing.animation import tracks,set_timing,export_gif
+from src.godot.export import sprite_frames
 from test_release import png
 
 class TestTiming(unittest.TestCase):

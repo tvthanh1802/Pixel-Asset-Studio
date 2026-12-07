@@ -1,10 +1,10 @@
 import tempfile,unittest,zipfile,json,hashlib
 from pathlib import Path
-from studio import Registry
-from release_v10 import pixelfantasy_plan
+from src.core.registry import Registry
+from src.release.environment import pixelfantasy_plan
 from test_release import png
-from production_v20 import release_bundle
-from verify_v1020 import verify_release
+from src.release.bundle import release_bundle
+from src.release.verify import verify_release
 
 class TestVerifier(unittest.TestCase):
     def test_release_and_install(self):

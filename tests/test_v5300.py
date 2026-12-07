@@ -1,6 +1,6 @@
 import tempfile,json,unittest
-from director_v5000 import plan,save_settings,load_settings
-from ai_factory_v3000 import compile_list
+from src.ai.prompt_director import plan,save_settings,load_settings
+from src.ai.asset_factory import compile_list
 class WorkflowTest(unittest.TestCase):
     def test_settings(self):
         with tempfile.TemporaryDirectory() as d:

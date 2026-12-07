@@ -1,8 +1,8 @@
 import tempfile,unittest
 from pathlib import Path
 from PIL import Image
-from studio import Registry
-from importer_v300 import scan,import_selected
+from src.core.registry import Registry
+from src.godot.importer import scan,import_selected
 
 class TestImporter(unittest.TestCase):
     def test_import_exact_and_stale(self):

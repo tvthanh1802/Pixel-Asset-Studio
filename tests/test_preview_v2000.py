@@ -1,6 +1,6 @@
 import unittest
 from PIL import Image
-from preview_v2000 import Sandbox,DIRECTIONS
+from src.godot.preview import Sandbox,DIRECTIONS
 
 def create():
     tiles=[Image.new("RGBA",(16,16),c) for c in ("green","brown")]

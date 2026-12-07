@@ -1,10 +1,10 @@
 import tempfile,unittest,zipfile,json
 from pathlib import Path
-from studio import Registry
-from production_v20 import gate,release_bundle,verify_bundle,catalog,write_catalog
-from release_v10 import pixelfantasy_plan
+from src.core.registry import Registry
+from src.release.bundle import gate,release_bundle,verify_bundle,catalog,write_catalog
+from src.release.environment import pixelfantasy_plan
 from test_release import png
-from factory import factory_plan
+from src.factory.starter_plans import factory_plan
 
 class TestV20(unittest.TestCase):
     def test_gate_and_release(self):

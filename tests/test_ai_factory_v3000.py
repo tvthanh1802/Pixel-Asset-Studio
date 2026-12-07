@@ -1,7 +1,7 @@
 import tempfile,unittest
-from studio import Registry
-from operations import Queue
-from ai_factory_v3000 import compile_list,inspect_plan,register_plan,next_batch
+from src.core.registry import Registry
+from src.core.operations import Queue
+from src.ai.asset_factory import compile_list,inspect_plan,register_plan,next_batch
 
 class FactoryTest(unittest.TestCase):
     def test_large_plan(self):

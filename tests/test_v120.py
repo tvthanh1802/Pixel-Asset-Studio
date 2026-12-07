@@ -1,8 +1,8 @@
 import tempfile,unittest,json
 from unittest.mock import patch
-from studio import Registry
-from operations import Queue
-from diagnostics_v120 import preflight,diagnostics
+from src.core.registry import Registry
+from src.core.operations import Queue
+from src.quality.diagnostics import preflight,diagnostics
 
 class TestDiagnostics(unittest.TestCase):
     def test_preflight_and_private_report(self):

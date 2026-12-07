@@ -1,8 +1,8 @@
 import json,tempfile,unittest,zipfile
 from pathlib import Path
-from studio import Registry
+from src.core.registry import Registry
 from test_release import png
-from bridge_v30000 import export_addon,export_catalog,ADDON
+from src.godot.bridge import export_addon,export_catalog,ADDON
 
 class TestBridge(unittest.TestCase):
     def test_package_and_catalog(self):

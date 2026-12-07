@@ -1,12 +1,12 @@
 import io,tempfile,unittest
 from pathlib import Path
 from PIL import Image
-from studio import Registry
-from ai_factory_v3000 import compile_list
-from recovery_v6200 import save_result,get_result,has_result,ingest_saved
-from operations import Queue,snapshot,restore_snapshot
-from diagnostics_v120 import preflight
-from bible_v6100 import save_draft,load_draft
+from src.core.registry import Registry
+from src.ai.asset_factory import compile_list
+from src.ai.recovery import save_result,get_result,has_result,ingest_saved
+from src.core.operations import Queue,snapshot,restore_snapshot
+from src.quality.diagnostics import preflight
+from src.ai.game_bible import save_draft,load_draft
 
 class RecoveryTests(unittest.TestCase):
     @staticmethod

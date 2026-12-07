@@ -1,6 +1,6 @@
 import tempfile,unittest
-from studio import Registry
-from consistency_v1002 import identity_plan
+from src.core.registry import Registry
+from src.factory.character_consistency import identity_plan
 class TestConsistency(unittest.TestCase):
     def test_identity_revision(self):
         p=dict(name="Elara",description="Green cloak",identity="Brown hair",palette="green")

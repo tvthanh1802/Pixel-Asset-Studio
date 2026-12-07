@@ -1,7 +1,7 @@
 import unittest
-from ai_factory_v3000 import compile_list,CATEGORIES
-from suite_v9 import provider_prompt
-from prompt_v4000 import PROFILES
+from src.ai.asset_factory import compile_list,CATEGORIES
+from src.ai.provider_assets import provider_prompt
+from src.ai.prompts import PROFILES
 class PremiumTest(unittest.TestCase):
     def test_profiles(self):
         for category in CATEGORIES:
