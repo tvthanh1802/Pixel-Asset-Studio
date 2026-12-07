@@ -1,0 +1,27 @@
+# Pixel Asset Studio V10.0 RC — hướng dẫn nghiệm thu
+
+## Bắt đầu
+- Cài Python 3.11+ có Tk, chạy START.cmd. Không cần API key nếu nhập PNG thủ công.
+- Sao lưu dự án bằng Sao lưu / khôi phục trước khi cập nhật. Không xóa workspace cũ.
+- Muốn bản nguồn và EXE cùng dùng một workspace, đặt biến môi trường `PIXEL_STUDIO_HOME` trỏ đến thư mục chứa workspace/ và projects/ hiện hữu. Mặc định vẫn dùng thư mục ứng dụng.
+- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v10. Không tự ghi đè bản V10 cũ.
+
+## Sản xuất asset
+1. Kế hoạch → PixelFantasy V10 pack. 50 atlas / 260 ô, chỉ tạo kế hoạch, không tự gửi prompt hoặc phát sinh ảnh.
+2. Chọn atlas, kiểm tra prompt và mapping. Dùng Muse Gateway được cấp phép hoặc workflow ComfyUI.
+3. Test kết nối chỉ kiểm tra cổng TCP local 1413/8188; không xác nhận tài khoản, API key hay khả năng tạo ảnh.
+4. Chọn tạo một ảnh hoặc nhập ảnh tải về. Kiểm tra từng ô, chỉnh crop, nền, animation và bảng màu, sau đó duyệt.
+5. Liên kết thư mục chứa project.godot. Asset sẵn sàng kiểm tra PNG lẫn metadata. Xuất tất cả kiểm tra trước toàn bộ sheet đã duyệt; không ghi đè file khác nội dung. Lỗi đĩa hoặc thay đổi bên ngoài trong lúc xuất vẫn có thể gây xuất dở.
+6. Godot 4: mở project, đợi import PNG, thử SpriteFrames cho AnimatedSprite2D và TileSet cho TileMapLayer. Kiểm tra chuyển động, camera và collision bằng mắt.
+7. Đóng gói ZIP hoặc snapshot để lưu trữ.
+
+## Checklist Windows thực tế
+- [ ] START.cmd mở giao diện, chuyển tab và truy cập workspace cũ.
+- [ ] RELEASE_CHECK.cmd chạy tất cả test.
+- [ ] Test kết nối với Muse đang chạy; tạo một atlas, kiểm tra trả ảnh rồi duyệt.
+- [ ] Với ComfyUI, chọn workflow API có đúng một {{PROMPT}}, chạy một atlas và kiểm tra ảnh.
+- [ ] Xuất vào một project Godot thử nghiệm, mở SpriteFrames/TileSet và chạy scene.
+- [ ] Backup, restore vào workspace mới và đối chiếu các ảnh.
+- [ ] BUILD_EXE.cmd, mở EXE, xác nhận workspace đúng, chạy lại build không xóa bản cũ.
+
+Chỉ gọi Stable sau khi các mục thực tế đã được nghiệm thu. Không tự retry khi nhà cung cấp báo lỗi hoặc hết hạn mức.

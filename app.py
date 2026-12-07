@@ -7,6 +7,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from release_v10 import studio_home, pixelfantasy_plan, probe
 from suite_v9_ui import normalize_window,compare_window,export_report
 from suite_v9 import provider_prompt
 from suite_ui import design_window,dependency_window,atlas_dialog,map_composer
@@ -27,13 +28,13 @@ from planner import catalog_plan, animation_plan, portrait_plan, tileset_plan, p
 class App:
     def __init__(self, root):
         self.root=root
-        self.base=Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).parent
+        self.base=studio_home()
         self.project="default"
         self.registry=Registry(workspace_path(self.base,self.project))
         Queue(self.registry).reconcile()
         self.page=0
         self.busy=False
-        root.title("Pixel Asset Studio V9.0 · Bright Cozy")
+        root.title("Pixel Asset Studio V10.0 RC · Bright Cozy")
         root.geometry("1450x880")
         root.minsize(1000,680)
         theme(root)
@@ -47,7 +48,7 @@ class App:
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
         ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
-        self.project_label=tk.StringVar(value="PixelFantasy · default · V9.0")
+        self.project_label=tk.StringVar(value="PixelFantasy · default · V10.0 RC")
         ttk.Label(header,textvariable=self.project_label,style="Muted.TLabel").pack(side="right")
         nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
         canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
@@ -74,7 +75,7 @@ class App:
             for label,cmd in items:
                 b=ttk.Button(body,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
             groups.append(body);update()
-        group("01  KẾ HOẠCH",[("Báo cáo sản xuất",self.report),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision),("So sánh phiên bản",lambda:self.guard(lambda:compare_window(self,self.selected())))])
+        group("01  KẾ HOẠCH",[("Báo cáo sản xuất",self.report),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("PixelFantasy V10 pack",self.pixel_pack),("Production Studio",lambda:production_window(self)),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision),("So sánh phiên bản",lambda:self.guard(lambda:compare_window(self,self.selected())))])
         group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Map Composer",lambda:self.guard(lambda:map_composer(self))),("Item Database",lambda:items_window(self))])
         group("03  XỬ LÝ",[("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("Smart Normalizer",lambda:self.guard(lambda:normalize_window(self,self.selected()))),("QC gần trùng",lambda:self.guard(lambda:export_report(self,"near"))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Liên kết game Godot",self.link_game),("Kiểm tra dự án",self.audit),("Asset sẵn sàng",lambda:self.guard(lambda:export_report(self,"ready"))),("Asset Dependencies",lambda:self.guard(lambda:dependency_window(self))),("Texture Atlas Packer",lambda:self.guard(lambda:atlas_dialog(self))),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
@@ -97,6 +98,7 @@ class App:
         ttk.Combobox(provider_bar,textvariable=self.provider,values=["Muse","ComfyUI"],state="readonly",width=9).pack(side="right")
         b=ttk.Button(provider_bar,text="Workflow",command=self.select_workflow);b.pack(side="right");self.actions.append(b)
         b=ttk.Button(provider_bar,text="Ảnh tham chiếu",command=self.select_reference);b.pack(side="right");self.actions.append(b)
+        b=ttk.Button(provider_bar,text="Test kết nối",command=lambda:self.guard(lambda:messagebox.showinfo("Local services","\n".join(f"{k}: {v}" for k,v in probe().items()))));b.pack(side="right");self.actions.append(b)
         pane=ttk.Panedwindow(main,orient="horizontal");pane.grid(row=2,column=0,sticky="nsew")
         left=ttk.Frame(pane,style="Panel.TFrame",padding=10);right=ttk.Frame(pane,style="Panel.TFrame",padding=12);pane.add(left,weight=2);pane.add(right,weight=3)
         ttk.Label(left,text="Thư viện atlas",style="Title.TLabel").pack(anchor="w",pady=(0,8))
@@ -208,7 +210,7 @@ class App:
                     if not messagebox.askyesno("Chuyển workspace","Dữ liệu dự án hiện tại vẫn được giữ. Tiếp tục?",parent=win):return
                     new=Registry(workspace_path(self.base,name))
                     self.registry.db.close();self.registry=new;self.project=name;self.workflow=None;self.reference=None;Queue(new).reconcile()
-                    self.project_label.set(name+" · V9.0");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
+                    self.project_label.set(name+" · V10.0 RC");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
                 except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
             ttk.Button(win,text="Mở / tạo workspace",command=switch).pack(pady=12)
         self.guard(run)
@@ -318,12 +320,19 @@ class App:
             i=self.selected();p=filedialog.asksaveasfilename(defaultextension=".json")
             if p:Path(p).write_text(json.dumps(self.registry.manifest(i),ensure_ascii=False,indent=2),encoding="utf-8")
         self.guard(run)
+    def pixel_pack(self):
+        def run():
+            plan=pixelfantasy_plan()
+            if messagebox.askyesno("PixelFantasy V10",f"Thêm {len(plan)} atlas, {sum(len(x['cells']) for x in plan)} ô vào kế hoạch? Không tự tạo ảnh."):
+                self.registry.load_plan(plan);self.refresh()
+        self.guard(run)
     def export_all(self):
         def run():
             p=self.choose_game()
             if not p:return
-            for row in self.registry.rows():
-                if row["status"]=="approved":self.registry.export(row["id"],p)
+            ids=[row["id"] for row in self.registry.rows() if row["status"]=="approved"]
+            for sid in ids:self.registry.export_preflight(sid,p)
+            for sid in ids:self.registry.export(sid,p)
             self.refresh()
         self.guard(run)
     def selected(self):
@@ -462,7 +471,7 @@ class App:
 if __name__=="__main__":
     root=tk.Tk()
     from operations import instance_lock
-    base=Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).parent
+    base=studio_home()
     try:
         with instance_lock(base/".studio.lock"):
             App(root);root.mainloop()

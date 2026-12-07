@@ -9,7 +9,7 @@ def prepare_workflow(workflow,spec,reference=None):
     graph=copy.deepcopy(workflow)
     count=0;refs=0
     for node in graph.values():
-        if not isinstance(node,dict) or "class_type" not in node:raise ValueError("Expected API-format workflow")
+        if not isinstance(node,dict) or "class_type" not in node or not isinstance(node.get("inputs",{}),dict):raise ValueError("Expected API-format workflow")
         for key,value in node.get("inputs",{}).items():
             if value=="{{REFERENCE}}":
                 if node["class_type"]!="LoadImage" or key!="image":raise ValueError("Reference marker only in LoadImage.image")

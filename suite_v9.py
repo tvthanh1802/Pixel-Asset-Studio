@@ -93,16 +93,14 @@ def revision_family(reg,sheet):
     return result
 
 def readiness(reg,project=None):
-    from factory import audit_project
-    conflicts=set()
-    if project:conflicts={r["sheet"] for r in audit_project(reg,project)["entries"] if r["state"]=="conflicts"}
     out=[]
     for row in reg.rows():
         sid=row["id"];state=row["status"];reason=[]
         if state not in ("approved","exported"):reason.append("Not approved")
         else:
-            try:reg.check(sid)
+            try:
+                if project:reg.export_preflight(sid,project)
+                else:reg.check(sid)
             except Exception as e:reason.append(str(e))
-        if sid in conflicts:reason.append("Destination conflict")
         out.append({"sheet":sid,"status":state,"ready":not reason,"reasons":reason})
     return {"ready":sum(x["ready"] for x in out),"total":len(out),"destination_checked":bool(project),"sheets":out}

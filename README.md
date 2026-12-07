@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V0.1
+# Pixel Asset Studio — V10.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -138,3 +138,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Revision Compare: xem atlas gốc hai phiên bản trong cùng họ; không ghi đè. Bổ sung preset Greenhaven, Meadow, Aether Ruins.
 - Asset sẵn sàng: sheet approved/exported + QC cơ bản + kiểm tra xung đột PNG ở thư mục game; chưa xác nhận metadata hoặc chạy Godot importer. Xuất JSON.
 - V9.0 là RC, kiểm thử Windows/provider/Godot thực tế vẫn cần nghiệm thu.
+
+## V10.0 RC
+- Bộ kế hoạch PixelFantasy gốc gồm 50 atlas, 260 ô cho làng, đồng cỏ, rừng, mỏ, di tích và UI.
+- Kiểm tra xuất PNG + JSON + TRES trước khi xuất; phát hiện ID trùng không phân biệt hoa thường.
+- Test kết nối TCP local, bộ test giả lập Muse/ComfyUI và quy trình xuất Godot.
+- Build EXE vào thư mục phiên bản riêng và tùy chọn PIXEL_STUDIO_HOME để giữ workspace.
+- Xem [USER_GUIDE.md](USER_GUIDE.md), chạy RELEASE_CHECK.cmd. Chưa nghiệm thu Windows, Godot hoặc provider thật.

@@ -68,8 +68,11 @@ class Registry:
                     if previous.get("category")=="tileset" and "collision" not in spec:previous.pop("collision",None)
                     if previous!=spec:raise ValueError("Existing sheet ID has different specification: "+spec["id"])
                 self.db.execute("INSERT OR IGNORE INTO sheets(id,spec,status) VALUES(?,?,'pending')", (spec["id"],encoded))
-            paths=set()
+            paths=set(); ids=set()
             for row in self.rows():
+                folded=row["id"].lower()
+                if folded in ids: raise ValueError("Duplicate case-insensitive sheet ID")
+                ids.add(folded)
                 for cell in json.loads(row["spec"])["cells"]:
                     if cell["path"] in paths: raise ValueError("Duplicate global output path")
                     paths.add(cell["path"])
@@ -226,9 +229,9 @@ class Registry:
         self.check(sheet_id)
         with self.db: self.db.execute("UPDATE sheets SET status='approved' WHERE id=?", (sheet_id,))
 
-    def export(self, sheet_id, project):
+    def export_preflight(self, sheet_id, project):
         row,spec=self.get(sheet_id)
-        if row["status"]!="approved": raise ValueError("Approve first")
+        if row["status"] not in ("approved","exported"): raise ValueError("Approve first")
         project=Path(project).resolve()
         if not (project/"project.godot").is_file(): raise ValueError("Select Godot project root")
         self.check(sheet_id)
@@ -251,6 +254,10 @@ class Registry:
             if not dst.is_relative_to(project):raise ValueError("Unsafe metadata destination")
             if dst.exists() and dst.read_bytes()!=data:raise FileExistsError(str(dst))
             extras.append((dst,data))
+        return outputs,extras
+
+    def export(self, sheet_id, project):
+        outputs,extras=self.export_preflight(sheet_id,project)
         for src,dst in outputs:
             dst.parent.mkdir(parents=True,exist_ok=True)
             if not dst.exists():
@@ -272,8 +279,14 @@ def generate(spec, key, base="http://127.0.0.1:1413/v1"):
     req=urllib.request.Request(base+"/images/generations",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
     with urllib.request.urlopen(req,timeout=600) as response:
         result=json.load(response)
+    if len(result["data"])!=1: raise ValueError("Expected exactly one image")
     item=result["data"][0]
-    if item.get("b64_json"): return base64.b64decode(item["b64_json"],validate=True)
+    if item.get("b64_json"):
+        encoded=item["b64_json"]
+        if len(encoded)>4*((MAX_IMAGE+2)//3):raise ValueError("Image exceeds 32 MB")
+        raw=base64.b64decode(encoded,validate=True)
+        if len(raw)>MAX_IMAGE:raise ValueError("Image exceeds 32 MB")
+        return raw
     url=item["url"]
     if not url.startswith(("https://","http://127.0.0.1:1413/")): raise ValueError("Unsupported image URL")
     with urllib.request.urlopen(url,timeout=60) as response:

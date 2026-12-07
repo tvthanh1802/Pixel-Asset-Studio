@@ -60,7 +60,7 @@ def export_report(app,kind):
     else:
         p=app.choose_game()
         if not p:return
-        data=readiness(app.registry,p);message=f"{data['ready']}/{data['total']} sheet đạt điều kiện cơ bản; kiểm tra metadata khi xuất"
+        data=readiness(app.registry,p);message=f"{data['ready']}/{data['total']} sheet đạt kiểm tra PNG và metadata"
     messagebox.showinfo("Báo cáo",message)
     dest=filedialog.asksaveasfilename(defaultextension=".json")
     if dest:Path(dest).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
