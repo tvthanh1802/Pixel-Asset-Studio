@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1010.0 RC
+# Pixel Asset Studio — V1020.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -214,3 +214,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Xuất báo cáo JSON; chỉ đóng gói RC nếu kiểm tra local đạt và không có cảnh báo trong phạm vi pack.
 - Nhãn release_ready yêu cầu local đạt, đích Godot đã kiểm tra và tất cả mục nghiệm thu được người dùng xác nhận. Không phải chứng nhận tự động.
 - 68 test local; EXE dist/v1010. Nhảy từ V1002; không tuyên bố V1003–V1009 đã hoàn thành. Windows/Godot/provider thật chưa nghiệm thu.
+
+## V1020.0 RC — Independent Release Verifier
+- Xuất game → Release Verifier V1020: kiểm tra SHA-256, mapping JSON, kích thước PNG, ô trống, resource bị thiếu/trùng và PNG/TRES không có metadata.
+- Đối chiếu tất cả file trong ZIP với Godot đã cài đặt; không sửa hoặc giải nén.
+- CLI: `python verify_v1020.py pack.zip --project "D:\\PixelFantasy"` (bỏ --project nếu chỉ kiểm tra ZIP).
+- 70 test local; EXE dist/v1020. Không thay thế kiểm tra cú pháp/khả năng chạy TRES trong Godot thật. Nâng trực tiếp từ V1010; chưa triển khai toàn bộ mục V1011–V1019.

@@ -70,3 +70,6 @@ Lưu hồ sơ ở Studio → Hồ sơ nhân vật. Mở Character Consistency, c
 
 ## Production Gate V1010
 Mở Xuất game → Production Gate V1010. Chọn pack và thư mục project.godot. Bấm Kiểm tra, sửa các lỗi và cảnh báo. Chỉ chọn pass ở mỗi mục nghiệm thu khi đã chạy thử thực tế. Xuất báo cáo JSON để lưu biên bản; Tạo ZIP RC chỉ kiểm tra local, không tự xác nhận stable.
+
+## Release Verifier V1020
+Xuất game → Release Verifier V1020 → Kiểm tra ZIP. Sau khi tích hợp asset thủ công vào Godot, chọn Đối chiếu Godot. Metadata PASS và installed_match=true nghĩa là PNG/mapping đạt kiểm tra và các file trong gói khớp nội dung ở đích, không xác nhận scene chạy đúng. Xuất báo cáo JSON để lưu nghiệm thu.
