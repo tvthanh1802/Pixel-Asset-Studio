@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1200.0 RC
+# Pixel Asset Studio — V2000.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -231,3 +231,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Xử lý → Animation Timing V1200: chọn hướng, xem playback theo thứ tự timeline, chỉnh FPS và hệ số thời lượng từng frame (0.25–8).
 - Lưu timing chỉ khi sheet ở review; GIF preview không ghi đè file cũ. SpriteFrames TRES dùng hệ số duration, mặc định 1.0 tương thích sheet cũ.
 - 74 test local; EXE dist/v1200. Godot runtime và GUI Windows cần nghiệm thu. Nâng trực tiếp từ V1100, chưa hoàn thành toàn bộ V1110–V1190.
+
+## V2000.0 RC — Godot Integration Studio
+
+- Xuất game → Godot Integration V2000: chọn thư mục có project.godot, quét tham chiếu tài nguyên tĩnh và phân loại theo bước cần xử lý.
+- Chọn các PNG thiếu chưa có kế hoạch, đặt kích thước 1–512 px, xác nhận để tạo sheet pending với đúng đường dẫn game.
+- Không ghi đè game, không tạo ảnh tự động, không suy đoán nội dung/kích thước. Sheet đã có kế hoạch được tái sử dụng thay vì lập lại.
+- Xuất báo cáo JSON; tài nguyên ngoài phạm vi PNG hợp lệ được xử lý thủ công. Không phát hiện đầy đủ tham chiếu động, UID, addon hoặc file nhị phân.
+- Build Windows: BUILD_EXE.cmd → dist/v2000/PixelAssetStudio.
