@@ -1,10 +1,19 @@
-# Pixel Asset Studio V10.0 RC — hướng dẫn nghiệm thu
+# Pixel Asset Studio — hướng dẫn sử dụng và nghiệm thu
+
+## Quy trình chính V6200
+
+1. Khởi động 9Router hoặc Muse Gateway, đặt biến môi trường tương ứng như README. Muse dùng cổng 1413, 9Router dùng 20128.
+2. AI Asset Factory → Game Bible: nhập GDD, chọn model, phân tích tối đa 60 asset mỗi lượt. Xem lại mô tả, hồ sơ và mapping trước khi lưu kế hoạch. Có thể dùng danh sách thủ công.
+3. Lưu nháp để giữ tài liệu, danh sách, model và ảnh mẫu trong workspace; khi đóng cửa sổ có nhắc lưu. Không lưu key vào hồ sơ. Bản sao lưu workspace bao gồm bản nháp, vì vậy hãy giữ riêng nếu GDD chưa công khai.
+4. Chọn Muse hoặc ComfyUI và chạy từng lượt sau khi xác nhận. Tool dừng khi gặp lỗi; không tự gửi lại.
+5. Nếu đã tải ảnh nhưng bước tách thất bại, chọn sheet pending rồi dùng Xử lý → Khôi phục ảnh đã tải. Chọn Có để thử tách lại tại máy; nếu tách sai, chọn Không để lưu ảnh gốc ra file, sửa hoặc dùng nhập ảnh thủ công. Nếu nhập thành công, bản tạm trong SQLite được dọn; atlas review và PNG vẫn còn.
+6. Kiểm tra kỹ ảnh, duyệt và xuất Godot. Các hướng dẫn dưới đây dành cho tính năng phụ trợ và các bản trước.
 
 ## Bắt đầu
 - Cài Python 3.11+ có Tk, chạy START.cmd. Không cần API key nếu nhập PNG thủ công.
 - Sao lưu dự án bằng Sao lưu / khôi phục trước khi cập nhật. Không xóa workspace cũ.
 - Muốn bản nguồn và EXE cùng dùng một workspace, đặt biến môi trường `PIXEL_STUDIO_HOME` trỏ đến thư mục chứa workspace/ và projects/ hiện hữu. Mặc định vẫn dùng thư mục ứng dụng.
-- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v10. Không tự ghi đè bản V10 cũ.
+- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v6200. Không tự ghi đè bản build cũ.
 
 ## Sản xuất asset
 1. Kế hoạch → PixelFantasy V10 pack. 50 atlas / 260 ô, chỉ tạo kế hoạch, không tự gửi prompt hoặc phát sinh ảnh.

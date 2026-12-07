@@ -127,6 +127,9 @@ class Registry:
         with self.db:
             self.db.execute("UPDATE sheets SET status='review',digest=?,error=? WHERE id=?", (hashlib.sha256(raw).hexdigest(),"Detected regions; verify mapping manually." if regions is not None else "Source ratio differs; cells padded. Check layout." if mismatch else None,sheet_id))
 
+            from recovery_v6200 import clear_result
+            clear_result(self,sheet_id)
+
     def cells(self,sheet_id):
         _,spec=self.get(sheet_id)
         folder=self.root/"review"/sheet_id

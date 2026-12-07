@@ -61,7 +61,7 @@ def snapshot(reg,dest):
         temp=Path(temp);db=temp/"registry.sqlite"
         with closing(sqlite3.connect(db)) as conn:reg.db.backup(conn)
         files={"registry.sqlite":db}
-        for name in ("palette.json","items.json","prompt_library.json","game-bible.json"):
+        for name in ("palette.json","items.json","prompt_library.json","game-bible.json","game-bible-draft.json"):
             p=reg.root/name
             if p.is_file() and not p.is_symlink():files[name]=p
         for folder in ("review","characters","references"):
@@ -91,7 +91,7 @@ def restore_snapshot(source,dest):
             for name,digest in manifest.items():
                 parts=name.split("/")
                 if any(p in ("",".","..") or "\\" in p or ":" in p for p in parts):raise ValueError("Unsafe backup path")
-                if not (name in ("registry.sqlite","palette.json","items.json","prompt_library.json","game-bible.json") or len(parts)>1 and parts[0] in ("review","characters","references") and Path(name).suffix.lower() in (".png",".json")):raise ValueError("Unexpected backup file")
+                if not (name in ("registry.sqlite","palette.json","items.json","prompt_library.json","game-bible.json","game-bible-draft.json") or len(parts)>1 and parts[0] in ("review","characters","references") and Path(name).suffix.lower() in (".png",".json")):raise ValueError("Unexpected backup file")
                 data=z.read(name)
                 if hashlib.sha256(data).hexdigest()!=digest:raise ValueError("Checksum mismatch")
                 target=staged.joinpath(*parts);target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)

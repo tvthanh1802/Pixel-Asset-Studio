@@ -8,7 +8,7 @@ from director_v5000 import chat,router_chat,ROUTER_MODELS
 
 def bible_window(app,parent=None,on_close=None):
     reg=app.registry;parent=parent or app.root
-    win=tk.Toplevel(parent);win.title("Game Bible · V6100");win.geometry("1020x760");win.transient(parent);win.grab_set()
+    win=tk.Toplevel(parent);win.title("Game Bible · V6200");win.geometry("1020x760");win.transient(parent);win.grab_set()
     body=ttk.Frame(win,padding=12);body.pack(fill="both",expand=True)
     saved=load_bible(reg.root) or {"name":"PixelFantasy","context":PIXEL_CONTEXT,"style":PIXEL_STYLE}
     head=ttk.Frame(body);head.pack(fill="x")
@@ -82,6 +82,24 @@ def bible_window(app,parent=None,on_close=None):
         status.set("Xem lại kết quả rồi lưu hồ sơ / xem trước job")
     state={}
     ref=tk.StringVar(value="")
+    draft=load_draft(reg.root)
+    if draft:
+        for widget,field in ((context,"context"),(style,"style"),(docs,"docs"),(assets,"assets")):put(widget,draft[field])
+        for var,field in ((name,"name"),(pack,"pack"),(maximum,"maximum"),(source,"source"),(model,"model"),(ref,"reference")):var.set(draft[field])
+        status.set("Đã khôi phục bản nháp Game Bible từ workspace")
+    def draft_data():
+        return dict(name=name.get(),context=get(context),style=get(style),docs=get(docs),assets=get(assets),
+                    pack=pack.get(),maximum=maximum.get(),source=source.get(),model=model.get(),reference=ref.get())
+    def draft_save():
+        save_draft(reg.root,draft_data());status.set("Đã lưu bản nháp local (bao gồm tài liệu đã chọn)")
+    baseline=draft_data()
+    def maybe_save_draft():
+        previous=load_draft(reg.root) or baseline
+        if draft_data()==previous:return True
+        answer=messagebox.askyesnocancel("Lưu bản nháp","Lưu thay đổi của hồ sơ, tài liệu và danh sách asset vào workspace local?",parent=win)
+        if answer is None:return False
+        if answer:draft_save()
+        return True
     def select_ref():
         filename=filedialog.askopenfilename(parent=win,filetypes=[("Image","*.png *.jpg *.jpeg *.webp")])
         if filename:
@@ -106,14 +124,14 @@ def bible_window(app,parent=None,on_close=None):
         if specs!=state.get("specs") or rows!=state.get("rows") or provider!=state.get("provider"):
             show();raise ValueError("Xem lại prompt và mapping trước khi lưu")
         if messagebox.askyesno("Lưu kế hoạch",f"Lưu {len(specs)} job, chưa gửi tạo ảnh?",parent=win):
-            register_plan(reg,specs,provider);save_bible(reg.root,profile());app.refresh();show()
+            register_plan(reg,specs,provider);save_bible(reg.root,profile());save_draft(reg.root,draft_data());app.refresh();show()
     def run():
         if running:raise ValueError("Chờ AI phân tích hoàn tất")
         specs,rows,provider=calculate()
         if specs!=state.get("specs") or rows!=state.get("rows") or provider!=state.get("provider"):
             show();raise ValueError("Xem lại kế hoạch trước khi chạy")
         if not messagebox.askyesno("Tạo ảnh","Lưu kế hoạch và chuẩn bị tối đa 10 job mới?",parent=win):return
-        register_plan(reg,specs,provider);save_bible(reg.root,profile())
+        register_plan(reg,specs,provider);save_bible(reg.root,profile());save_draft(reg.root,draft_data())
         ids=next_batch(reg,[s["id"] for s in specs],10);app.refresh()
         if not ids:raise ValueError("Không có job mới; dùng Tiếp tục với lượt cũ")
         win.destroy()
@@ -121,11 +139,15 @@ def bible_window(app,parent=None,on_close=None):
         app.guard(lambda:app.start(ids))
     def close():
         if running:status.set("Đang chờ phản hồi AI; đóng sau khi hoàn tất");return
+        if not maybe_save_draft():return
         win.destroy()
         if parent is not app.root:parent.grab_set()
         if on_close:on_close()
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
-    for label,fn in (("Nhập nhiều GDD",load_docs),("Từ thư mục game",linked_docs),("Lưu hồ sơ",save),("Ảnh mẫu",select_ref),("Bỏ ảnh mẫu",clear_ref),("Xem trước job",show),("Lưu hàng đợi",register),("Chạy lượt mới",run)):
+    for label,fn in (("Nhập nhiều GDD",load_docs),("Từ thư mục game",linked_docs),("Lưu hồ sơ",save),("Lưu nháp",draft_save),("Ảnh mẫu",select_ref),("Bỏ ảnh mẫu",clear_ref)):
         ttk.Button(bar,text=label,command=lambda fn=fn:guard(fn)).pack(side="left",padx=3)
-    analyze_button=ttk.Button(bar,text="AI phân tích",command=lambda:guard(analyze));analyze_button.pack(side="left",padx=4)
-    win.protocol("WM_DELETE_WINDOW",close)
+    actions=ttk.Frame(body);actions.pack(fill="x",pady=(0,4))
+    for label,fn in (("Xem trước job",show),("Lưu hàng đợi",register),("Chạy lượt mới",run)):
+        ttk.Button(actions,text=label,command=lambda fn=fn:guard(fn)).pack(side="left",padx=3)
+    analyze_button=ttk.Button(actions,text="AI phân tích",command=lambda:guard(analyze));analyze_button.pack(side="left",padx=4)
+    win.protocol("WM_DELETE_WINDOW",lambda:guard(close))

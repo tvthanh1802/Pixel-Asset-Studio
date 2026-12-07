@@ -18,6 +18,8 @@ def preflight(reg,provider,ids,workflow=None,reference=None,key_configured=False
             row,spec=reg.get(sid);validate(spec)
             if spec["id"]!=sid:raise ValueError("Registry ID mismatch")
             if row["status"]!="pending":raise ValueError("Not pending")
+            from recovery_v6200 import has_result
+            if has_result(reg,sid):raise ValueError("Ảnh đã tải; dùng Khôi phục ảnh đã tải trước khi gửi lại")
             folder=reg.root/"review"/sid
             if (reg.root/"review").is_symlink() or folder.is_symlink() or (folder.exists() and (not folder.is_dir() or any(folder.iterdir()))):
                 raise ValueError("Existing review files; inspect before retry")
@@ -39,7 +41,7 @@ def diagnostics(reg,provider,workflow=None,reference=None,check_network=False):
             counts=Counter(r[0] for r in reg.db.execute("SELECT state FROM jobs WHERE batch=?",(b["id"],)))
             batches.append(dict(id=b["id"],provider=b["provider"],created=b["created"],counts=dict(counts)))
         jobs=list(reg.db.execute("SELECT state,attempts FROM jobs"))
-    return {"version":"V6100.0 RC","python":sys.version.split()[0],"provider":provider,
+    return {"version":"V6200.0 RC","python":sys.version.split()[0],"provider":provider,
             "free_disk_bytes":shutil.disk_usage(reg.root).free,
             "database_ok":all(r[0]=="ok" for r in reg.db.execute("PRAGMA quick_check")),
             "sheets":dict(states),"jobs":dict(Counter(r["state"] for r in jobs)),

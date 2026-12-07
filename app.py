@@ -114,7 +114,7 @@ class App:
             groups.append(body);update()
         group("01  KẾ HOẠCH",[("Game Bible",lambda:self.guard(lambda:bible_window(self))),("Production Hub",lambda:self.guard(lambda:readiness_window(self))),("Production Self-test",lambda:self.guard(lambda:smoke_window(self))),("Production Diagnostics",lambda:self.guard(lambda:diagnostics_window(self))),("Production Suite",lambda:self.guard(lambda:suite_window(self))),("Báo cáo sản xuất",self.report),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("PixelFantasy V10 pack",self.pixel_pack),("Production Studio",lambda:production_window(self)),("Asset Director",lambda:self.guard(lambda:director_window(self))),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision),("So sánh phiên bản",lambda:self.guard(lambda:compare_window(self,self.selected())))])
         group("02  CÔNG CỤ NÂNG CAO",[("Game Preview",lambda:self.guard(lambda:preview_window(self))),("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Character Consistency",lambda:self.guard(lambda:consistency_window(self))),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Map Composer",lambda:self.guard(lambda:map_composer(self))),("Item Database",lambda:items_window(self))])
-        group("03  XỬ LÝ",[("Nhập Sprite Sheet",lambda:self.guard(lambda:atlas_import_window(self))),("Nhập asset từ Godot",lambda:self.guard(lambda:import_window(self))),("Asset Library",lambda:self.guard(lambda:library_window(self))),("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Pixel Art Prompt Lab",lambda:self.guard(lambda:prompt_window(self,self.selected()))),("Smart Grid Slicer",lambda:self.guard(lambda:slicer_window(self,self.selected()))),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("Smart Normalizer",lambda:self.guard(lambda:normalize_window(self,self.selected()))),("QC gần trùng",lambda:self.guard(lambda:export_report(self,"near"))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Animation Timing",lambda:self.guard(lambda:animation_window(self,self.selected()))),("Xem animation",self.play)])
+        group("03  XỬ LÝ",[("Nhập Sprite Sheet",lambda:self.guard(lambda:atlas_import_window(self))),("Nhập asset từ Godot",lambda:self.guard(lambda:import_window(self))),("Asset Library",lambda:self.guard(lambda:library_window(self))),("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Khôi phục ảnh đã tải",self.recover_result),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Pixel Art Prompt Lab",lambda:self.guard(lambda:prompt_window(self,self.selected()))),("Smart Grid Slicer",lambda:self.guard(lambda:slicer_window(self,self.selected()))),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("Smart Normalizer",lambda:self.guard(lambda:normalize_window(self,self.selected()))),("QC gần trùng",lambda:self.guard(lambda:export_report(self,"near"))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Animation Timing",lambda:self.guard(lambda:animation_window(self,self.selected()))),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Godot Editor Bridge",lambda:self.guard(lambda:bridge_window(self))),("Asset Acceptance",lambda:self.guard(lambda:acceptance_window(self))),("Asset QA V6000",lambda:self.guard(lambda:quality_window(self))),("Production Control",lambda:self.guard(lambda:production_window_v3000(self))),("Godot Integration",lambda:self.guard(lambda:integration_window(self))),("Release Verifier",lambda:self.guard(lambda:verify_window(self))),("Production Gate",lambda:self.guard(lambda:production_center(self))),("Release Center",lambda:self.guard(lambda:release_center(self))),("Production Release",lambda:self.guard(lambda:release_window(self))),("Liên kết game Godot",self.link_game),("Kiểm tra dự án",self.audit),("Asset sẵn sàng",lambda:self.guard(lambda:export_report(self,"ready"))),("Asset Dependencies",lambda:self.guard(lambda:dependency_window(self))),("Texture Atlas Packer",lambda:self.guard(lambda:atlas_dialog(self))),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
         main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
         metrics=ttk.Frame(main);metrics.grid(row=0,column=0,sticky="ew",pady=(0,12))
@@ -426,6 +426,29 @@ class App:
             i=self.selected();p=filedialog.askopenfilename(filetypes=[("Images","*.png *.webp *.jpg *.jpeg")])
             if p:self.registry.ingest(i,Path(p).read_bytes());self.refresh();self.preview()
         self.guard(run)
+    def recover_result(self):
+        def run():
+            import io
+            from recovery_v6200 import get_result,ingest_saved
+            from art_tools import detect_regions
+            i=self.selected();raw,fmt=get_result(self.registry,i)
+            choice=messagebox.askyesnocancel("Ảnh đã tải","Có: tách lại theo lưới đã định. Không: lưu ảnh gốc để sửa hoặc nhập thủ công. Hủy: không làm gì.",parent=self.root)
+            if choice is None:return
+            if choice:
+                try:ingest_saved(self.registry,i)
+                except ValueError as exc:
+                    with Image.open(io.BytesIO(raw)) as im:regions=detect_regions(im)
+                    _,spec=self.registry.get(i)
+                    if len(regions)!=len(spec["cells"]):raise ValueError(str(exc)+"; dùng Không để lưu ảnh gốc rồi sửa.")
+                    if not messagebox.askyesno("Vùng sprite",f"Phát hiện {len(regions)} vùng, dùng theo thứ tự trên xuống, trái sang phải? Kiểm tra mapping sau khi nhập.",parent=self.root):return
+                    ingest_saved(self.registry,i,regions)
+                self.refresh();self.preview()
+            else:
+                ext={"PNG":".png","JPEG":".jpg","WEBP":".webp"}[fmt]
+                path=filedialog.asksaveasfilename(parent=self.root,defaultextension=ext,initialfile=i+ext)
+                if path:
+                    with Path(path).open("xb") as f:f.write(raw)
+        self.guard(run)
     def ingest_regions(self):
         def run():
             from art_tools import detect_regions
@@ -489,7 +512,11 @@ class App:
                     if self.stopping:break
                     if not q.begin(batch,i):continue
                     self.root.after(0,lambda i=i:self.status.set("Đang tạo "+i))
-                    try:reg.ingest(i,generate_comfy(reg.get(i)[1],workflow,reference=reference) if provider=="ComfyUI" else generate(reg.get(i)[1],key,root=reg.root))
+                    try:
+                        from recovery_v6200 import save_result,ingest_saved
+                        raw=generate_comfy(reg.get(i)[1],workflow,reference=reference) if provider=="ComfyUI" else generate(reg.get(i)[1],key,root=reg.root)
+                        save_result(reg,i,raw)
+                        ingest_saved(reg,i)
                     except Exception as e:
                         q.finish(batch,i,str(e));reg.error(i,str(e));self.root.after(0,lambda:self.status.set("Dừng hàng đợi do lỗi; xem chi tiết sheet"));break
                     q.finish(batch,i);self.root.after(0,lambda n=n:self.batch_progress(n,len(ids)));self.root.after(0,self.refresh)

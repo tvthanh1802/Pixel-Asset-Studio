@@ -4,7 +4,7 @@ from tkinter import ttk,messagebox,filedialog
 from director_v5000 import plan,load_settings,save_settings,router_chat,ROUTER_MODELS
 
 def director_dialog(parent,root,category,style,on_result):
-    win=tk.Toplevel(parent);win.title("AI Prompt Director V6100");win.geometry("720x530");win.transient(parent);win.grab_set()
+    win=tk.Toplevel(parent);win.title("AI Prompt Director V6200");win.geometry("720x530");win.transient(parent);win.grab_set()
     body=ttk.Frame(win,padding=16);body.pack(fill="both",expand=True)
     ttk.Label(body,text="Mô tả game, khu vực, tài nguyên muốn tạo").pack(anchor="w")
     brief=tk.Text(body,height=10,wrap="word");brief.pack(fill="both",expand=True)

@@ -118,3 +118,25 @@ def compile_catalog(bible,rows,pack,known=()):
             entries="\n".join(r["id"]+" | "+r["description"] for r in chunk)
             specs.extend(compile_list(entries,pack,category,context,n,True))
     return specs
+
+def validate_draft(data):
+    if not isinstance(data,dict):raise ValueError("Invalid draft")
+    limits={"name":100,"context":6000,"style":1800,"docs":MAX_DOCS,"assets":32000,
+            "pack":28,"maximum":3,"source":20,"model":120,"reference":64}
+    result={}
+    for field,limit in limits.items():
+        value=data.get(field,"")
+        if not isinstance(value,str) or len(value)>limit:raise ValueError("Invalid draft field: "+field)
+        result[field]=value
+    if result["source"] not in ("Muse Chat","9Router"):raise ValueError("Invalid AI source")
+    if result["reference"] and not re.fullmatch("[a-f0-9]{64}",result["reference"]):raise ValueError("Invalid reference")
+    return result
+
+def save_draft(root,data):
+    result=validate_draft(data)
+    atomic_json(Path(root)/"game-bible-draft.json",result)
+    return result
+
+def load_draft(root):
+    p=Path(root)/"game-bible-draft.json"
+    return validate_draft(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else None
