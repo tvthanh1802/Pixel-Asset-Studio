@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V100000.0 RC
+# Pixel Asset Studio — V1000000.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -273,3 +273,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Sao chép đường dẫn res:// và xuất JSON toàn bộ kết quả lọc (không ghi đè). Đây là catalog thư viện, không thay cho catalog addon Godot V30000.
 - Giữ nguyên mọi workflow trước; không tự tạo ảnh, gửi API hay chỉnh file game.
 - Build Windows: BUILD_EXE.cmd → dist/v100000/PixelAssetStudio.
+
+## V1000000.0 RC — Unified Production Suite
+
+- Kế hoạch → Production Suite V1000000: điều hướng tới thư viện, kiểm tra Godot, lập lượt sản xuất, nghiệm thu và editor bridge; thống kê theo pack.
+- Lưu snapshot schema 2 có SHA-256 cho file review hiện có, so sánh hai catalog theo đường dẫn: thêm, bỏ, thay đổi metadata/hash.
+- Hỗ trợ catalog thư viện schema 1 (không so sánh hash); không dùng catalog lọc như toàn dự án trừ khi cùng phạm vi. Hash null nghĩa là chưa có/không đọc được nguồn, không chứng nhận chất lượng.
+- Diff phân trang 100, xuất JSON không ghi đè; không thay đổi file game.
+- Build Windows: BUILD_EXE.cmd → dist/v1000000/PixelAssetStudio.
