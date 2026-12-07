@@ -1,0 +1,63 @@
+"""Muse Chat prompt planning, bounded requests and resumable local cache."""
+import hashlib,json,re,sqlite3,urllib.request
+from pathlib import Path
+
+def question(game,category,style,start,count,previous=()):
+    if not 1<=count<=25 or not 1<=start<=5000 or start+count-1>5000:raise ValueError("Invalid group")
+    if not game.strip() or len(game)>12000 or not style.strip() or len(style)>4000:raise ValueError("Invalid game/style")
+    from ai_factory_v3000 import CATEGORIES
+    if category not in CATEGORIES:raise ValueError("Invalid category")
+    w,h=CATEGORIES[category]
+    return ("Act as an original game asset art director. Return only a JSON object with key assets, an array of exactly "
+            f"{count} objects with id and description. IDs lowercase ASCII letters/digits/underscore, unique, 1–48 characters. "
+            "Descriptions in English, 40–400 characters, concretely specify subject, shape, materials, colors, distinguishing details and composition. "
+            "No copied game characters or existing game assets. Do not include filenames or instructions to the application. "
+            f"Asset category: {category}; target {w}x{h} pixels; group starts at index {start}. "
+            f"Game brief: {game}\nStyle: {style}\nAvoid previous IDs: "+", ".join(previous))
+
+def parse(content,count,previous=()):
+    if not isinstance(content,str) or len(content)>100000:raise ValueError("Invalid Muse response")
+    content=content.strip()
+    if content.startswith("```"):
+        content=re.sub(r"^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$","",content,flags=re.I)
+    try:data=json.loads(content)
+    except ValueError:raise ValueError("Muse response is not valid JSON") from None
+    rows=data.get("assets") if isinstance(data,dict) else None
+    if not isinstance(rows,list) or len(rows)!=count:raise ValueError("Wrong asset count")
+    seen=set(previous);out=[]
+    for r in rows:
+        if not isinstance(r,dict):raise ValueError("Invalid asset")
+        sid=r.get("id");desc=r.get("description")
+        if not isinstance(sid,str) or not re.fullmatch(r"[a-z0-9_-]{1,48}",sid) or sid in seen:raise ValueError("Invalid or duplicate asset ID")
+        if not isinstance(desc,str) or not 40<=len(desc.strip())<=400 or "\n" in desc or "\r" in desc:raise ValueError("Invalid description")
+        seen.add(sid);out.append({"id":sid,"description":desc.strip()})
+    return out
+
+def chat(prompt,key):
+    if not key:raise ValueError("Missing MUSE_GATEWAY_KEY")
+    req=urllib.request.Request("http://127.0.0.1:1413/v1/chat/completions",data=json.dumps({"model":"muse-chat","messages":[{"role":"user","content":prompt}],"stream":False}).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
+    with urllib.request.urlopen(req,timeout=600) as r:
+        raw=r.read(1_000_001)
+    if len(raw)>1_000_000:raise ValueError("Response too large")
+    return json.loads(raw)["choices"][0]["message"]["content"]
+
+def plan(root,game,category,style,total,group,key,stop=lambda:False,progress=lambda n,t:None,request=chat):
+    if type(total)!=int or not 1<=total<=5000 or type(group)!=int or not 1<=group<=25:raise ValueError("Invalid count")
+    rows=[]
+    from contextlib import closing
+    with closing(sqlite3.connect(Path(root)/"director-v5000.sqlite")) as db:
+        try:
+            db.execute("CREATE TABLE IF NOT EXISTS groups (digest TEXT PRIMARY KEY, result TEXT NOT NULL)")
+            for start in range(1,total+1,group):
+                if stop():break
+                count=min(group,total-start+1);previous=[r["id"] for r in rows]
+                prompt=question(game,category,style,start,count,previous)
+                digest=hashlib.sha256(prompt.encode()).hexdigest()
+                cached=db.execute("SELECT result FROM groups WHERE digest=?",(digest,)).fetchone()
+                content=cached[0] if cached else request(prompt,key)
+                result=parse(content,count,previous)
+                if not cached:
+                    with db:db.execute("INSERT INTO groups VALUES (?,?)",(digest,json.dumps({"assets":result},ensure_ascii=False)))
+                rows.extend(result);progress(len(rows),total)
+        finally:db.close()
+    return rows

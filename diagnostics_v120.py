@@ -35,7 +35,7 @@ def diagnostics(reg,provider,workflow=None,reference=None,check_network=False):
             counts=Counter(r[0] for r in reg.db.execute("SELECT state FROM jobs WHERE batch=?",(b["id"],)))
             batches.append(dict(id=b["id"],provider=b["provider"],created=b["created"],counts=dict(counts)))
         jobs=list(reg.db.execute("SELECT state,attempts FROM jobs"))
-    return {"version":"V4000.0 RC","python":sys.version.split()[0],"provider":provider,
+    return {"version":"V5000.0 RC","python":sys.version.split()[0],"provider":provider,
             "free_disk_bytes":shutil.disk_usage(reg.root).free,
             "database_ok":all(r[0]=="ok" for r in reg.db.execute("PRAGMA quick_check")),
             "sheets":dict(states),"jobs":dict(Counter(r["state"] for r in jobs)),

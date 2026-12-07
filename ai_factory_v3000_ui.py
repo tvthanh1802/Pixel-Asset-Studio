@@ -8,7 +8,7 @@ from prompt_v4000 import PROFILES
 
 def ai_factory_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("AI Asset Factory V4000");win.geometry("1080x780");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Asset Factory V5000");win.geometry("1080x780");win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="AI Asset Factory · Tạo ảnh hàng loạt",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
@@ -75,11 +75,18 @@ def ai_factory_window(app):
         app.refresh();show()
         if not ids:raise ValueError("Không có job mới; dùng Tiếp tục để xử lý lượt đã ghi nhận")
         app.provider.set(provider.get());win.destroy();app.guard(lambda:app.start(ids))
+    def director():
+        from director_v5000_ui import director_dialog
+        def apply(rows):
+            entries.delete("1.0","end")
+            entries.insert("1.0","\n".join(r["id"]+" | "+r["description"] for r in rows))
+            premium.set(True);show()
+        director_dialog(win,reg.root,category.get(),style.get("1.0","end").strip(),apply)
     def guard(fn):
         try:fn()
         except Exception as e:messagebox.showerror("AI Asset Factory",str(e),parent=app.root)
     tree.bind("<<TreeviewSelect>>",selected)
     buttons=ttk.Frame(body);buttons.pack(fill="x",pady=8)
-    for label,fn in (("Nhập danh sách TXT",import_text),("Xem trước",show),("Xuất prompt JSON",save),("Lưu danh mục",register),("Chạy lượt mới",run)):
+    for label,fn in (("AI viết prompt",director),("Nhập danh sách TXT",import_text),("Xem trước",show),("Xuất prompt JSON",save),("Lưu danh mục",register),("Chạy lượt mới",run)):
         ttk.Button(buttons,text=label,command=lambda fn=fn:guard(fn)).pack(side="left",padx=3)
     show()
