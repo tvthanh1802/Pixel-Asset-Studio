@@ -1,0 +1,141 @@
+"""Local asset registry, atlas extraction and non-destructive export."""
+import base64
+import hashlib
+import io
+import json
+import os
+import re
+import sqlite3
+import urllib.request
+import urllib.error
+from pathlib import Path
+from PIL import Image
+
+STYLE = "Original Bright Cozy fantasy, pure 2D 16-bit pixel art, warm readable palette, crisp pixel edges, no text, no logo, no shadows outside silhouette."
+ROOTS = ("assets/sprites/", "assets/tilesets/")
+MAX_IMAGE = 32 * 1024 * 1024
+
+def safe_path(value):
+    if not isinstance(value, str) or not re.fullmatch(r"assets/(?:sprites|tilesets)/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.png", value):
+        raise ValueError("Invalid asset path: " + str(value))
+    return value
+
+def validate(spec):
+    spec = dict(spec)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", spec["id"]):
+        raise ValueError("Invalid sheet ID")
+    for key in ("rows", "cols", "width", "height"):
+        if type(spec[key]) is not int or not 1 <= spec[key] <= (32 if key in ("rows","cols") else 512):
+            raise ValueError("Invalid " + key)
+    if len(spec["cells"]) != spec["rows"] * spec["cols"]:
+        raise ValueError("Cell count mismatch")
+    paths = [safe_path(c["path"]) for c in spec["cells"]]
+    if len(set(paths)) != len(paths):
+        raise ValueError("Duplicate paths")
+    if any(not isinstance(c["name"], str) or not c["name"].strip() for c in spec["cells"]):
+        raise ValueError("Missing cell name")
+    return spec
+
+def prompt(spec):
+    return (STYLE + f" Exact {spec['cols']} columns by {spec['rows']} rows, uniform cells, even spacing, "
+            "transparent background, each object entirely inside its own cell. No grid lines. "
+            + f"Target cell ratio {spec['width']}:{spec['height']}. Row-major layout: "
+            + "; ".join(f"row {i//spec['cols']+1}, column {i%spec['cols']+1}: {c['name']}" for i,c in enumerate(spec["cells"])))
+
+class Registry:
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(self.root/"registry.sqlite")
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("CREATE TABLE IF NOT EXISTS sheets(id TEXT PRIMARY KEY, spec TEXT NOT NULL, status TEXT NOT NULL, digest TEXT, error TEXT)")
+        self.db.commit()
+
+    def load_plan(self, specs):
+        with self.db:
+            for spec in specs:
+                spec = validate(spec)
+                old = self.db.execute("SELECT spec FROM sheets WHERE id=?", (spec["id"],)).fetchone()
+                encoded = json.dumps(spec, sort_keys=True, ensure_ascii=False)
+                if old and old["spec"] != encoded:
+                    raise ValueError("Existing sheet ID has different specification: "+spec["id"])
+                self.db.execute("INSERT OR IGNORE INTO sheets(id,spec,status) VALUES(?,?,'pending')", (spec["id"],encoded))
+            paths=set()
+            for row in self.rows():
+                for cell in json.loads(row["spec"])["cells"]:
+                    if cell["path"] in paths: raise ValueError("Duplicate global output path")
+                    paths.add(cell["path"])
+
+    def rows(self):
+        return self.db.execute("SELECT * FROM sheets ORDER BY rowid").fetchall()
+
+    def get(self, sheet_id):
+        row = self.db.execute("SELECT * FROM sheets WHERE id=?", (sheet_id,)).fetchone()
+        if row is None: raise ValueError("Unknown sheet")
+        return row, json.loads(row["spec"])
+
+    def error(self, sheet_id, message):
+        with self.db:
+            self.db.execute("UPDATE sheets SET error=? WHERE id=?", (str(message)[:400],sheet_id))
+
+    def ingest(self, sheet_id, raw):
+        row, spec = self.get(sheet_id)
+        if row["status"] != "pending": raise ValueError("Sheet already has a result")
+        if len(raw)>MAX_IMAGE: raise ValueError("Image exceeds 32 MB")
+        with Image.open(io.BytesIO(raw)) as im:
+            if im.format not in ("PNG","JPEG","WEBP"): raise ValueError("Unsupported format")
+            if im.width*im.height>32_000_000: raise ValueError("Image dimensions too large")
+            im = im.convert("RGBA")
+        cols, rows = spec["cols"], spec["rows"]
+        if im.width % cols or im.height % rows: raise ValueError("Image does not divide evenly into grid")
+        w,h=im.width//cols,im.height//rows
+        if w*spec["height"] != h*spec["width"]: raise ValueError("Cell aspect ratio mismatch")
+        folder=self.root/"review"/sheet_id
+        folder.mkdir(parents=True, exist_ok=True)
+        im.save(folder/"atlas.png")
+        for i,c in enumerate(spec["cells"]):
+            x,y=(i%cols)*w,(i//cols)*h
+            cell=im.crop((x,y,x+w,y+h)).resize((spec["width"],spec["height"]),Image.Resampling.NEAREST)
+            if not cell.getbbox(): raise ValueError(f"Empty cell {i+1}")
+            cell.save(folder/f"{i:04d}.png")
+        with self.db:
+            self.db.execute("UPDATE sheets SET status='review',digest=?,error=NULL WHERE id=?", (hashlib.sha256(raw).hexdigest(),sheet_id))
+
+    def approve(self, sheet_id):
+        row,_=self.get(sheet_id)
+        if row["status"]!="review": raise ValueError("Only review sheets can be approved")
+        with self.db: self.db.execute("UPDATE sheets SET status='approved' WHERE id=?", (sheet_id,))
+
+    def export(self, sheet_id, project):
+        row,spec=self.get(sheet_id)
+        if row["status"]!="approved": raise ValueError("Approve first")
+        project=Path(project).resolve()
+        if not (project/"project.godot").is_file(): raise ValueError("Select Godot project root")
+        outputs=[]
+        for i,c in enumerate(spec["cells"]):
+            dst=(project/safe_path(c["path"])).resolve()
+            if not dst.is_relative_to(project): raise ValueError("Unsafe destination")
+            src=self.root/"review"/sheet_id/f"{i:04d}.png"
+            if not src.is_file(): raise ValueError("Missing review file")
+            if dst.exists() and dst.read_bytes()!=src.read_bytes(): raise FileExistsError(str(dst))
+            outputs.append((src,dst))
+        for src,dst in outputs:
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            if not dst.exists():
+                with dst.open("xb") as f: f.write(src.read_bytes())
+        with self.db: self.db.execute("UPDATE sheets SET status='exported' WHERE id=?", (sheet_id,))
+        return [str(dst) for _,dst in outputs]
+
+def generate(spec, key, base="http://127.0.0.1:1413/v1"):
+    """Use documented Gateway API only; one request, no retry or account routing."""
+    if base.rstrip("/") != "http://127.0.0.1:1413/v1": raise ValueError("Expected local Gateway")
+    payload={"model":"muse-image","prompt":prompt(spec),"n":1,"size":"1024x1024"}
+    req=urllib.request.Request(base+"/images/generations",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
+    with urllib.request.urlopen(req,timeout=600) as response:
+        result=json.load(response)
+    item=result["data"][0]
+    if item.get("b64_json"): return base64.b64decode(item["b64_json"],validate=True)
+    url=item["url"]
+    if not url.startswith(("https://","http://127.0.0.1:1413/")): raise ValueError("Unsupported image URL")
+    with urllib.request.urlopen(url,timeout=60) as response:
+        return response.read(MAX_IMAGE+1)

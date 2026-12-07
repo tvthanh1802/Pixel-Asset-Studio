@@ -1,0 +1,102 @@
+[
+  {
+    "id": "tools_01",
+    "rows": 2,
+    "cols": 2,
+    "width": 32,
+    "height": 32,
+    "cells": [
+      {
+        "name": "iron sword",
+        "path": "assets/sprites/generated/tools/iron_sword.png"
+      },
+      {
+        "name": "wooden axe",
+        "path": "assets/sprites/generated/tools/wooden_axe.png"
+      },
+      {
+        "name": "stone pickaxe",
+        "path": "assets/sprites/generated/tools/stone_pickaxe.png"
+      },
+      {
+        "name": "wooden shield",
+        "path": "assets/sprites/generated/tools/wooden_shield.png"
+      }
+    ]
+  },
+  {
+    "id": "crops_01",
+    "rows": 2,
+    "cols": 2,
+    "width": 32,
+    "height": 32,
+    "cells": [
+      {
+        "name": "apple",
+        "path": "assets/sprites/generated/crops/apple.png"
+      },
+      {
+        "name": "carrot",
+        "path": "assets/sprites/generated/crops/carrot.png"
+      },
+      {
+        "name": "wheat",
+        "path": "assets/sprites/generated/crops/wheat.png"
+      },
+      {
+        "name": "mushroom",
+        "path": "assets/sprites/generated/crops/mushroom.png"
+      }
+    ]
+  },
+  {
+    "id": "materials_01",
+    "rows": 2,
+    "cols": 2,
+    "width": 32,
+    "height": 32,
+    "cells": [
+      {
+        "name": "oak log",
+        "path": "assets/sprites/generated/materials/oak_log.png"
+      },
+      {
+        "name": "stone",
+        "path": "assets/sprites/generated/materials/stone.png"
+      },
+      {
+        "name": "blue crystal",
+        "path": "assets/sprites/generated/materials/blue_crystal.png"
+      },
+      {
+        "name": "gold ore",
+        "path": "assets/sprites/generated/materials/gold_ore.png"
+      }
+    ]
+  },
+  {
+    "id": "nature_01",
+    "rows": 2,
+    "cols": 2,
+    "width": 32,
+    "height": 32,
+    "cells": [
+      {
+        "name": "oak sapling",
+        "path": "assets/sprites/generated/nature/oak_sapling.png"
+      },
+      {
+        "name": "pine sapling",
+        "path": "assets/sprites/generated/nature/pine_sapling.png"
+      },
+      {
+        "name": "fern",
+        "path": "assets/sprites/generated/nature/fern.png"
+      },
+      {
+        "name": "wildflower",
+        "path": "assets/sprites/generated/nature/wildflower.png"
+      }
+    ]
+  }
+]

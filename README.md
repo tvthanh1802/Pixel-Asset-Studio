@@ -1,1 +1,33 @@
-# Pixel-Asset-Studio
+# Pixel Asset Studio — V0.1
+Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
+
+## Windows
+Clone repo, cài Python với Tk, chạy START.cmd. Nếu dùng Muse Gateway, chạy Gateway 1413 trước, lấy key từ Connect. Trong CMD tại thư mục repo:
+```cmd
+set "MUSE_GATEWAY_KEY=YOUR_GATEWAY_KEY"
+START.cmd
+```
+Dùng API local được mô tả trong Muse-ChatGPT-Web; không cần key nếu nhập ảnh có sẵn. Chỉ sử dụng dịch vụ và tài khoản được cấp phép. Mỗi lượt chạy tuần tự, dừng khi lỗi/hạn mức, không tự retry. Nếu kết nối bị ngắt sau khi gửi yêu cầu, kiểm tra kết quả ở Gateway trước khi chạy lại.
+
+## Quy trình
+1. Nhập example-plan.json hoặc một kế hoạch JSON tự tạo.
+2. Chọn sheet, tạo một ảnh hoặc chạy hàng đợi. Có thể nhập ảnh tải về tên bất kỳ bằng nút Nhập ảnh có sẵn: sheet đang chọn là ID liên kết.
+3. Atlas phải chia đều theo rows/cols, đúng tỷ lệ từng ô; cắt theo thứ tự từ trái sang phải, trên xuống dưới; resize nearest-neighbor. Kiểm tra thủ công từng ô, nền, nội dung, màu và quyền sử dụng trước khi duyệt. AI không bảo đảm sinh đúng layout.
+4. Xuất Godot: chọn thư mục chứa project.godot. Mặc định các đường dẫn mẫu nằm dưới assets/sprites/generated/ (thư mục mới, không ghi đè sprite đang dùng). Hỗ trợ assets/sprites/ và assets/tilesets/. Godot tự import PNG; chưa tự đăng ký animation/resources hoặc sửa scene.
+5. Registry SQLite lưu trạng thái. workspace/review/<sheet-id>/ chứa atlas và từng PNG; chỉ sheet đã duyệt mới xuất. Nếu file đích khác nội dung, xuất bị từ chối. Không chạy hai instance cùng workspace.
+
+## Định dạng kế hoạch
+Mảng JSON gồm các sheet: id, rows, cols, width, height, cells (mỗi ô gồm name và path). width/height là kích thước PNG đích, không phải kích thước ảnh nguồn. ID không đổi; nếu chỉnh prompt/map hãy tạo ID và đường dẫn phiên bản mới. Xem example-plan.json. Không tự suy đoán tên ảnh tải về. Kế hoạch mẫu 4 atlas, 16 asset.
+
+## Roadmap
+- V0.1: registry, prompt, import, batch tuần tự, atlas slicer, preview, duyệt và xuất không ghi đè.
+- V0.2: chỉnh mapping từng ô, crop/padding, tạo catalog hàng trăm vật phẩm, lọc/truy vấn, retry có xác nhận.
+- V0.3: nền trong suốt, kiểm tra bảng màu, phát hiện trùng, preview animation.
+- V0.4: tileset terrain mapping, atlas metadata, Godot SpriteFrames.
+- V1.0: quy trình sản xuất hàng nghìn frame/asset, kiểm thử tích hợp và quản lý phiên bản.
+
+## Test
+```cmd
+python -m unittest discover -s tests -v
+```
+Kiểm thử local không cần Gateway. Muse thật và giao diện Windows cần xác nhận trên máy người dùng.
