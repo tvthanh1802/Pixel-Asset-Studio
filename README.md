@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V5300.0 RC
+# Pixel Asset Studio — V6000.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -360,3 +360,17 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Prompt/mapping chỉ đọc; chỉnh mô tả trong danh sách và xem lại trước khi chạy.
 - Kiểm thử offline cache sau lỗi, trùng ID, mapping và cấu hình. Chưa nghiệm thu Muse thực tế hoặc GUI Windows.
 - Build Windows: dist/v5300/PixelAssetStudio.
+
+## V6000 — Production workflow
+
+- AI Asset Factory → AI viết prompt → Nhập GDD (.md / .txt, tối đa 12.000 ký tự). Chọn loại asset và số lượng; Muse Chat nhận mô tả game và ràng buộc phong cách riêng cho loại asset.
+- Xem trước mapping và prompt, chạy từng lượt có xác nhận, lưu tiến trình như trước. Không tự gửi lại khi lỗi mạng/hạn mức.
+- Xuất game → Asset QA V6000: báo cáo từng ô về PNG, kích thước, alpha, nội dung quá nhỏ, chạm mép và trùng chính xác trong sheet. Tile đục là hợp lệ. Xuất JSON để theo dõi.
+- Tạo lại có chỉnh prompt: nhập hướng sửa, tạo revision pending riêng, tối đa hai revision bổ sung trong họ qua nút này. Ảnh cũ còn nguyên; chỉ gửi Muse khi bắt đầu lượt mới.
+- Dùng Smart Sprite Slicer/Visual Asset Library, công cụ kiểm tra ảnh gần giống, duyệt và xuất Godot hiện có. Không tự ghi đè asset đã xuất.
+- QA kỹ thuật không chứng minh đúng chủ thể, phong cách hoặc chất lượng thẩm mỹ; chưa có AI vision QA. Kiểm thử offline không chứng minh Muse Web hoạt động thực tế.
+
+Muse Chat cần Gateway đang chạy tại 127.0.0.1:1413 và MUSE_GATEWAY_KEY của chính Gateway (không phải OpenAI API key). Nếu chưa có Gateway/key, nhập danh sách asset_id | description trực tiếp hoặc từ TXT; không cần gọi AI phân tích. Chỉ gửi tài liệu game mà bạn có quyền sử dụng.
+
+### 9Router cho phân tích văn bản
+Khởi động 9Router như AudioStoryStudio, đặt biến môi trường `NINEROUTER_KEY` (key local); tùy chọn `NINEROUTER_URL` mặc định `http://localhost:20128/v1` và `NINEROUTER_TEXT_MODEL` mặc định `cx/gpt-5.6-sol`. Trong AI viết prompt chọn 9Router và model đang có. Tạo ảnh vẫn dùng Muse hoặc ComfyUI. Không lưu key, không tự chuyển provider khi lỗi, cache tách theo model. Model có sẵn hay không phụ thuộc cấu hình 9Router của bạn.
