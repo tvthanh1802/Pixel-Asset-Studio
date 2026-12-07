@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V2000.0 RC
+# Pixel Asset Studio — V3000.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -334,3 +334,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Lưu/mở layout JSON cùng sheet, xuất PNG pixel gốc; không ghi đè file, không chỉnh sửa dự án Godot.
 - Tham khảo workflow tilemap của Godot và animation của LibreSprite; triển khai offline độc lập. Không thay thế runtime Godot. V2000 nối trực tiếp V1000; không bao gồm toàn bộ roadmap trung gian.
 - Windows: BUILD_EXE.cmd → dist/v2000/PixelAssetStudio.
+
+## V3000.0 RC — AI Asset Factory (batch-first)
+
+- Workspace → AI Asset Factory: nhập tối đa 5.000 dòng asset_id | mô tả; chọn pack, kiểu asset, phong cách chung, lưới 1–4 và Muse/ComfyUI.
+- Tạo prompt theo từng atlas, mapping tên file ổn định. Atlas đầy đủ; phần dư thành ảnh riêng, không thêm ô giả.
+- Xem trước, lưu danh mục, xuất JSON chứa prompt và đường dẫn, chạy lượt mới 1–100 sheet qua hàng đợi hiện có. Job đã ghi nhận không tự đưa vào lượt mới; tiếp tục bằng nút Tiếp tục sau kiểm tra provider.
+- Không tự duyệt, không ghi đè game, không tự gửi lại job lỗi. Các công cụ làm game được giữ trong nhóm nâng cao. Build Windows: dist/v3000/PixelAssetStudio.
+- V3000 nối trực tiếp V2000; không khẳng định toàn bộ roadmap trung gian đã hoàn thành.

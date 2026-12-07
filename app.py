@@ -15,6 +15,7 @@ from importer_v300_ui import import_window
 from atlas_v400_ui import atlas_import_window
 from studio_v1000_ui import readiness_window
 from preview_v2000_ui import preview_window
+from ai_factory_v3000_ui import ai_factory_window
 from suite_v1000000_ui import suite_window
 from library_v100000_ui import library_window
 from bridge_v30000_ui import bridge_window
@@ -92,12 +93,12 @@ class App:
         root.bind("<Control-k>",open_palette)
         finder=ttk.Button(nav,text="Tìm chức năng · Ctrl+K",command=open_palette,style="Primary.TButton");finder.pack(fill="x",pady=3);self.actions.append(finder)
         ttk.Label(nav,text="WORKSPACE",style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(2,4))
-        for label,cmd in [("Workspace Health",lambda:self.guard(lambda:audit_window(self))),("AI Asset Factory",lambda:self.guard(lambda:factory_window(self))),("Unified Studio",lambda:self.guard(lambda:unified_window(self))),("Dashboard",self.dashboard),("Thư viện hình ảnh",self.gallery)]:
+        for label,cmd in [("Workspace Health",lambda:self.guard(lambda:audit_window(self))),("AI Asset Factory",lambda:self.guard(lambda:ai_factory_window(self))),("Lượt sản xuất cũ",lambda:self.guard(lambda:factory_window(self))),("Unified Studio",lambda:self.guard(lambda:unified_window(self))),("Dashboard",self.dashboard),("Thư viện hình ảnh",self.gallery)]:
             commands.append((label,"Workspace",cmd))
             b=ttk.Button(nav,text=label,command=cmd,style="Primary.TButton",width=21);b.pack(fill="x",pady=3);self.actions.append(b)
         def group(title,items):
             body=ttk.Frame(nav,style="Panel.TFrame")
-            expanded=tk.BooleanVar(value=not groups)
+            expanded=tk.BooleanVar(value=False)
             def toggle():
                 expanded.set(not expanded.get());update()
             def update():
@@ -110,7 +111,7 @@ class App:
                 b=ttk.Button(body,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
             groups.append(body);update()
         group("01  KẾ HOẠCH",[("Production Hub",lambda:self.guard(lambda:readiness_window(self))),("Production Self-test",lambda:self.guard(lambda:smoke_window(self))),("Production Diagnostics",lambda:self.guard(lambda:diagnostics_window(self))),("Production Suite",lambda:self.guard(lambda:suite_window(self))),("Báo cáo sản xuất",self.report),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("PixelFantasy V10 pack",self.pixel_pack),("Production Studio",lambda:production_window(self)),("Asset Director",lambda:self.guard(lambda:director_window(self))),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision),("So sánh phiên bản",lambda:self.guard(lambda:compare_window(self,self.selected())))])
-        group("02  STUDIO",[("Game Preview",lambda:self.guard(lambda:preview_window(self))),("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Character Consistency",lambda:self.guard(lambda:consistency_window(self))),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Map Composer",lambda:self.guard(lambda:map_composer(self))),("Item Database",lambda:items_window(self))])
+        group("02  CÔNG CỤ NÂNG CAO",[("Game Preview",lambda:self.guard(lambda:preview_window(self))),("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Character Consistency",lambda:self.guard(lambda:consistency_window(self))),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Map Composer",lambda:self.guard(lambda:map_composer(self))),("Item Database",lambda:items_window(self))])
         group("03  XỬ LÝ",[("Nhập Sprite Sheet",lambda:self.guard(lambda:atlas_import_window(self))),("Nhập asset từ Godot",lambda:self.guard(lambda:import_window(self))),("Asset Library",lambda:self.guard(lambda:library_window(self))),("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Pixel Art Prompt Lab",lambda:self.guard(lambda:prompt_window(self,self.selected()))),("Smart Grid Slicer",lambda:self.guard(lambda:slicer_window(self,self.selected()))),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("Smart Normalizer",lambda:self.guard(lambda:normalize_window(self,self.selected()))),("QC gần trùng",lambda:self.guard(lambda:export_report(self,"near"))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Animation Timing",lambda:self.guard(lambda:animation_window(self,self.selected()))),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Godot Editor Bridge",lambda:self.guard(lambda:bridge_window(self))),("Asset Acceptance",lambda:self.guard(lambda:acceptance_window(self))),("Production Control",lambda:self.guard(lambda:production_window_v3000(self))),("Godot Integration",lambda:self.guard(lambda:integration_window(self))),("Release Verifier",lambda:self.guard(lambda:verify_window(self))),("Production Gate",lambda:self.guard(lambda:production_center(self))),("Release Center",lambda:self.guard(lambda:release_center(self))),("Production Release",lambda:self.guard(lambda:release_window(self))),("Liên kết game Godot",self.link_game),("Kiểm tra dự án",self.audit),("Asset sẵn sàng",lambda:self.guard(lambda:export_report(self,"ready"))),("Asset Dependencies",lambda:self.guard(lambda:dependency_window(self))),("Texture Atlas Packer",lambda:self.guard(lambda:atlas_dialog(self))),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
         main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
