@@ -4,20 +4,25 @@ from pathlib import Path
 from studio import prompt,MAX_IMAGE
 BASE="http://127.0.0.1:8188"
 
-def prepare_workflow(workflow,spec):
+def prepare_workflow(workflow,spec,reference=None):
     if not isinstance(workflow,dict) or not workflow:raise ValueError("Expected API-format workflow")
     graph=copy.deepcopy(workflow)
-    count=0
+    count=0;refs=0
     for node in graph.values():
         if not isinstance(node,dict) or "class_type" not in node:raise ValueError("Expected API-format workflow")
         for key,value in node.get("inputs",{}).items():
+            if value=="{{REFERENCE}}":
+                if node["class_type"]!="LoadImage" or key!="image":raise ValueError("Reference marker only in LoadImage.image")
+                if not reference or not isinstance(reference,str) or not __import__("re").fullmatch(r"[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp)",reference,__import__("re").I) or reference.startswith("."):raise ValueError("Choose a reference filename in ComfyUI input")
+                node["inputs"][key]=reference;refs+=1
             if isinstance(value,str) and "{{PROMPT}}" in value:
                 node["inputs"][key]=value.replace("{{PROMPT}}",prompt(spec));count+=value.count("{{PROMPT}}")
+    if reference and refs!=1:raise ValueError("Use exactly one LoadImage reference marker")
     if count!=1:raise ValueError("Put exactly one {{PROMPT}} marker in the positive prompt")
     return graph
 
-def generate_comfy(spec,workflow,timeout=600):
-    graph=prepare_workflow(workflow,spec)
+def generate_comfy(spec,workflow,timeout=600,reference=None):
+    graph=prepare_workflow(workflow,spec,reference)
     def request(path,data=None):
         req=urllib.request.Request(BASE+path,data=json.dumps(data).encode() if data is not None else None,headers={"Content-Type":"application/json"})
         with urllib.request.urlopen(req,timeout=30) as response:return json.load(response)

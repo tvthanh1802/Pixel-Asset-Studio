@@ -301,3 +301,39 @@ class TestOperations(unittest.TestCase):
                 with self.assertRaises(BlockingIOError):
                     with instance_lock(p):pass
             with instance_lock(p):pass
+
+class TestV6(unittest.TestCase):
+    def test_download_matching_import_qc_pixels(self):
+        from production_v6 import match_downloads,import_mapped,save_pixels,qc_project
+        from packs import pack_plan
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);r=Registry(root/"work");p=pack_plan("world","ui",["map","bag"],"style","template");r.load_plan(p)
+            a,b=[s["id"] for s in p];downloads=root/"downloads";downloads.mkdir()
+            x=downloads/(a+"__download.png");y=downloads/"random.png"
+            for f in (x,y):Image.new("RGBA",(64,64),"green").save(f)
+            matches={f["path"].name:f["suggestion"] for f in match_downloads(r,downloads)}
+            self.assertEqual(matches[x.name],a);self.assertIsNone(matches[y.name])
+            with self.assertRaises(ValueError):import_mapped(r,[(a,x),(a,y)])
+            self.assertEqual(import_mapped(r,[(a,x),(b,y)]),[(a,None),(b,None)])
+            self.assertTrue(any("identical" in w["message"] for w in qc_project(r)["warnings"]))
+            im=Image.new("RGBA",(32,32),"blue");save_pixels(r,a,0,im)
+            with Image.open(r.cells(a)[0]) as saved:self.assertEqual(saved.getpixel((0,0)),(0,0,255,255))
+            r.undo_cell(a,0)
+            with Image.open(r.cells(a)[0]) as saved:self.assertEqual(saved.getpixel((0,0)),(0,128,0,255))
+            r.db.close()
+    def test_reference_marker(self):
+        from providers import prepare_workflow
+        from packs import pack_plan
+        s=pack_plan("world","ui",["map"],"style","template")[0]
+        g={"1":{"class_type":"CLIPTextEncode","inputs":{"text":"{{PROMPT}}"}},"2":{"class_type":"LoadImage","inputs":{"image":"{{REFERENCE}}"}}}
+        with self.assertRaises(ValueError):prepare_workflow(g,s)
+        with self.assertRaises(ValueError):prepare_workflow(g,s,"../ref.png")
+        self.assertEqual(prepare_workflow(g,s,"ref.png")["2"]["inputs"]["image"],"ref.png")
+        self.assertEqual(g["2"]["inputs"]["image"],"{{REFERENCE}}")
+    def test_failed_import_no_partial_cells(self):
+        from packs import pack_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);s=pack_plan("world","ui",["map"],"style","template")[0];r.load_plan([s])
+            im=Image.new("RGBA",(64,64));im.paste("red",(0,0,32,32));raw=io.BytesIO();im.save(raw,format="PNG")
+            with self.assertRaises(ValueError):r.ingest(s["id"],raw.getvalue())
+            self.assertFalse(r.cells(s["id"])[0].exists());r.db.close()

@@ -60,7 +60,7 @@ def timeline_window(app,sheet):
     if spec.get("category")!="animation":raise ValueError("Chọn animation")
     paths=app.registry.cells(sheet)
     if not all(p.exists() for p in paths):raise ValueError("Chưa có ảnh")
-    win=tk.Toplevel(app.root);win.title("Animation timeline");win.geometry("620x620")
+    win=tk.Toplevel(app.root);win.title("Animation timeline");win.geometry("720x720")
     win.transient(app.root);win.grab_set()
     fps=tk.IntVar(value=spec.get("fps",8));direction=ttk.Combobox(win,values=["down","left","right","up"],state="readonly");direction.pack();direction.current(0)
     order=sorted(range(spec["cols"]),key=lambda i:spec["cells"][i].get("timeline_frame",i))
@@ -74,6 +74,26 @@ def timeline_window(app,sheet):
         seq=list(map(int,sequence.get().split(",")))
         if sorted(seq)!=list(range(spec["cols"])):raise ValueError("Sai thứ tự")
         return seq
+    strip=ttk.Frame(win);strip.pack(fill="x",padx=8)
+    selected=tk.IntVar(value=0)
+    def redraw_strip():
+        for child in strip.winfo_children():child.destroy()
+        try:seq=get_order()
+        except ValueError:return
+        for pos,i in enumerate(seq):
+            with Image.open(paths[direction.current()*spec["cols"]+i]) as im:
+                im=im.resize((im.width*3,im.height*3),Image.Resampling.NEAREST)
+                photo=ImageTk.PhotoImage(checker(im,(64,64)))
+            b=ttk.Radiobutton(strip,text=str(i+1),image=photo,compound="top",variable=selected,value=pos);b.photo=photo;b.pack(side="left",expand=True)
+    def shift(delta):
+        seq=get_order();i=selected.get();j=i+delta
+        if 0<=i<len(seq) and 0<=j<len(seq):
+            seq[i],seq[j]=seq[j],seq[i];sequence.delete(0,"end");sequence.insert(0,",".join(map(str,seq)));selected.set(j);redraw_strip()
+    controls=ttk.Frame(win);controls.pack()
+    ttk.Button(controls,text="← Frame",command=lambda:shift(-1)).pack(side="left")
+    ttk.Button(controls,text="Frame →",command=lambda:shift(1)).pack(side="left")
+    direction.bind("<<ComboboxSelected>>",lambda _:redraw_strip())
+    sequence.bind("<Return>",lambda _:redraw_strip());redraw_strip()
     def frames():
         seq=get_order();offset=direction.current()*spec["cols"]
         result=[]

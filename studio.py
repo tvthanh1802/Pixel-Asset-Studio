@@ -102,19 +102,23 @@ class Registry:
         mismatch=w*spec["height"] != h*spec["width"]
         folder=self.root/"review"/sheet_id
         folder.mkdir(parents=True, exist_ok=True)
-        im.save(folder/"atlas.png")
-        for i,c in enumerate(spec["cells"]):
-            x,y=(i%cols)*w,(i//cols)*h
-            cell=im.crop(regions[i] if regions is not None else (x,y,x+w,y+h))
-            cw,ch=cell.size
-            if cw*spec["height"] != ch*spec["width"]:
-                scale=min(spec["width"]/cw,spec["height"]/ch)
-                cell=cell.resize((max(1,round(cw*scale)),max(1,round(ch*scale))),Image.Resampling.NEAREST)
-                padded=Image.new("RGBA",(spec["width"],spec["height"]))
-                padded.alpha_composite(cell,((padded.width-cell.width)//2,(padded.height-cell.height)//2));cell=padded
-            else:cell=cell.resize((spec["width"],spec["height"]),Image.Resampling.NEAREST)
-            if not cell.getchannel("A").getbbox(): raise ValueError(f"Empty cell {i+1}")
-            cell.save(folder/f"{i:04d}.png")
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=folder) as stage:
+            stage=Path(stage)
+            im.save(stage/"atlas.png")
+            for i,c in enumerate(spec["cells"]):
+                x,y=(i%cols)*w,(i//cols)*h
+                cell=im.crop(regions[i] if regions is not None else (x,y,x+w,y+h))
+                cw,ch=cell.size
+                if cw*spec["height"] != ch*spec["width"]:
+                    scale=min(spec["width"]/cw,spec["height"]/ch)
+                    cell=cell.resize((max(1,round(cw*scale)),max(1,round(ch*scale))),Image.Resampling.NEAREST)
+                    padded=Image.new("RGBA",(spec["width"],spec["height"]))
+                    padded.alpha_composite(cell,((padded.width-cell.width)//2,(padded.height-cell.height)//2));cell=padded
+                else:cell=cell.resize((spec["width"],spec["height"]),Image.Resampling.NEAREST)
+                if not cell.getchannel("A").getbbox(): raise ValueError(f"Empty cell {i+1}")
+                cell.save(stage/f"{i:04d}.png")
+            for p in stage.iterdir():p.replace(folder/p.name)
         with self.db:
             self.db.execute("UPDATE sheets SET status='review',digest=?,error=? WHERE id=?", (hashlib.sha256(raw).hexdigest(),"Detected regions; verify mapping manually." if regions is not None else "Source ratio differs; cells padded. Check layout." if mismatch else None,sheet_id))
 

@@ -14,17 +14,18 @@ def checker(im, size):
     bg.alpha_composite(im,((size[0]-im.width)//2,(size[1]-im.height)//2));return bg
 
 def gallery(app):
-    win=tk.Toplevel(app.root);win.title("Visual Asset Library");win.geometry("900x660")
+    win=tk.Toplevel(app.root);win.title("Visual Asset Library");win.geometry("900x660");win.transient(app.root);win.grab_set()
     state={"page":0};photos=[]
-    query=tk.StringVar();label=tk.StringVar()
+    query=tk.StringVar();label=tk.StringVar();status=tk.StringVar(value="Tất cả")
     bar=ttk.Frame(win,padding=8);bar.pack(fill="x")
     ttk.Entry(bar,textvariable=query).pack(side="left",fill="x",expand=True)
     ttk.Label(bar,textvariable=label).pack(side="right")
+    ttk.Combobox(bar,textvariable=status,values=["Tất cả","review","approved","exported"],state="readonly",width=12).pack(side="right",padx=8)
     grid=ttk.Frame(win,padding=8);grid.pack(fill="both",expand=True)
     def refresh():
         for child in grid.winfo_children():child.destroy()
         photos.clear()
-        rows=[r for r in app.registry.rows() if query.get().lower() in r["id"].lower() and r["status"]!="pending"]
+        rows=[r for r in app.registry.rows() if query.get().lower() in r["id"].lower() and r["status"]!="pending" and (status.get()=="Tất cả" or status.get()==r["status"])]
         count=max(1,(len(rows)+11)//12);state["page"]=min(state["page"],count-1)
         label.set(f"{len(rows)} atlas · {state['page']+1}/{count}")
         for i,r in enumerate(rows[state["page"]*12:state["page"]*12+12]):
@@ -41,7 +42,7 @@ def gallery(app):
     foot=ttk.Frame(win);foot.pack(fill="x")
     ttk.Button(foot,text="Trang trước",command=lambda:move(-1)).pack(side="left")
     ttk.Button(foot,text="Trang sau",command=lambda:move(1)).pack(side="right")
-    query.trace_add("write",lambda *_:refresh());refresh()
+    query.trace_add("write",lambda *_:refresh());status.trace_add("write",lambda *_:refresh());refresh()
 
 def editor(app,sheet_id):
     row,spec=app.registry.get(sheet_id)
