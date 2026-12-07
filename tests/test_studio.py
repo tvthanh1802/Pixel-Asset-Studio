@@ -19,3 +19,36 @@ class TestStudio(unittest.TestCase):
             r.db.close()
     def test_path(self):
         with self.assertRaises(ValueError):safe_path("assets/sprites/../../x.png")
+
+class TestPlanner(unittest.TestCase):
+    def test_catalog(self):
+        from planner import catalog_plan, animation_plan, portrait_plan
+        from studio import validate
+        plan=catalog_plan()
+        self.assertEqual(sum(len(s["cells"]) for s in plan),196)
+        for s in plan+animation_plan("Elara","walk")+portrait_plan("Elara","green dress"):validate(s)
+    def test_processing(self):
+        from processing import quality,remove_border_background
+        im=Image.new("RGBA",(16,16),"white");im.paste("red",(4,4,12,12))
+        out=remove_border_background(im)
+        self.assertEqual(out.getpixel((0,0))[3],0)
+        self.assertEqual(out.getpixel((8,8)),(255,0,0,255))
+        self.assertTrue(quality([out,out]))
+
+    def test_tileset(self):
+        from planner import tileset_plan
+        from studio import validate
+        s=tileset_plan("grass to dirt")[0];validate(s)
+        self.assertEqual(len(s["cells"]),16)
+        self.assertEqual(s["width"],16)
+    def test_crop_and_manifest(self):
+        from planner import animation_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);s=animation_plan("Hero","walk")[0];r.load_plan([s])
+            im=Image.new("RGBA",(64,64),"white");b=io.BytesIO();im.save(b,format="PNG")
+            r.ingest(s["id"],b.getvalue())
+            self.assertIn("padded",r.get(s["id"])[0]["error"])
+            r.edit_cell(s["id"],0,(0,0,16,16))
+            self.assertEqual(r.manifest(s["id"])["cells"][4]["row"],1)
+            self.assertTrue(r.report(s["id"]))
+            r.db.close()

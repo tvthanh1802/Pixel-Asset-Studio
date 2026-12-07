@@ -31,3 +31,12 @@ Mảng JSON gồm các sheet: id, rows, cols, width, height, cells (mỗi ô g�
 python -m unittest discover -s tests -v
 ```
 Kiểm thử local không cần Gateway. Muse thật và giao diện Windows cần xác nhận trên máy người dùng.
+
+## V0.2–V0.6 (incremental)
+- Catalog tự động: 196 mục gợi ý, 49 atlas (items/farming/nature/tools). Đây là danh sách sản xuất, chưa phải ảnh đã tạo; lọc theo ID/trạng thái.
+- Sprite Animation: tạo kế hoạch 4 hướng, 4 frame mặc định, 16×32; xem animation từng hướng.
+- Character Portrait: 8 biểu cảm, 96×96; mô tả nhân vật dùng lại cho mọi ô trong sheet. Chưa hỗ trợ gửi ảnh tham chiếu tự động.
+- Tileset: 16 biến thể địa hình 16×16; cần kiểm tra khả năng ghép cạnh trong Godot, chưa tạo terrain bitmask tự động.
+- Chỉnh ô / QC: xem từng ô, nhập tọa độ crop tuyệt đối từ atlas gốc, xóa nền liên thông viền theo màu góc trái (tùy chọn, không dùng cho nền phức tạp), sửa lại từ atlas gốc. Cảnh báo ô đục, trùng pixel, trống; kiểm tra nội dung thủ công.
+- Ảnh khác tỷ lệ ô được căn giữa, giữ tỷ lệ và padding trong suốt, có cảnh báo. Ảnh không chia hết lưới vẫn cần chỉnh nguồn trước khi nhập.
+- Xuất metadata JSON chứa res://, hàng/cột, kích thước, FPS và frame; chưa sinh tài nguyên SpriteFrames .tres tự động. Có nút xuất tất cả sheet đã duyệt.

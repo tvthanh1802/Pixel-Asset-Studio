@@ -10,6 +10,7 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 from PIL import Image
+from processing import quality, remove_border_background
 
 STYLE = "Original Bright Cozy fantasy, pure 2D 16-bit pixel art, warm readable palette, crisp pixel edges, no text, no logo, no shadows outside silhouette."
 ROOTS = ("assets/sprites/", "assets/tilesets/")
@@ -37,7 +38,7 @@ def validate(spec):
     return spec
 
 def prompt(spec):
-    return (STYLE + f" Exact {spec['cols']} columns by {spec['rows']} rows, uniform cells, even spacing, "
+    return ((spec.get("style") or STYLE) + f" Exact {spec['cols']} columns by {spec['rows']} rows, uniform cells, even spacing, "
             "transparent background, each object entirely inside its own cell. No grid lines. "
             + f"Target cell ratio {spec['width']}:{spec['height']}. Row-major layout: "
             + "; ".join(f"row {i//spec['cols']+1}, column {i%spec['cols']+1}: {c['name']}" for i,c in enumerate(spec["cells"])))
@@ -89,17 +90,58 @@ class Registry:
         cols, rows = spec["cols"], spec["rows"]
         if im.width % cols or im.height % rows: raise ValueError("Image does not divide evenly into grid")
         w,h=im.width//cols,im.height//rows
-        if w*spec["height"] != h*spec["width"]: raise ValueError("Cell aspect ratio mismatch")
+        mismatch=w*spec["height"] != h*spec["width"]
         folder=self.root/"review"/sheet_id
         folder.mkdir(parents=True, exist_ok=True)
         im.save(folder/"atlas.png")
         for i,c in enumerate(spec["cells"]):
             x,y=(i%cols)*w,(i//cols)*h
-            cell=im.crop((x,y,x+w,y+h)).resize((spec["width"],spec["height"]),Image.Resampling.NEAREST)
-            if not cell.getbbox(): raise ValueError(f"Empty cell {i+1}")
+            cell=im.crop((x,y,x+w,y+h))
+            if mismatch:
+                scale=min(spec["width"]/w,spec["height"]/h)
+                cell=cell.resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.NEAREST)
+                padded=Image.new("RGBA",(spec["width"],spec["height"]))
+                padded.alpha_composite(cell,((padded.width-cell.width)//2,(padded.height-cell.height)//2));cell=padded
+            else:cell=cell.resize((spec["width"],spec["height"]),Image.Resampling.NEAREST)
+            if not cell.getchannel("A").getbbox(): raise ValueError(f"Empty cell {i+1}")
             cell.save(folder/f"{i:04d}.png")
         with self.db:
-            self.db.execute("UPDATE sheets SET status='review',digest=?,error=NULL WHERE id=?", (hashlib.sha256(raw).hexdigest(),sheet_id))
+            self.db.execute("UPDATE sheets SET status='review',digest=?,error=? WHERE id=?", (hashlib.sha256(raw).hexdigest(),"Source ratio differs; cells padded. Check layout." if mismatch else None,sheet_id))
+
+    def cells(self,sheet_id):
+        _,spec=self.get(sheet_id)
+        folder=self.root/"review"/sheet_id
+        return [folder/f"{i:04d}.png" for i in range(len(spec["cells"]))]
+
+    def report(self,sheet_id):
+        images=[]
+        for p in self.cells(sheet_id):
+            with Image.open(p) as im:images.append(im.convert("RGBA"))
+        return quality(images)
+
+    def edit_cell(self,sheet_id,index,box=None,remove_bg=False):
+        row,spec=self.get(sheet_id)
+        if row["status"]!="review":raise ValueError("Only review sheets can be edited")
+        paths=self.cells(sheet_id)
+        if not 0<=index<len(paths):raise ValueError("Invalid cell")
+        with Image.open(self.root/"review"/sheet_id/"atlas.png") as atlas:
+            w,h=atlas.width//spec["cols"],atlas.height//spec["rows"]
+            x,y=index%spec["cols"]*w,index//spec["cols"]*h
+            box=box or (x,y,x+w,y+h)
+            if len(box)!=4 or not (0<=box[0]<box[2]<=atlas.width and 0<=box[1]<box[3]<=atlas.height):raise ValueError("Invalid crop")
+            im=atlas.crop(box).convert("RGBA")
+            if remove_bg:im=remove_border_background(im)
+            scale=min(spec["width"]/im.width,spec["height"]/im.height)
+            im=im.resize((max(1,round(im.width*scale)),max(1,round(im.height*scale))),Image.Resampling.NEAREST)
+            canvas=Image.new("RGBA",(spec["width"],spec["height"]))
+            canvas.alpha_composite(im,((canvas.width-im.width)//2,canvas.height-im.height))
+            if not canvas.getchannel("A").getbbox():raise ValueError("Empty cell")
+            temp=paths[index].with_suffix(".tmp")
+            canvas.save(temp,format="PNG");temp.replace(paths[index])
+
+    def manifest(self,sheet_id):
+        _,spec=self.get(sheet_id)
+        return {"sheet_id":sheet_id,"cell_size":[spec["width"],spec["height"]],"fps":spec.get("fps",8),"cells":[{**c,"resource":"res://"+c["path"],"row":i//spec["cols"],"column":i%spec["cols"]} for i,c in enumerate(spec["cells"])]}
 
     def approve(self, sheet_id):
         row,_=self.get(sheet_id)
@@ -129,7 +171,9 @@ class Registry:
 def generate(spec, key, base="http://127.0.0.1:1413/v1"):
     """Use documented Gateway API only; one request, no retry or account routing."""
     if base.rstrip("/") != "http://127.0.0.1:1413/v1": raise ValueError("Expected local Gateway")
-    payload={"model":"muse-image","prompt":prompt(spec),"n":1,"size":"1024x1024"}
+    ratio=spec["cols"]*spec["width"]/(spec["rows"]*spec["height"])
+    size=min(((1024,1024),(1536,1024),(1024,1536),(1536,864),(864,1536)),key=lambda wh:abs(wh[0]/wh[1]-ratio))
+    payload={"model":"muse-image","prompt":prompt(spec),"n":1,"size":f"{size[0]}x{size[1]}"}
     req=urllib.request.Request(base+"/images/generations",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
     with urllib.request.urlopen(req,timeout=600) as response:
         result=json.load(response)
