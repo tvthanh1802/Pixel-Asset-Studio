@@ -1,5 +1,11 @@
 # Pixel Asset Studio — V6200 RC
 
+> 🎧 **Nghiện Truyện Đêm — Kênh YouTube của người phát triển**
+>
+> <a href="https://www.youtube.com/@NghienTruyenDem"><img alt="YouTube — Nghiện Truyện Đêm" src="https://img.shields.io/badge/YouTube-Nghi%E1%BB%87n%20Truy%E1%BB%87n%20%C4%90%C3%AAm-FF0000?style=for-the-badge&logo=youtube&logoColor=white"></a>
+>
+> **[▶ Xem kênh Nghiện Truyện Đêm và đăng ký ủng hộ](https://www.youtube.com/@NghienTruyenDem)**
+
 Công cụ tạo asset game 2D hàng loạt: AI phân tích GDD, viết prompt, tạo sprite sheet, tách PNG và xuất Godot.
 
 ## Cài đặt (Windows)
