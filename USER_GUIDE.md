@@ -58,3 +58,6 @@ Vào Workspace → AI Asset Factory V50. Chọn pack, loại, từ khóa và s�
 Bấm Xem trước, kiểm tra số yêu cầu và danh sách. Chạy lượt đã xem sẽ dùng provider đã chọn ở màn hình chính, yêu cầu xác nhận trước khi gửi.
 Sheet đã từng gửi nhưng chưa có ảnh được loại khỏi lượt mới; kiểm tra lịch sử nhà cung cấp trước khi dùng Tiếp tục thủ công.
 Khi lỗi/hạn mức, lượt chạy dừng. Dữ liệu đã tạo được giữ lại. Duyệt ảnh rồi dùng Production Release V20 hoặc Release Center V30 để phát hành.
+
+## Workspace Health V1000
+Mở WORKSPACE → Workspace Health V1000 trước khi sản xuất hoặc phát hành. Bỏ chọn chỉ hiện cảnh báo/lỗi để xem toàn bộ atlas. Xuất báo cáo JSON để lưu checksum, lịch sử và các mục cần kiểm tra. PASS nghĩa là không phát hiện lỗi cấu trúc trong phạm vi kiểm tra, không thay thế duyệt hình ảnh hoặc kiểm tra quyền sử dụng. Không tự xóa mục review không liên kết.
