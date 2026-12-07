@@ -183,3 +183,32 @@ class TestArtTools(unittest.TestCase):
         a=Image.new("RGBA",(2,2),"red");b=Image.new("RGBA",(2,2));b.putpixel((0,0),(0,0,255,255))
         out=compose_layers([a,b]);self.assertEqual(out.getpixel((0,0)),(0,0,255,255));self.assertEqual(out.getpixel((1,1)),(255,0,0,255))
         with self.assertRaises(ValueError):compose_layers([a,Image.new("RGBA",(1,1))])
+
+class TestGameTools(unittest.TestCase):
+    def test_auto_match(self):
+        from game_tools import auto_layout,edge_score
+        images=[Image.new("RGBA",(16,16),c) for c in ("red","blue")]
+        self.assertEqual(auto_layout(images,3,2,1),[[1,1,1],[1,1,1]])
+        self.assertEqual(edge_score(images[0],images[0],"left"),0)
+        self.assertGreater(edge_score(images[0],images[1],"top"),0)
+    def test_collision_export(self):
+        from planner import tileset_plan
+        from world import tileset_resource
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(Path(d)/"work");s=tileset_plan("test ground")[0];r.load_plan([s])
+            b=io.BytesIO();Image.new("RGBA",(64,64),"green").save(b,format="PNG");r.ingest(s["id"],b.getvalue())
+            r.collision_settings(s["id"],[2,2,5]);r.load_plan([s])
+            self.assertEqual(r.manifest(s["id"])["collision"],[2,5])
+            txt=tileset_resource(r.get(s["id"])[1]);self.assertEqual(txt.count("polygon_0/points"),2)
+            self.assertIn("physics_layer_0/collision_layer = 1",txt)
+            r.approve(s["id"])
+            p=Path(d)/"game";p.mkdir();(p/"project.godot").touch();r.export(s["id"],p)
+            self.assertEqual((p/"assets/sprites/generated/metadata"/(s["id"]+".tres")).read_text(),txt)
+            r.db.close()
+    def test_items(self):
+        from game_tools import save_item,item_db
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);item=dict(id="moonroot",name="Moonroot",category="seed",rarity="rare",price=25,icon="assets/sprites/moonroot.png")
+            save_item(root,item);self.assertEqual(item_db(root)["moonroot"],item)
+            with self.assertRaises(ValueError):save_item(root,{**item,"price":-1})
+            self.assertEqual(item_db(root)["moonroot"],item)

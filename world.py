@@ -16,10 +16,16 @@ def tile_preview(images, layout):
 
 def tileset_resource(spec):
     if spec.get("category")!="tileset":raise ValueError("Not a tileset")
+    blocked=spec.get("collision",[])
+    if not isinstance(blocked,list) or any(type(i) is not int or not 0<=i<len(spec["cells"]) for i in blocked):raise ValueError("Invalid collision indices")
     lines=[f'[gd_resource type="TileSet" load_steps={2*len(spec["cells"])+1} format=3]',""]
     for i,c in enumerate(spec["cells"]):lines.append(f'[ext_resource type="Texture2D" path="res://{c["path"]}" id="{i+1}"]')
     for i,c in enumerate(spec["cells"]):
         lines.extend(["",f'[sub_resource type="TileSetAtlasSource" id="Atlas_{i}"]',f'texture = ExtResource("{i+1}")',f'texture_region_size = Vector2i({spec["width"]}, {spec["height"]})','0:0/0 = 0'])
+        if i in blocked:
+            w,h=spec["width"]/2,spec["height"]/2
+            lines.append(f'0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array({-w}, {-h}, {w}, {-h}, {w}, {h}, {-w}, {h})')
     lines.extend(["","[resource]",f'tile_size = Vector2i({spec["width"]}, {spec["height"]})'])
+    if blocked:lines.append("physics_layer_0/collision_layer = 1")
     for i in range(len(spec["cells"])):lines.append(f'sources/{i} = SubResource("Atlas_{i}")')
     return "\n".join(lines)+"\n"

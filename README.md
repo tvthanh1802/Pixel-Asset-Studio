@@ -79,3 +79,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Bảng màu / Style QC: lưu palette HEX RGB chung tại workspace/palette.json, mặc định 16 màu Bright Cozy. Báo tỷ lệ pixel gần palette (khoảng cách RGB <=30), không phải đánh giá phong cách bằng AI. Có tùy chọn ép màu trong editor, giữ alpha và undo.
 - Ghép lớp nhân vật: nhập PNG base/trang phục/tóc/phụ kiện cùng kích thước, đổi thứ tự lớp, xem trước và lưu PNG. Lớp phải khớp tọa độ và frame từ trước; chưa tự sinh trang phục hoặc rig.
 - Kiểm thử Python không cần Muse/ComfyUI; kiểm tra GUI Windows và Godot thực tế vẫn cần chạy trên máy người dùng.
+
+## V2.6–V3.0 — World & Item Studio
+- World Studio: chọn tileset đã nhập, tô map 8×8, Auto ghép cạnh theo tổng sai lệch RGBA (greedy, có thể lặp tile). Không phải terrain bitmask Godot hoặc nhận dạng địa hình.
+- Collision: đánh dấu loại tile chặn, xem overlay, lưu trong sheet review trước duyệt. Khi xuất, TileSet .tres có physics layer 0 và polygon hình chữ nhật toàn ô. Không thay đổi scene cũ; importer Godot 4 chưa kiểm chứng thực tế.
+- Preview di chuyển: phím mũi tên, nhân vật mẫu hình tròn không đi qua ô chặn; xuất map JSON độc lập với danh sách source và collision. Không phải game runtime hay TileMap scene.
+- Item Database: ID, tên, loại, độ hiếm, giá nguyên, icon path lấy từ atlas hoặc nhập tay. Lưu workspace/items.json, xuất JSON; chưa nối tự động vào C# inventory. Kiểm tra icon đã xuất trước khi tích hợp.
+- Catalog và dữ liệu cũ giữ nguyên; collision chỉ chỉnh được khi review. Để sửa bản đã xuất, tạo revision.

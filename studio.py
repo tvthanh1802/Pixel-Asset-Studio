@@ -65,6 +65,7 @@ class Registry:
                     if previous.get("category")=="animation":
                         previous["fps"]=spec.get("fps",8)
                         for c in previous["cells"]:c.pop("timeline_frame",None)
+                    if previous.get("category")=="tileset" and "collision" not in spec:previous.pop("collision",None)
                     if previous!=spec:raise ValueError("Existing sheet ID has different specification: "+spec["id"])
                 self.db.execute("INSERT OR IGNORE INTO sheets(id,spec,status) VALUES(?,?,'pending')", (spec["id"],encoded))
             paths=set()
@@ -167,7 +168,7 @@ class Registry:
 
     def manifest(self,sheet_id):
         _,spec=self.get(sheet_id)
-        return {"sheet_id":sheet_id,"cell_size":[spec["width"],spec["height"]],"fps":spec.get("fps",8),"cells":[{**c,"resource":"res://"+c["path"],"row":i//spec["cols"],"column":i%spec["cols"]} for i,c in enumerate(spec["cells"])]}
+        return {"sheet_id":sheet_id,"cell_size":[spec["width"],spec["height"]],"fps":spec.get("fps",8),**({"collision":spec["collision"]} if "collision" in spec else {}),"cells":[{**c,"resource":"res://"+c["path"],"row":i//spec["cols"],"column":i%spec["cols"]} for i,c in enumerate(spec["cells"])]}
 
     def animation_settings(self,sheet_id,fps,order):
         row,spec=self.get(sheet_id)
@@ -178,6 +179,13 @@ class Registry:
         spec["fps"]=fps
         for c in spec["cells"]:
             c["timeline_frame"]=order.index(c["frame"])
+        with self.db:self.db.execute("UPDATE sheets SET spec=? WHERE id=?",(json.dumps(spec,sort_keys=True,ensure_ascii=False),sheet_id))
+
+    def collision_settings(self,sheet_id,indices):
+        row,spec=self.get(sheet_id)
+        if row["status"]!="review" or spec.get("category")!="tileset":raise ValueError("Tileset must be in review")
+        if any(type(i) is not int or not 0<=i<len(spec["cells"]) for i in indices):raise ValueError("Invalid tile index")
+        spec["collision"]=sorted(set(indices))
         with self.db:self.db.execute("UPDATE sheets SET spec=? WHERE id=?",(json.dumps(spec,sort_keys=True,ensure_ascii=False),sheet_id))
 
     def revision(self,sheet_id):
