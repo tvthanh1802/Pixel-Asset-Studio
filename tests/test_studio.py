@@ -77,3 +77,21 @@ class TestPlanner(unittest.TestCase):
             self.assertIn('"name": &"down"',txt)
             self.assertTrue((dest/(s["id"]+".json")).is_file())
             r.db.close()
+
+    def test_mouse_crop_palette(self):
+        from processing import crop_from_display,process_cell
+        self.assertEqual(crop_from_display((50,60),(10,20),(0,0),2,(32,32)),(5,10,25,30))
+        im=Image.new("RGBA",(8,8),(0,0,0,0));im.paste((255,0,0,255),(2,2,6,6))
+        result=process_cell(im,2,True)
+        self.assertEqual(result.size,(4,4))
+        self.assertEqual(result.getchannel("A").getextrema(),(255,255))
+
+    def test_undo(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d)
+            spec=dict(id="edit",rows=1,cols=1,width=16,height=16,cells=[dict(name="a",path="assets/sprites/a.png")])
+            r.load_plan([spec]);im=Image.new("RGBA",(32,32),"white");im.paste("red",(8,8,24,24));b=io.BytesIO();im.save(b,format="PNG")
+            r.ingest("edit",b.getvalue());p=r.cells("edit")[0];original=p.read_bytes()
+            r.edit_cell("edit",0,(8,8,24,24));changed=p.read_bytes();self.assertNotEqual(original,changed)
+            r.undo_cell("edit",0);self.assertEqual(p.read_bytes(),original)
+            r.undo_cell("edit",0);self.assertEqual(p.read_bytes(),changed);r.db.close()

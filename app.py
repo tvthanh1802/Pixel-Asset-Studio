@@ -6,6 +6,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from visual import gallery, editor
 from ui import theme, BG, PANEL, INK, MUTED, STATES
 from planner import catalog_plan, animation_plan, portrait_plan, tileset_plan, production_plan
 
@@ -35,7 +36,7 @@ class App:
                 b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
         group("01  KẾ HOẠCH",[("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Phiên bản mới",self.revision)])
         group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Tileset",self.tileset)])
-        group("03  XỬ LÝ",[("Nhập ảnh có sẵn",self.ingest),("Chỉnh ô / QC",self.edit),("Xem animation",self.play)])
+        group("03  XỬ LÝ",[("Nhập ảnh có sẵn",self.ingest),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
         main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
         metrics=ttk.Frame(main);metrics.grid(row=0,column=0,sticky="ew",pady=(0,12))
@@ -142,28 +143,10 @@ class App:
             name=simpledialog.askstring("Tileset","Địa hình, ví dụ grass to dirt")
             if name:self.registry.load_plan(tileset_plan(name));self.refresh()
         self.guard(run)
+    def gallery(self):
+        self.guard(lambda:gallery(self))
     def edit(self):
-        def run():
-            i=self.selected();row,spec=self.registry.get(i)
-            if row["status"]!="review":raise ValueError("Cần ảnh ở trạng thái review")
-            win=tk.Toplevel(self.root);win.title("Cell mapping / QC")
-            paths=self.registry.cells(i)
-            choices=ttk.Combobox(win,state="readonly",values=[f"{n+1}: {c['name']}" for n,c in enumerate(spec["cells"])],width=65);choices.pack();choices.current(0)
-            image=ttk.Label(win);image.pack()
-            report=tk.StringVar();ttk.Label(win,textvariable=report,wraplength=650).pack()
-            crop=tk.StringVar();ttk.Label(win,text="Crop nguồn: x1,y1,x2,y2 (trống = ô mặc định)").pack();ttk.Entry(win,textvariable=crop,width=40).pack()
-            bg=tk.BooleanVar();ttk.Checkbutton(win,text="Xóa nền viền gần màu góc trái",variable=bg).pack()
-            def show(*_):
-                with Image.open(paths[choices.current()]) as im:
-                    im=im.resize((im.width*3,im.height*3),Image.Resampling.NEAREST);image.photo=ImageTk.PhotoImage(im);image.configure(image=image.photo)
-                report.set("\n".join(self.registry.report(i)) or "Không phát hiện lỗi cơ bản")
-            def apply():
-                try:
-                    box=tuple(map(int,crop.get().split(","))) if crop.get().strip() else None
-                    self.registry.edit_cell(i,choices.current(),box,bg.get());show()
-                except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
-            choices.bind("<<ComboboxSelected>>",show);ttk.Button(win,text="Áp dụng từ atlas gốc",command=apply).pack();show()
-        self.guard(run)
+        self.guard(lambda:editor(self,self.selected()))
     def play(self):
         def run():
             i=self.selected();_,spec=self.registry.get(i)

@@ -54,3 +54,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Inspector tabs: atlas preview, prompt, row/column and exact Godot output paths.
 - Context-sensitive approve/export buttons, disabled editing during batch, progress feedback, safe close while a request is running.
 - Existing SQLite workspace unchanged. No new dependencies. Windows visual layout and live Muse/Godot integration still require a real-machine check.
+
+## V1.1–V1.3
+- Gallery phân trang 12 atlas, tìm theo ID, nền caro và mở lựa chọn trong thư viện.
+- Smart Sprite Slicer: xem lưới nguồn, kéo chuột khoanh vùng, chọn ô đích, xem lại sprite đã xử lý.
+- Tùy chọn xóa nền viền, cắt lề alpha, giảm bảng màu 8–128 màu không dithering, giữ alpha và kích thước đích. Undo/redo một bước mỗi ô, atlas gốc không đổi.
+- Chưa có tự nhận diện vật thể, chỉnh mapping kéo thả, xử lý AI xóa nền phức tạp hoặc lịch sử nhiều bước. GUI Windows cần kiểm thử trực tiếp.

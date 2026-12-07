@@ -10,7 +10,7 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 from PIL import Image
-from processing import quality, remove_border_background
+from processing import quality, remove_border_background, process_cell
 from godot_export import sprite_frames
 
 STYLE = "Original Bright Cozy fantasy, pure 2D 16-bit pixel art, warm readable palette, crisp pixel edges, no text, no logo, no shadows outside silhouette."
@@ -120,7 +120,7 @@ class Registry:
             with Image.open(p) as im:images.append(im.convert("RGBA"))
         return quality(images)
 
-    def edit_cell(self,sheet_id,index,box=None,remove_bg=False):
+    def edit_cell(self,sheet_id,index,box=None,remove_bg=False,colors=0,trim=False):
         row,spec=self.get(sheet_id)
         if row["status"]!="review":raise ValueError("Only review sheets can be edited")
         paths=self.cells(sheet_id)
@@ -132,13 +132,27 @@ class Registry:
             if len(box)!=4 or not (0<=box[0]<box[2]<=atlas.width and 0<=box[1]<box[3]<=atlas.height):raise ValueError("Invalid crop")
             im=atlas.crop(box).convert("RGBA")
             if remove_bg:im=remove_border_background(im)
+            im=process_cell(im,colors,trim)
             scale=min(spec["width"]/im.width,spec["height"]/im.height)
             im=im.resize((max(1,round(im.width*scale)),max(1,round(im.height*scale))),Image.Resampling.NEAREST)
             canvas=Image.new("RGBA",(spec["width"],spec["height"]))
             canvas.alpha_composite(im,((canvas.width-im.width)//2,canvas.height-im.height))
             if not canvas.getchannel("A").getbbox():raise ValueError("Empty cell")
             temp=paths[index].with_suffix(".tmp")
-            canvas.save(temp,format="PNG");temp.replace(paths[index])
+            canvas.save(temp,format="PNG")
+            backup=paths[index].with_suffix(".undo.png")
+            backup.write_bytes(paths[index].read_bytes())
+            temp.replace(paths[index])
+
+    def undo_cell(self,sheet_id,index):
+        row,_=self.get(sheet_id)
+        if row["status"]!="review":raise ValueError("Only review sheets can be edited")
+        paths=self.cells(sheet_id)
+        if not 0<=index<len(paths):raise ValueError("Invalid cell")
+        p=paths[index];backup=p.with_suffix(".undo.png")
+        if not backup.exists():raise ValueError("No previous edit")
+        previous=p.read_bytes();temp=p.with_suffix(".tmp")
+        temp.write_bytes(backup.read_bytes());temp.replace(p);backup.write_bytes(previous)
 
     def manifest(self,sheet_id):
         _,spec=self.get(sheet_id)
