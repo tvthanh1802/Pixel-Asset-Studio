@@ -267,3 +267,37 @@ class TestPipeline(unittest.TestCase):
             self.assertEqual(a.get(spec["id"])[0]["status"],"approved")
             with self.assertRaises(FileExistsError):package_assets(a,out)
             a.db.close();b.db.close()
+
+class TestOperations(unittest.TestCase):
+    def test_resume_history(self):
+        from operations import Queue
+        from packs import pack_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);p=pack_plan("world","ui",["map","bag"],"style","template");r.load_plan(p)
+            a,b=[s["id"] for s in p]
+            q=Queue(r);batch=q.create([a,b],"Muse");self.assertTrue(q.begin(batch,a));self.assertFalse(q.begin(batch,a))
+            raw=io.BytesIO();Image.new("RGBA",(64,64),"green").save(raw,format="PNG");r.ingest(a,raw.getvalue())
+            q.begin(batch,b);r.db.close()
+            r=Registry(d);q=Queue(r);q.reconcile()
+            self.assertEqual([j["state"] for j in q.jobs(batch)],["done","uncertain"])
+            self.assertEqual(q.remaining(batch),[b]);q.begin(batch,b);q.finish(batch,b,"429")
+            self.assertEqual(q.jobs(batch)[1]["attempts"],2);self.assertEqual(q.jobs(batch)[1]["error"],"429");r.db.close()
+    def test_backup_restore_and_paging(self):
+        from operations import snapshot,restore_snapshot,catalog_page
+        from planner import production_plan
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);r=Registry(root/"orig");r.load_plan(production_plan())
+            rows,page,pages,total=catalog_page(r,page=1)
+            self.assertEqual((page,pages,total),(1,2,152));self.assertEqual(len(rows),52)
+            out=root/"backup.zip";snapshot(r,out);restore_snapshot(out,root/"restored")
+            rr=Registry(root/"restored");self.assertEqual(rr.stats(),r.stats())
+            with self.assertRaises(FileExistsError):restore_snapshot(out,root/"restored")
+            rr.db.close();r.db.close()
+    def test_instance_lock(self):
+        from operations import instance_lock
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"lock"
+            with instance_lock(p):
+                with self.assertRaises(BlockingIOError):
+                    with instance_lock(p):pass
+            with instance_lock(p):pass

@@ -34,7 +34,7 @@ def gallery(app):
                 with Image.open(p) as im:photo=ImageTk.PhotoImage(checker(im,(160,125)))
                 photos.append(photo);ttk.Label(card,image=photo).pack()
             def choose(id=r["id"]):
-                app.search.set("");app.filter.set("Tất cả");app.tree.selection_set(id);app.tree.see(id);app.preview();win.destroy()
+                app.search.set(id);app.filter.set("Tất cả");app.tree.selection_set(id);app.tree.see(id);app.preview();win.destroy()
             ttk.Button(card,text=r["id"],command=choose).pack(fill="x")
         for col in range(4):grid.columnconfigure(col,weight=1)
     def move(n):state["page"]=max(0,state["page"]+n);refresh()

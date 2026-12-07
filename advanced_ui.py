@@ -6,8 +6,8 @@ from world import tile_preview
 from visual import checker
 
 def character_window(app):
-    win=tk.Toplevel(app.root);win.title("Character Studio 2.0");win.geometry("680x520");win.transient(app.root);win.grab_set()
-    name=tk.StringVar();palette=tk.StringVar();reference=tk.StringVar()
+    win=tk.Toplevel(app.root);win.title("Character Studio 2.0");win.geometry("680x660");win.transient(app.root);win.grab_set()
+    name=tk.StringVar();palette=tk.StringVar();reference=tk.StringVar();ref_preview=ttk.Label(win)
     ttk.Label(win,text="Hồ sơ nhân vật").pack()
     combo=ttk.Combobox(win,values=[p["name"] for p in profiles(app.registry)]);combo.pack(fill="x")
     for title,var in [("Tên",name),("Bảng màu",palette)]:
@@ -16,10 +16,17 @@ def character_window(app):
     desc=tk.Text(win,height=6);desc.pack(fill="x")
     ttk.Button(win,text="Chọn ảnh tham chiếu local",command=lambda:reference.set(filedialog.askopenfilename(parent=win,filetypes=[("Images","*.png *.jpg *.webp")]))).pack()
     ttk.Label(win,textvariable=reference,wraplength=600).pack()
+    ref_preview.pack()
+    def view_reference(path):
+        if path and path.is_file():
+            with Image.open(path) as im:ref_preview.photo=ImageTk.PhotoImage(checker(im,(128,100)))
+            ref_preview.configure(image=ref_preview.photo)
+        else:ref_preview.configure(image="")
+    reference.trace_add("write",lambda *_:view_reference(__import__("pathlib").Path(reference.get()) if reference.get() else None))
     def load(*_):
         for p in profiles(app.registry):
             if p["name"]==combo.get():
-                name.set(p["name"]);palette.set(p.get("palette",""));desc.delete("1.0","end");desc.insert("1.0",p["description"]);reference.set("");break
+                name.set(p["name"]);palette.set(p.get("palette",""));desc.delete("1.0","end");desc.insert("1.0",p["description"]);reference.set("");view_reference(app.registry.root/"characters"/p.get("reference",""));break
     def save(plan=False):
         try:
             p=save_profile(app.registry,name.get(),desc.get("1.0","end").strip(),palette.get(),reference.get() or None)

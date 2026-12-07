@@ -1,11 +1,13 @@
 import json
 import os
+import sys
 import threading
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from operations import Queue, catalog_page, snapshot, restore_snapshot
 from pipeline import workspace_path, project_names, package_assets
 from packs_ui import production_window
 from game_ui import map_window, items_window
@@ -20,11 +22,13 @@ from planner import catalog_plan, animation_plan, portrait_plan, tileset_plan, p
 class App:
     def __init__(self, root):
         self.root=root
-        self.base=Path(__file__).parent
+        self.base=Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).parent
         self.project="default"
         self.registry=Registry(workspace_path(self.base,self.project))
+        Queue(self.registry).reconcile()
+        self.page=0
         self.busy=False
-        root.title("Pixel Asset Studio V4.0 · Bright Cozy")
+        root.title("Pixel Asset Studio V5.0 · Bright Cozy")
         root.geometry("1380x840")
         root.minsize(1000,680)
         theme(root)
@@ -38,7 +42,7 @@ class App:
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
         ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
-        self.project_label=tk.StringVar(value="PixelFantasy · default · V4.0")
+        self.project_label=tk.StringVar(value="PixelFantasy · default · V5.0")
         ttk.Label(header,textvariable=self.project_label,style="Muted.TLabel").pack(side="right")
         nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
         canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
@@ -52,7 +56,7 @@ class App:
             ttk.Label(nav,text=title,style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(10,4))
             for label,cmd in items:
                 b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
-        group("01  KẾ HOẠCH",[("Quản lý dự án",self.projects),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Phiên bản mới",self.revision)])
+        group("01  KẾ HOẠCH",[("Dashboard / lịch sử",self.dashboard),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Phiên bản mới",self.revision)])
         group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Item Database",lambda:items_window(self))])
         group("03  XỬ LÝ",[("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Bảng màu / Style QC",lambda:palette_window(self)),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Kiểm tra dự án",self.audit),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
@@ -66,12 +70,14 @@ class App:
             value=tk.StringVar(value="0");self.metrics[state]=value
             ttk.Label(card,textvariable=value,style="Metric.TLabel").pack(anchor="w")
         toolbar=ttk.Frame(main,style="Panel.TFrame",padding=10);toolbar.grid(row=1,column=0,sticky="ew",pady=(0,10))
-        for label,cmd,sty in [("Tạo ảnh đang chọn",self.one,"Primary.TButton"),("Chạy hàng đợi",self.batch,"TButton"),("Dừng",self.stop,"TButton")]:
+        provider_bar=ttk.Frame(toolbar,style="Panel.TFrame");provider_bar.pack(side="bottom",fill="x",pady=(6,0))
+        ttk.Label(provider_bar,text="Nguồn tạo ảnh",style="Muted.TLabel").pack(side="left")
+        for label,cmd,sty in [("Tạo ảnh đang chọn",self.one,"Primary.TButton"),("Chạy hàng đợi",self.batch,"TButton"),("Tiếp tục",self.resume,"TButton"),("Dừng",self.stop,"TButton")]:
             b=ttk.Button(toolbar,text=label,command=cmd,style=sty);b.pack(side="left",padx=(0,6))
             if cmd==self.stop:self.stop_button=b
             else:self.actions.append(b)
-        ttk.Combobox(toolbar,textvariable=self.provider,values=["Muse","ComfyUI"],state="readonly",width=9).pack(side="right")
-        b=ttk.Button(toolbar,text="Workflow",command=self.select_workflow);b.pack(side="right");self.actions.append(b)
+        ttk.Combobox(provider_bar,textvariable=self.provider,values=["Muse","ComfyUI"],state="readonly",width=9).pack(side="right")
+        b=ttk.Button(provider_bar,text="Workflow",command=self.select_workflow);b.pack(side="right");self.actions.append(b)
         pane=ttk.Panedwindow(main,orient="horizontal");pane.grid(row=2,column=0,sticky="nsew")
         left=ttk.Frame(pane,style="Panel.TFrame",padding=10);right=ttk.Frame(pane,style="Panel.TFrame",padding=12);pane.add(left,weight=2);pane.add(right,weight=3)
         ttk.Label(left,text="Thư viện atlas",style="Title.TLabel").pack(anchor="w",pady=(0,8))
@@ -84,6 +90,8 @@ class App:
         self.tree.column("#0",width=170,minwidth=100);self.tree.column("state",width=95,minwidth=80);self.tree.column("cells",width=42,stretch=False,anchor="center")
         scroll=ttk.Scrollbar(table,command=self.tree.yview);self.tree.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right",fill="y");self.tree.pack(side="left",fill="both",expand=True)
+        pager=ttk.Frame(left);pager.pack(fill="x",pady=4)
+        self.page_label=tk.StringVar();ttk.Button(pager,text="‹",command=lambda:self.turn_page(-1)).pack(side="left");ttk.Label(pager,textvariable=self.page_label).pack(side="left",expand=True);ttk.Button(pager,text="›",command=lambda:self.turn_page(1)).pack(side="right")
         for state,color in (("pending","#8b6d35"),("review","#916e35"),("approved","#367a58"),("exported","#356b86")):self.tree.tag_configure(state,foreground=color)
         self.tree.bind("<<TreeviewSelect>>",self.preview)
         ttk.Label(right,textvariable=self.selection_title,style="Title.TLabel").pack(anchor="w")
@@ -103,7 +111,7 @@ class App:
         footer=ttk.Frame(shell,padding=(0,8));footer.grid(row=2,column=0,columnspan=2,sticky="ew")
         ttk.Label(footer,textvariable=self.status).pack(side="left")
         self.progress=ttk.Progressbar(footer,mode="indeterminate",length=160);self.progress.pack(side="right")
-        self.search.trace_add("write",lambda *_:self.refresh());self.filter.trace_add("write",lambda *_:self.refresh())
+        self.search.trace_add("write",lambda *_:self.reset_page());self.filter.trace_add("write",lambda *_:self.reset_page())
         root.protocol("WM_DELETE_WINDOW",self.close)
         self.refresh()
     def close(self):
@@ -125,6 +133,24 @@ class App:
         state=self.registry.get(self.selected())[0]["status"] if self.tree.selection() else ""
         self.approve_button.configure(state="normal" if state=="review" and not self.busy else "disabled")
         self.export_button.configure(state="normal" if state=="approved" and not self.busy else "disabled")
+    def dashboard(self):
+        def run():
+            from operations_ui import dashboard_window
+            dashboard_window(self)
+        self.guard(run)
+    def backup(self):
+        def run():
+            if messagebox.askyesno("Workspace","Có = sao lưu; Không = khôi phục vào workspace mới",parent=self.root):
+                p=filedialog.asksaveasfilename(defaultextension=".zip",filetypes=[("ZIP","*.zip")])
+                if p:messagebox.showinfo("Sao lưu",f"Đã sao lưu {snapshot(self.registry,p)} file")
+            else:
+                p=filedialog.askopenfilename(filetypes=[("ZIP","*.zip")])
+                if not p:return
+                name=simpledialog.askstring("Khôi phục","ID workspace mới (không phải default)",parent=self.root)
+                if name:
+                    if name=="default":raise ValueError("Chọn ID mới")
+                    restore_snapshot(p,workspace_path(self.base,name));messagebox.showinfo("Khôi phục","Đã tạo workspace. Mở trong Quản lý dự án.")
+        self.guard(run)
     def projects(self):
         def run():
             win=tk.Toplevel(self.root);win.title("Project Manager");win.geometry("500x220");win.transient(self.root);win.grab_set()
@@ -136,8 +162,8 @@ class App:
                     if name==self.project:win.destroy();return
                     if not messagebox.askyesno("Chuyển workspace","Dữ liệu dự án hiện tại vẫn được giữ. Tiếp tục?",parent=win):return
                     new=Registry(workspace_path(self.base,name))
-                    self.registry.db.close();self.registry=new;self.project=name;self.workflow=None
-                    self.project_label.set(name+" · V4.0");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
+                    self.registry.db.close();self.registry=new;self.project=name;self.workflow=None;Queue(new).reconcile()
+                    self.project_label.set(name+" · V5.0");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
                 except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
             ttk.Button(win,text="Mở / tạo workspace",command=switch).pack(pady=12)
         self.guard(run)
@@ -181,7 +207,7 @@ class App:
         self.guard(run)
     def revision(self):
         def run():
-            new=self.registry.revision(self.selected());self.refresh();self.tree.selection_set(new)
+            new=self.registry.revision(self.selected());self.search.set(new);self.filter.set("Tất cả");self.refresh();self.tree.selection_set(new)
         self.guard(run)
     def catalog(self):
         def run():
@@ -242,16 +268,20 @@ class App:
         if self.busy: return messagebox.showinfo("Đang chạy","Chờ hoặc dừng hàng đợi trước")
         try: fn()
         except Exception as e: messagebox.showerror("Lỗi",str(e))
+    def reset_page(self):
+        self.page=0;self.refresh()
+    def turn_page(self,delta):
+        self.page+=delta;self.refresh()
     def refresh(self):
         old=self.tree.selection()
         self.tree.delete(*self.tree.get_children())
         stats=self.registry.stats()
         for state,value in self.metrics.items():value.set(str(stats.get(state,(0,0))[1]))
-        for r in self.registry.rows():
-            spec=json.loads(r["spec"])
-            if self.filter.get()!="Tất cả" and STATES.get(r["status"])!=self.filter.get():continue
-            if self.search.get().lower() not in (r["id"]+" "+r["status"]+" "+ " ".join(c["name"] for c in spec["cells"])).lower():continue
-            self.tree.insert("", "end",iid=r["id"],text=r["id"],values=(STATES.get(r["status"],r["status"]),len(spec["cells"])),tags=(r["status"],))
+        state=next((k for k,v in STATES.items() if v==self.filter.get()),None)
+        rows,self.page,pages,total=catalog_page(self.registry,self.search.get(),state,self.page)
+        self.page_label.set(f"{total} sheet · {self.page+1}/{pages}")
+        for r,count in rows:
+            self.tree.insert("", "end",iid=r["id"],text=r["id"],values=(STATES.get(r["status"],r["status"]),count),tags=(r["status"],))
         if old and self.tree.exists(old[0]):self.tree.selection_set(old[0])
         elif self.tree.get_children():self.tree.selection_set(self.tree.get_children()[0])
         self.preview()
@@ -314,12 +344,21 @@ class App:
         def run():
             ids=[i for i in self.tree.get_children() if self.registry.get(i)[0]["status"]=="pending"]
             if not ids:return
-            n=simpledialog.askinteger("Hàng đợi","Số sheet muốn tạo trong danh sách đang hiển thị:",initialvalue=min(10,len(ids)),minvalue=1,maxvalue=len(ids),parent=self.root)
+            n=simpledialog.askinteger("Hàng đợi","Số sheet muốn tạo trên trang đang hiển thị:",initialvalue=min(10,len(ids)),minvalue=1,maxvalue=len(ids),parent=self.root)
             if n:self.start(ids[:n])
         self.guard(run)
     def stop(self):
         self.stopping=True;self.status.set("Dừng sau ảnh hiện tại")
-    def start(self,ids):
+    def resume(self):
+        def run():
+            q=Queue(self.registry);q.reconcile();b=q.latest()
+            if not b:raise ValueError("Chưa có lượt chạy")
+            ids=q.remaining(b["id"])
+            if not ids:raise ValueError("Lượt chạy đã hoàn thành")
+            if not messagebox.askyesno("Tiếp tục","Nếu job bị gián đoạn, kiểm tra kết quả bên provider trước khi gửi lại. Tiếp tục thủ công?",parent=self.root):return
+            self.provider.set(b["provider"]);self.start(ids,b["id"])
+        self.guard(run)
+    def start(self,ids,batch=None):
         ids=[i for i in ids if self.registry.get(i)[0]["status"]=="pending"]
         if not ids:return
         key=os.environ.get("MUSE_GATEWAY_KEY","")
@@ -329,22 +368,35 @@ class App:
             prepare_workflow(workflow,self.registry.get(ids[0])[1])
         if provider=="Muse" and not key:raise ValueError("Cấu hình MUSE_GATEWAY_KEY trong CMD trước khi chạy")
         if not messagebox.askyesno("Tạo ảnh",f"Gửi tối đa {len(ids)} yêu cầu {provider}, tuần tự. Xác nhận quyền và hạn mức?"):return
+        batch=batch or Queue(self.registry).create(ids,provider)
         self.busy=True;self.stopping=False;self.update_controls();self.progress.start(12)
         def worker():
-            reg=Registry(self.registry.root)
+            reg=None
             try:
+                reg=Registry(self.registry.root);q=Queue(reg)
                 for i in ids:
                     if self.stopping:break
+                    if not q.begin(batch,i):continue
                     self.root.after(0,lambda i=i:self.status.set("Đang tạo "+i))
                     try:reg.ingest(i,generate_comfy(reg.get(i)[1],workflow) if provider=="ComfyUI" else generate(reg.get(i)[1],key))
                     except Exception as e:
-                        reg.error(i,str(e));self.root.after(0,lambda:self.status.set("Dừng hàng đợi do lỗi; xem chi tiết sheet"));break
-                    self.root.after(0,self.refresh)
+                        q.finish(batch,i,str(e));reg.error(i,str(e));self.root.after(0,lambda:self.status.set("Dừng hàng đợi do lỗi; xem chi tiết sheet"));break
+                    q.finish(batch,i);self.root.after(0,self.refresh)
+            except Exception:
+                self.root.after(0,lambda:self.status.set("Dừng: lỗi lưu tiến trình; kiểm tra lịch sử"))
             finally:
-                reg.db.close();self.root.after(0,self.finished)
+                if reg is not None:reg.db.close()
+                self.root.after(0,self.finished)
         threading.Thread(target=worker,daemon=True).start()
     def finished(self):
         self.busy=False;self.progress.stop();self.refresh();self.preview()
         if not self.status.get().startswith("Dừng"):self.status.set("Hoàn tất lượt chạy")
 if __name__=="__main__":
-    root=tk.Tk();App(root);root.mainloop()
+    root=tk.Tk()
+    from operations import instance_lock
+    base=Path(sys.executable).parent if getattr(sys,"frozen",False) else Path(__file__).parent
+    try:
+        with instance_lock(base/".studio.lock"):
+            App(root);root.mainloop()
+    except BlockingIOError:
+        messagebox.showerror("Pixel Asset Studio","Tool đang mở trong một cửa sổ khác.");root.destroy()

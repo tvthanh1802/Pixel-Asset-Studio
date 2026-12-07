@@ -21,6 +21,9 @@ def quality(images):
     for i,im in enumerate(images):
         im=im.convert("RGBA");alpha=im.getchannel("A");digest=hashlib.sha256(im.tobytes()).hexdigest()
         if not alpha.getbbox():report.append(f"Ô {i+1}: trống")
+        bounds=alpha.getbbox()
+        if bounds and (bounds[2]-bounds[0])*(bounds[3]-bounds[1])<im.width*im.height*0.08:report.append(f"Ô {i+1}: vùng nội dung rất nhỏ")
+        if bounds and alpha.getextrema()!=(255,255) and (bounds[0]==0 or bounds[1]==0 or bounds[2]==im.width or bounds[3]==im.height):report.append(f"Ô {i+1}: nội dung chạm mép, kiểm tra crop")
         if alpha.getextrema()==(255,255):report.append(f"Ô {i+1}: nền hoàn toàn đục")
         if digest in seen:report.append(f"Ô {i+1}: trùng ô {seen[digest]+1}")
         seen[digest]=i

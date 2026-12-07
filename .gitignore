@@ -5,3 +5,8 @@ workspace/
 .env
 
 projects/
+
+.studio.lock
+dist/
+build/
+*.spec
