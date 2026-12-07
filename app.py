@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
 from visual import gallery, editor
+from advanced_ui import character_window, world_window, timeline_window
 from ui import theme, BG, PANEL, INK, MUTED, STATES
 from planner import catalog_plan, animation_plan, portrait_plan, tileset_plan, production_plan
 
@@ -35,7 +36,7 @@ class App:
             for label,cmd in items:
                 b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
         group("01  KẾ HOẠCH",[("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Phiên bản mới",self.revision)])
-        group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Tileset",self.tileset)])
+        group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Tileset",self.tileset),("Ghép bản đồ",self.world)])
         group("03  XỬ LÝ",[("Nhập ảnh có sẵn",self.ingest),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
         main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
@@ -147,22 +148,12 @@ class App:
         self.guard(lambda:gallery(self))
     def edit(self):
         self.guard(lambda:editor(self,self.selected()))
+    def characters(self):
+        self.guard(lambda:character_window(self))
+    def world(self):
+        self.guard(lambda:world_window(self,self.selected()))
     def play(self):
-        def run():
-            i=self.selected();_,spec=self.registry.get(i)
-            if spec.get("category")!="animation":raise ValueError("Chọn animation sheet")
-            if not all(p.is_file() for p in self.registry.cells(i)):raise ValueError("Chưa có ảnh animation")
-            win=tk.Toplevel(self.root);win.title("Animation preview")
-            direction=ttk.Combobox(win,values=["down","left","right","up"],state="readonly");direction.pack();direction.current(0)
-            image=ttk.Label(win);image.pack();paths=self.registry.cells(i);frame=0
-            def tick():
-                nonlocal frame
-                if not win.winfo_exists():return
-                with Image.open(paths[direction.current()*spec["cols"]+frame%spec["cols"]]) as im:
-                    im=im.resize((im.width*5,im.height*5),Image.Resampling.NEAREST);image.photo=ImageTk.PhotoImage(im);image.configure(image=image.photo)
-                frame+=1;win.after(1000//spec.get("fps",8),tick)
-            tick()
-        self.guard(run)
+        self.guard(lambda:timeline_window(self,self.selected()))
     def metadata(self):
         def run():
             i=self.selected();p=filedialog.asksaveasfilename(defaultextension=".json")

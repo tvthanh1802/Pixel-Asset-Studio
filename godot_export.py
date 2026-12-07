@@ -8,7 +8,7 @@ def sprite_frames(spec):
     lines=[f'[gd_resource type="SpriteFrames" load_steps={len(spec["cells"])+1} format=3]',""]
     for i,c in enumerate(spec["cells"],1):
         lines.append(f'[ext_resource type="Texture2D" path="res://{c["path"]}" id="{i}"]')
-        groups[c["animation"]].append((c["frame"],i))
+        groups[c["animation"]].append((c.get("timeline_frame",c["frame"]),i))
     lines.extend(["","[resource]","animations = ["])
     blocks=[]
     for direction,frames in groups.items():

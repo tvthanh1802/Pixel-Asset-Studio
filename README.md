@@ -60,3 +60,8 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Smart Sprite Slicer: xem lưới nguồn, kéo chuột khoanh vùng, chọn ô đích, xem lại sprite đã xử lý.
 - Tùy chọn xóa nền viền, cắt lề alpha, giảm bảng màu 8–128 màu không dithering, giữ alpha và kích thước đích. Undo/redo một bước mỗi ô, atlas gốc không đổi.
 - Chưa có tự nhận diện vật thể, chỉnh mapping kéo thả, xử lý AI xóa nền phức tạp hoặc lịch sử nhiều bước. GUI Windows cần kiểm thử trực tiếp.
+
+## V1.4–V1.6
+- Hồ sơ nhân vật: lưu tên, mô tả, bảng màu và ảnh tham chiếu local, lập portrait + walk từ cùng mô tả. Ảnh tham chiếu chưa gửi qua API.
+- Ghép bản đồ: chọn tileset đã có ảnh, tô lưới 8×8, cảnh báo cạnh pixel khác nhau (chỉ tham khảo); xuất TileSet .tres gồm từng tile độc lập, chưa thiết lập terrain/collision.
+- Timeline: chỉnh FPS 1–30, đổi thứ tự frame theo hoán vị, xem 4 hướng và onion skin, GIF, lưu thứ tự cho SpriteFrames. Chưa có timeline kéo thả hoặc nhân bản frame. Windows và Godot importer thực tế chưa kiểm chứng.

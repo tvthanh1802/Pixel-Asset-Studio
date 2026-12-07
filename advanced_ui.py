@@ -1,0 +1,99 @@
+import tkinter as tk
+from tkinter import ttk, simpledialog, filedialog, messagebox
+from PIL import Image,ImageTk
+from character import profiles,save_profile,character_plan
+from world import tile_preview
+from visual import checker
+
+def character_window(app):
+    win=tk.Toplevel(app.root);win.title("Character Studio 2.0");win.geometry("680x520");win.transient(app.root);win.grab_set()
+    name=tk.StringVar();palette=tk.StringVar();reference=tk.StringVar()
+    ttk.Label(win,text="Hồ sơ nhân vật").pack()
+    combo=ttk.Combobox(win,values=[p["name"] for p in profiles(app.registry)]);combo.pack(fill="x")
+    for title,var in [("Tên",name),("Bảng màu",palette)]:
+        ttk.Label(win,text=title).pack();ttk.Entry(win,textvariable=var).pack(fill="x")
+    ttk.Label(win,text="Ngoại hình, trang phục và đặc điểm nhận diện").pack()
+    desc=tk.Text(win,height=6);desc.pack(fill="x")
+    ttk.Button(win,text="Chọn ảnh tham chiếu local",command=lambda:reference.set(filedialog.askopenfilename(parent=win,filetypes=[("Images","*.png *.jpg *.webp")]))).pack()
+    ttk.Label(win,textvariable=reference,wraplength=600).pack()
+    def load(*_):
+        for p in profiles(app.registry):
+            if p["name"]==combo.get():
+                name.set(p["name"]);palette.set(p.get("palette",""));desc.delete("1.0","end");desc.insert("1.0",p["description"]);reference.set("");break
+    def save(plan=False):
+        try:
+            p=save_profile(app.registry,name.get(),desc.get("1.0","end").strip(),palette.get(),reference.get() or None)
+            if plan:app.registry.load_plan(character_plan(p));app.refresh()
+            combo.configure(values=[p["name"] for p in profiles(app.registry)])
+            messagebox.showinfo("Đã lưu","Hồ sơ đã lưu. Ảnh tham chiếu chỉ lưu local; prompt sử dụng mô tả.",parent=win)
+        except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
+    combo.bind("<<ComboboxSelected>>",load)
+    ttk.Button(win,text="Lưu hồ sơ",command=save).pack(pady=5)
+    ttk.Button(win,text="Lưu và lập portrait + walk",command=lambda:save(True),style="Primary.TButton").pack()
+
+def world_window(app,sheet):
+    _,spec=app.registry.get(sheet)
+    if spec.get("category")!="tileset":raise ValueError("Chọn tileset")
+    images=[]
+    for p in app.registry.cells(sheet):
+        with Image.open(p) as im:images.append(im.convert("RGBA"))
+    win=tk.Toplevel(app.root);win.title("Tileset preview");win.geometry("700x650")
+    layout=[[0]*8 for _ in range(8)]
+    choice=ttk.Combobox(win,values=[f"{i}: {c['name']}" for i,c in enumerate(spec["cells"])],state="readonly");choice.pack(fill="x");choice.current(0)
+    canvas=tk.Canvas(win,width=512,height=512);canvas.pack()
+    info=tk.StringVar();ttk.Label(win,textvariable=info).pack()
+    def refresh():
+        im,warnings=tile_preview(images,layout);canvas.photo=ImageTk.PhotoImage(im.resize((512,512),Image.Resampling.NEAREST));canvas.delete("all");canvas.create_image(0,0,anchor="nw",image=canvas.photo);info.set(f"{len(warnings)} cạnh không trùng pixel (tham khảo)")
+    def click(e):
+        if 0<=e.x<512 and 0<=e.y<512:layout[e.y//64][e.x//64]=choice.current();refresh()
+    canvas.bind("<Button-1>",click);refresh()
+
+def timeline_window(app,sheet):
+    row,spec=app.registry.get(sheet)
+    if spec.get("category")!="animation":raise ValueError("Chọn animation")
+    paths=app.registry.cells(sheet)
+    if not all(p.exists() for p in paths):raise ValueError("Chưa có ảnh")
+    win=tk.Toplevel(app.root);win.title("Animation timeline");win.geometry("620x620")
+    win.transient(app.root);win.grab_set()
+    fps=tk.IntVar(value=spec.get("fps",8));direction=ttk.Combobox(win,values=["down","left","right","up"],state="readonly");direction.pack();direction.current(0)
+    order=sorted(range(spec["cols"]),key=lambda i:spec["cells"][i].get("timeline_frame",i))
+    sequence=ttk.Entry(win);sequence.insert(0,",".join(map(str,order)));sequence.pack()
+    ttk.Label(win,text="Thứ tự frame (0 đến n-1), phân cách dấu phẩy").pack()
+    ttk.Spinbox(win,from_=1,to=30,textvariable=fps).pack()
+    image=ttk.Label(win);image.pack(expand=True)
+    onion=tk.BooleanVar();ttk.Checkbutton(win,text="Onion skin",variable=onion).pack()
+    frame=0;timer=None
+    def get_order():
+        seq=list(map(int,sequence.get().split(",")))
+        if sorted(seq)!=list(range(spec["cols"])):raise ValueError("Sai thứ tự")
+        return seq
+    def frames():
+        seq=get_order();offset=direction.current()*spec["cols"]
+        result=[]
+        for i in seq:
+            with Image.open(paths[offset+i]) as im:result.append(im.convert("RGBA"))
+        return result
+    def tick():
+        nonlocal frame,timer
+        try:
+            imgs=frames();im=imgs[frame%len(imgs)]
+            if onion.get():im=Image.blend(imgs[(frame-1)%len(imgs)],im,.65)
+            im=im.resize((im.width*5,im.height*5),Image.Resampling.NEAREST);image.photo=ImageTk.PhotoImage(checker(im,(240,240)));image.configure(image=image.photo);frame+=1
+        except Exception:pass
+        try:delay=1000//max(1,min(30,fps.get()))
+        except Exception:delay=125
+        timer=win.after(delay,tick)
+    def save():
+        try:app.registry.animation_settings(sheet,fps.get(),get_order());app.refresh()
+        except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
+    def gif():
+        try:
+            imgs=frames();p=filedialog.asksaveasfilename(parent=win,defaultextension=".gif")
+            if p:imgs[0].save(p,save_all=True,append_images=imgs[1:],duration=1000//max(1,min(30,fps.get())),loop=0,disposal=2)
+        except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
+    def close():
+        if timer:win.after_cancel(timer)
+        win.destroy()
+    ttk.Button(win,text="Lưu timeline",command=save,state="normal" if row["status"]=="review" else "disabled").pack()
+    ttk.Button(win,text="Xuất GIF preview",command=gif).pack()
+    win.protocol("WM_DELETE_WINDOW",close);tick()

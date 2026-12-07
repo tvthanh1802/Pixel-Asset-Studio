@@ -12,6 +12,7 @@ from pathlib import Path
 from PIL import Image
 from processing import quality, remove_border_background, process_cell
 from godot_export import sprite_frames
+from world import tileset_resource
 
 STYLE = "Original Bright Cozy fantasy, pure 2D 16-bit pixel art, warm readable palette, crisp pixel edges, no text, no logo, no shadows outside silhouette."
 ROOTS = ("assets/sprites/", "assets/tilesets/")
@@ -60,7 +61,11 @@ class Registry:
                 old = self.db.execute("SELECT spec FROM sheets WHERE id=?", (spec["id"],)).fetchone()
                 encoded = json.dumps(spec, sort_keys=True, ensure_ascii=False)
                 if old and old["spec"] != encoded:
-                    raise ValueError("Existing sheet ID has different specification: "+spec["id"])
+                    previous=json.loads(old["spec"])
+                    if previous.get("category")=="animation":
+                        previous["fps"]=spec.get("fps",8)
+                        for c in previous["cells"]:c.pop("timeline_frame",None)
+                    if previous!=spec:raise ValueError("Existing sheet ID has different specification: "+spec["id"])
                 self.db.execute("INSERT OR IGNORE INTO sheets(id,spec,status) VALUES(?,?,'pending')", (spec["id"],encoded))
             paths=set()
             for row in self.rows():
@@ -158,6 +163,17 @@ class Registry:
         _,spec=self.get(sheet_id)
         return {"sheet_id":sheet_id,"cell_size":[spec["width"],spec["height"]],"fps":spec.get("fps",8),"cells":[{**c,"resource":"res://"+c["path"],"row":i//spec["cols"],"column":i%spec["cols"]} for i,c in enumerate(spec["cells"])]}
 
+    def animation_settings(self,sheet_id,fps,order):
+        row,spec=self.get(sheet_id)
+        if row["status"]!="review" or spec.get("category")!="animation":raise ValueError("Animation must be in review")
+        if type(fps) is not int or not 1<=fps<=30:raise ValueError("FPS must be 1–30")
+        n=spec["cols"]
+        if sorted(order)!=list(range(n)):raise ValueError("Order must be a permutation")
+        spec["fps"]=fps
+        for c in spec["cells"]:
+            c["timeline_frame"]=order.index(c["frame"])
+        with self.db:self.db.execute("UPDATE sheets SET spec=? WHERE id=?",(json.dumps(spec,sort_keys=True,ensure_ascii=False),sheet_id))
+
     def revision(self,sheet_id):
         _,spec=self.get(sheet_id)
         n=2
@@ -209,6 +225,8 @@ class Registry:
         extra={"assets/sprites/generated/metadata/"+sheet_id.lower()+".json":json.dumps(self.manifest(sheet_id),ensure_ascii=False,indent=2).encode()}
         if spec.get("category")=="animation":
             extra["assets/sprites/generated/metadata/"+sheet_id.lower()+".tres"]=sprite_frames(spec).encode()
+        if spec.get("category")=="tileset":
+            extra["assets/sprites/generated/metadata/"+sheet_id.lower()+".tres"]=tileset_resource(spec).encode()
         extras=[]
         for rel,data in extra.items():
             dst=(project/rel).resolve()

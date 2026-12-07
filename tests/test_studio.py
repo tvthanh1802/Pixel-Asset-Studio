@@ -95,3 +95,30 @@ class TestPlanner(unittest.TestCase):
             r.edit_cell("edit",0,(8,8,24,24));changed=p.read_bytes();self.assertNotEqual(original,changed)
             r.undo_cell("edit",0);self.assertEqual(p.read_bytes(),original)
             r.undo_cell("edit",0);self.assertEqual(p.read_bytes(),changed);r.db.close()
+
+    def test_character_profile(self):
+        from character import save_profile,profiles,character_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);p=save_profile(r,"Elara","green dress","green gold")
+            self.assertEqual(profiles(r)[0],p)
+            self.assertIn("green dress",character_plan(p)[1]["style"]);r.db.close()
+
+    def test_world(self):
+        from world import tile_preview,tileset_resource
+        from planner import tileset_plan
+        im=Image.new("RGBA",(16,16),"red");other=Image.new("RGBA",(16,16),"blue")
+        out,w=tile_preview([im,other],[[0,1]])
+        self.assertEqual(out.size,(32,16));self.assertEqual(len(w),1)
+        self.assertIn('sources/15',tileset_resource(tileset_plan("grass")[0]))
+
+    def test_timeline(self):
+        from planner import animation_plan
+        from godot_export import sprite_frames
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);s=animation_plan("Hero","walk")[0];r.load_plan([s])
+            b=io.BytesIO();Image.new("RGBA",(64,128),"red").save(b,format="PNG")
+            r.ingest(s["id"],b.getvalue());r.animation_settings(s["id"],12,[3,2,1,0])
+            r.load_plan([s])
+            txt=sprite_frames(r.get(s["id"])[1])
+            self.assertIn('"speed": 12.0',txt);self.assertIn('ExtResource("4")',txt)
+            r.db.close()
