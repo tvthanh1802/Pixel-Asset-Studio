@@ -144,7 +144,7 @@ class Registry:
         with Image.open(self.root/"review"/sheet_id/"atlas.png") as atlas:
             w,h=atlas.width//spec["cols"],atlas.height//spec["rows"]
             x,y=index%spec["cols"]*w,index//spec["cols"]*h
-            box=box or (x,y,x+w,y+h)
+            box=box or (spec["source_regions"][index] if "source_regions" in spec else (x,y,x+w,y+h))
             if len(box)!=4 or not (0<=box[0]<box[2]<=atlas.width and 0<=box[1]<box[3]<=atlas.height):raise ValueError("Invalid crop")
             im=atlas.crop(box).convert("RGBA")
             if remove_bg:im=remove_border_background(im)

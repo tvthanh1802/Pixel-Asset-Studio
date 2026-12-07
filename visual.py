@@ -59,8 +59,12 @@ def editor(app,sheet_id):
     canvas=tk.Canvas(left,width=600,height=550,bg="#dce5db",highlightthickness=0);canvas.pack(fill="both",expand=True)
     scale=min(580/atlas.width,530/atlas.height);size=(max(1,round(atlas.width*scale)),max(1,round(atlas.height*scale)))
     photo=ImageTk.PhotoImage(atlas.resize(size,Image.Resampling.NEAREST));canvas.photo=photo;canvas.create_image(0,0,image=photo,anchor="nw")
-    for x in range(1,spec["cols"]):canvas.create_line(x*size[0]/spec["cols"],0,x*size[0]/spec["cols"],size[1],fill="#7ac99a")
-    for y in range(1,spec["rows"]):canvas.create_line(0,y*size[1]/spec["rows"],size[0],y*size[1]/spec["rows"],fill="#7ac99a")
+    if "source_regions" in spec:
+        for a,b,c,d in spec["source_regions"]:
+            canvas.create_rectangle(a*scale,b*scale,c*scale,d*scale,outline="#7ac99a")
+    else:
+        for x in range(1,spec["cols"]):canvas.create_line(x*size[0]/spec["cols"],0,x*size[0]/spec["cols"],size[1],fill="#7ac99a")
+        for y in range(1,spec["rows"]):canvas.create_line(0,y*size[1]/spec["rows"],size[0],y*size[1]/spec["rows"],fill="#7ac99a")
     choice=ttk.Combobox(right,state="readonly",values=[f"{i+1}: {c['name']}" for i,c in enumerate(spec["cells"])],width=30);choice.pack(fill="x");choice.current(0)
     preview=ttk.Label(right);preview.pack(pady=8)
     box=tk.StringVar();ttk.Entry(right,textvariable=box).pack(fill="x")
