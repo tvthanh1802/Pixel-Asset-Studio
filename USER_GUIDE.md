@@ -67,3 +67,6 @@ Chọn atlas chờ tạo → Xử lý → Smart Grid Slicer → chọn ảnh. Đ
 
 ## Character Consistency V1002
 Lưu hồ sơ ở Studio → Hồ sơ nhân vật. Mở Character Consistency, chọn nhân vật, hành động và số frame. Xem trước rồi nhập kế hoạch. Revision cố định theo mô tả; đổi mô tả sẽ tạo đường dẫn mới. Kiểm tra ảnh thực tế trước khi duyệt, không tự gửi ảnh tham chiếu.
+
+## Production Gate V1010
+Mở Xuất game → Production Gate V1010. Chọn pack và thư mục project.godot. Bấm Kiểm tra, sửa các lỗi và cảnh báo. Chỉ chọn pass ở mỗi mục nghiệm thu khi đã chạy thử thực tế. Xuất báo cáo JSON để lưu biên bản; Tạo ZIP RC chỉ kiểm tra local, không tự xác nhận stable.

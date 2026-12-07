@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1002.0 RC
+# Pixel Asset Studio — V1010.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -208,3 +208,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Chọn 2–8 frame mỗi hướng; biến thể frame có ID và path riêng.
 - Đây là cơ chế đồng bộ mô tả, không đảm bảo AI giữ mặt giống tuyệt đối; ảnh tham chiếu vẫn lưu local.
 - 66 test local; EXE dist/v1002; GUI Windows và chất lượng ảnh thật chưa nghiệm thu.
+
+## V1010.0 RC — Production Gate
+- Xuất game → Production Gate V1010: kết hợp kiểm tra toàn workspace, chất lượng pack, đích Godot và 7 mục nghiệm thu người dùng.
+- Xuất báo cáo JSON; chỉ đóng gói RC nếu kiểm tra local đạt và không có cảnh báo trong phạm vi pack.
+- Nhãn release_ready yêu cầu local đạt, đích Godot đã kiểm tra và tất cả mục nghiệm thu được người dùng xác nhận. Không phải chứng nhận tự động.
+- 68 test local; EXE dist/v1010. Nhảy từ V1002; không tuyên bố V1003–V1009 đã hoàn thành. Windows/Godot/provider thật chưa nghiệm thu.
