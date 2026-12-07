@@ -52,7 +52,7 @@ def dependency_report(reg,project):
         records.append({"path":rel,"status":state,"sheet":planned.get(rel),"referenced_by":sorted(users)})
     return {"project":str(root),"references":records,"missing":sum(r["status"]=="missing" for r in records),"unplanned_missing":sum(r["status"]=="missing" and not r["sheet"] for r in records),"skipped":skipped}
 
-def texture_atlas(reg,dest,pack=None,size=1024,padding=1):
+def texture_atlas(reg,dest,pack=None,size=1024,padding=1,godot=False):
     """Shelf packing, paged PNGs, exact source rects, no scaling or rotation."""
     if size not in (256,512,1024,2048,4096) or not 0<=padding<=8:raise ValueError("Invalid atlas settings")
     dest=Path(dest)
@@ -61,7 +61,7 @@ def texture_atlas(reg,dest,pack=None,size=1024,padding=1):
     with tempfile.TemporaryFile() as stage:
         with zipfile.ZipFile(stage,"w",zipfile.ZIP_DEFLATED) as z:
             def flush():
-                b=io.BytesIO();canvas.save(b,format="PNG");z.writestr(f"atlas_{page:03d}.png",b.getvalue())
+                b=io.BytesIO();canvas.save(b,format="PNG");z.writestr(("assets/sprites/generated/atlases/" if godot else "")+f"atlas_{page:03d}.png",b.getvalue())
             for row in reg.rows():
                 if row["status"] not in ("approved","exported"):continue
                 _,spec=reg.get(row["id"])
@@ -79,6 +79,11 @@ def texture_atlas(reg,dest,pack=None,size=1024,padding=1):
                     x+=w+padding;row_h=max(row_h,h)
             if not entries:raise ValueError("No approved sprites")
             flush();manifest={"version":1,"size":size,"padding":padding,"pages":page+1,"sprites":entries}
+            if godot:
+                from suite_v8 import atlas_texture
+                for entry in entries:
+                    path="assets/sprites/generated/atlases/textures/"+entry["path"].removesuffix(".png")+".tres"
+                    z.writestr(path,atlas_texture(entry["page"],entry["rect"]));entry["resource"]=path
             z.writestr("atlas.json",json.dumps(manifest,ensure_ascii=False,indent=2))
         stage.seek(0)
         with dest.open("xb") as out:shutil.copyfileobj(stage,out)

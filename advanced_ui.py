@@ -69,6 +69,10 @@ def timeline_window(app,sheet):
     ttk.Spinbox(win,from_=1,to=30,textvariable=fps).pack()
     image=ttk.Label(win);image.pack(expand=True)
     onion=tk.BooleanVar();ttk.Checkbutton(win,text="Onion skin",variable=onion).pack()
+    playing=tk.BooleanVar(value=True);ttk.Checkbutton(win,text="Phát animation",variable=playing).pack()
+    cache=[]
+    for p in paths:
+        with Image.open(p) as im:cache.append(im.convert("RGBA"))
     frame=0;timer=None
     def get_order():
         seq=list(map(int,sequence.get().split(",")))
@@ -96,16 +100,14 @@ def timeline_window(app,sheet):
     sequence.bind("<Return>",lambda _:redraw_strip());redraw_strip()
     def frames():
         seq=get_order();offset=direction.current()*spec["cols"]
-        result=[]
-        for i in seq:
-            with Image.open(paths[offset+i]) as im:result.append(im.convert("RGBA"))
-        return result
+        return [cache[offset+i] for i in seq]
     def tick():
         nonlocal frame,timer
         try:
-            imgs=frames();im=imgs[frame%len(imgs)]
-            if onion.get():im=Image.blend(imgs[(frame-1)%len(imgs)],im,.65)
-            im=im.resize((im.width*5,im.height*5),Image.Resampling.NEAREST);image.photo=ImageTk.PhotoImage(checker(im,(240,240)));image.configure(image=image.photo);frame+=1
+            imgs=frames();index=frame%len(imgs) if playing.get() else min(selected.get(),len(imgs)-1);im=imgs[index]
+            if onion.get():im=Image.blend(imgs[(index-1)%len(imgs)],im,.65)
+            im=im.resize((im.width*5,im.height*5),Image.Resampling.NEAREST);image.photo=ImageTk.PhotoImage(checker(im,(240,240)));image.configure(image=image.photo)
+            if playing.get():frame+=1
         except Exception:pass
         try:delay=1000//max(1,min(30,fps.get()))
         except Exception:delay=125

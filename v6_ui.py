@@ -53,7 +53,7 @@ def downloads_window(app):
 def pixel_window(app,sheet):
     row,spec=app.registry.get(sheet)
     if row["status"]!="review":raise ValueError("Chọn sheet review")
-    win=tk.Toplevel(app.root);win.title("Pixel Editor");win.geometry("760x690");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("Pixel Editor");win.geometry("920x750");win.transient(app.root);win.grab_set()
     bar=ttk.Frame(win,padding=8);bar.pack(fill="x")
     choice=ttk.Combobox(bar,values=[f"{i+1}: {c['name']}" for i,c in enumerate(spec["cells"])],state="readonly",width=35);choice.pack(side="left");choice.current(0)
     canvas=tk.Canvas(win,width=560,height=560,bg="#dce5db",highlightthickness=0);canvas.pack()
@@ -64,7 +64,7 @@ def pixel_window(app,sheet):
         bg=checker(display,display.size);canvas.photo=ImageTk.PhotoImage(bg);canvas.delete("all");canvas.create_image(0,0,image=canvas.photo,anchor="nw")
     def load(*_):
         with Image.open(app.registry.cells(sheet)[choice.current()]) as im:state["im"]=im.convert("RGBA")
-        state["dirty"]=False;state["index"]=choice.current();render()
+        state["dirty"]=False;state["index"]=choice.current();state["history"]=[];render()
     def draw(e):
         from PIL import ImageColor
         x,y=e.x//state["scale"],e.y//state["scale"];im=state["im"]
@@ -75,6 +75,17 @@ def pixel_window(app,sheet):
                 flood_fill(im,(x,y),value)
             else:im.putpixel((x,y),value)
             state["dirty"]=True;render()
+    def stroke(e):
+        state["history"].append(state["im"].copy())
+        if len(state["history"])>20:state["history"].pop(0)
+        draw(e)
+    def undo():
+        if state["history"]:
+            state["im"]=state["history"].pop();state["dirty"]=True;render()
+    def eyedrop(e):
+        x,y=e.x//state["scale"],e.y//state["scale"];im=state["im"]
+        if 0<=x<im.width and 0<=y<im.height:
+            r,g,b,a=im.getpixel((x,y));color.set(f"#{r:02x}{g:02x}{b:02x}");erase.set(a==0)
     def pick():
         c=colorchooser.askcolor(color.get(),parent=win)[1]
         if c:color.set(c)
@@ -83,6 +94,7 @@ def pixel_window(app,sheet):
         except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
     ttk.Button(bar,text="Màu",command=pick).pack(side="left",padx=4);ttk.Checkbutton(bar,text="Tẩy",variable=erase).pack(side="left");ttk.Checkbutton(bar,text="Tô vùng",variable=fill).pack(side="left")
     ttk.Button(bar,text="Lưu ô",command=save).pack(side="left")
+    ttk.Button(bar,text="Undo",command=undo).pack(side="left")
     ttk.Button(bar,text="Nạp lại ô",command=lambda:load() if discard() else None).pack(side="left")
     def discard():
         return not state.get("dirty") or messagebox.askyesno("Chưa lưu","Bỏ thay đổi chưa lưu?",parent=win)
@@ -91,4 +103,4 @@ def pixel_window(app,sheet):
         else:choice.current(state["index"])
     def close():
         if discard():win.destroy()
-    choice.bind("<<ComboboxSelected>>",change);win.protocol("WM_DELETE_WINDOW",close);canvas.bind("<Button-1>",draw);canvas.bind("<B1-Motion>",draw);load()
+    choice.bind("<<ComboboxSelected>>",change);win.protocol("WM_DELETE_WINDOW",close);canvas.bind("<Button-1>",stroke);canvas.bind("<Button-3>",eyedrop);canvas.bind("<B1-Motion>",draw);load()

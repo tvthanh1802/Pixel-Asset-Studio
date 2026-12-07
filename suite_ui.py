@@ -50,7 +50,8 @@ def atlas_dialog(app):
     if pack is None:return
     p=filedialog.asksaveasfilename(parent=app.root,defaultextension=".zip",filetypes=[("ZIP","*.zip")])
     if p:
-        report=texture_atlas(app.registry,p,pack.strip() or None,size);messagebox.showinfo("Atlas",f"{report['pages']} trang · {len(report['sprites'])} sprite")
+        godot=messagebox.askyesno("Atlas","Đóng gói kèm AtlasTexture .tres cho Godot?",parent=app.root)
+        report=texture_atlas(app.registry,p,pack.strip() or None,size,godot=godot);messagebox.showinfo("Atlas",f"{report['pages']} trang · {len(report['sprites'])} sprite")
 
 def map_composer(app):
     """Read-only preview using sprites already in workspace."""
@@ -93,6 +94,24 @@ def map_composer(app):
         render()
     def remove(e):
         placed.pop((e.x//64,e.y//64),None);render()
+    def save_map():
+        if not tiles:return
+        try:
+            from suite_v8 import map_document
+            from game_tools import atomic_json
+            p=filedialog.asksaveasfilename(parent=win,defaultextension=".json")
+            if p:atomic_json(Path(p),map_document(tiles,layout,objects,placed))
+        except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
+    def load_map():
+        nonlocal brush
+        try:
+            from suite_v8 import load_map_assets
+            p=filedialog.askopenfilename(parent=win,filetypes=[("Map JSON","*.json")])
+            if not p:return
+            t,o,l,m=load_map_assets(app.registry,json.loads(Path(p).read_text(encoding="utf-8")))
+            if len(l)!=8 or len(l[0])!=8:raise ValueError("Composer supports 8×8 only")
+            tiles[:]=t;objects[:]=o;layout[:]=l;placed.clear();placed.update(m);brush=("tile",0);render()
+        except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
     def save():
         if not tiles:return
         p=filedialog.asksaveasfilename(parent=win,defaultextension=".png")
@@ -103,5 +122,7 @@ def map_composer(app):
     ttk.Radiobutton(right,text="Nhân vật / công trình",variable=mode,value="object").pack(anchor="w")
     ttk.Button(right,text="Thêm asset làm bút",command=add).pack(fill="x",pady=8)
     ttk.Label(right,text="Click trái để đặt asset. Click phải xóa vật thể. Chọn tile cùng kích thước. Đây là preview, không tạo scene.",wraplength=270).pack()
+    ttk.Button(right,text="Lưu map JSON",command=save_map).pack(fill="x",pady=4)
+    ttk.Button(right,text="Mở map JSON",command=load_map).pack(fill="x",pady=4)
     ttk.Button(right,text="Xuất ảnh preview",command=save).pack(fill="x",pady=8)
     canvas.bind("<Button-1>",paint);canvas.bind("<Button-3>",remove)

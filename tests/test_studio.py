@@ -376,3 +376,24 @@ class TestSuiteV7(unittest.TestCase):
         self.assertEqual(im.getpixel((3,0)),(255,0,0,255))
         out=composite_map([Image.new("RGBA",(16,16),"green")],[[0,0]],[(1,0,Image.new("RGBA",(8,8),"red"))])
         self.assertEqual(out.size,(32,16));self.assertEqual(out.getpixel((24,12)),(255,0,0,255))
+
+class TestSuiteV8(unittest.TestCase):
+    def test_godot_atlas_and_map(self):
+        from suite_v7 import texture_atlas
+        from suite_v8 import map_document,load_map_assets,production_report
+        from packs import pack_plan
+        import zipfile
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);r=Registry(root/"work");s=pack_plan("world","ui",["map"],"style","template")[0];r.load_plan([s])
+            raw=io.BytesIO();Image.new("RGBA",(64,64),"green").save(raw,format="PNG");r.ingest(s["id"],raw.getvalue());r.approve(s["id"])
+            path=root/"godot.zip";manifest=texture_atlas(r,path,size=256,godot=True)
+            with zipfile.ZipFile(path) as z:
+                entry=manifest["sprites"][0];txt=z.read(entry["resource"]).decode()
+                self.assertIn('type="AtlasTexture"',txt)
+                self.assertIn("res://assets/sprites/generated/atlases/atlas_000.png",txt)
+                self.assertIn("assets/sprites/generated/atlases/atlas_000.png",z.namelist())
+            tiles=[(s["cells"][0]["path"],Image.new("RGBA",(32,32),"green"))]
+            doc=map_document(tiles,[[0]],tiles,{(0,0):0})
+            t,o,l,m=load_map_assets(r,doc);self.assertEqual(l,[[0]]);self.assertEqual(m,{(0,0):0})
+            self.assertEqual(t[0][1].size,(32,32));self.assertEqual(production_report(r)["quality"]["checked"],4)
+            r.db.close()

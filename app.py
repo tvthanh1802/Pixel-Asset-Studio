@@ -31,8 +31,8 @@ class App:
         Queue(self.registry).reconcile()
         self.page=0
         self.busy=False
-        root.title("Pixel Asset Studio V7.0 · Bright Cozy")
-        root.geometry("1380x840")
+        root.title("Pixel Asset Studio V8.0 · Bright Cozy")
+        root.geometry("1450x880")
         root.minsize(1000,680)
         theme(root)
         self.actions=[]
@@ -45,7 +45,7 @@ class App:
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
         ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
-        self.project_label=tk.StringVar(value="PixelFantasy · default · V7.0")
+        self.project_label=tk.StringVar(value="PixelFantasy · default · V8.0")
         ttk.Label(header,textvariable=self.project_label,style="Muted.TLabel").pack(side="right")
         nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
         canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
@@ -55,11 +55,24 @@ class App:
         win=canvas.create_window(0,0,window=nav,anchor="nw")
         nav.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")))
         canvas.bind("<Configure>",lambda e:canvas.itemconfigure(win,width=e.width))
+        groups=[]
+        ttk.Label(nav,text="WORKSPACE",style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(2,4))
+        for label,cmd in [("Dashboard",self.dashboard),("Thư viện hình ảnh",self.gallery)]:
+            b=ttk.Button(nav,text=label,command=cmd,style="Primary.TButton",width=21);b.pack(fill="x",pady=3);self.actions.append(b)
         def group(title,items):
-            ttk.Label(nav,text=title,style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(10,4))
+            body=ttk.Frame(nav,style="Panel.TFrame")
+            expanded=tk.BooleanVar(value=not groups)
+            def toggle():
+                expanded.set(not expanded.get());update()
+            def update():
+                head.configure(text=("▾ " if expanded.get() else "▸ ")+title)
+                if expanded.get():body.pack(fill="x",after=head)
+                else:body.pack_forget()
+            head=ttk.Button(nav,text=title,command=toggle,style="Section.TButton");head.pack(fill="x",pady=(7,2))
             for label,cmd in items:
-                b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
-        group("01  KẾ HOẠCH",[("Dashboard / lịch sử",self.dashboard),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision)])
+                b=ttk.Button(body,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
+            groups.append(body);update()
+        group("01  KẾ HOẠCH",[("Báo cáo sản xuất",self.report),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("Production Studio",lambda:production_window(self)),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision)])
         group("02  STUDIO",[("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Map Composer",lambda:self.guard(lambda:map_composer(self))),("Item Database",lambda:items_window(self))])
         group("03  XỬ LÝ",[("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Liên kết game Godot",self.link_game),("Kiểm tra dự án",self.audit),("Asset Dependencies",lambda:self.guard(lambda:dependency_window(self))),("Texture Atlas Packer",lambda:self.guard(lambda:atlas_dialog(self))),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
@@ -114,7 +127,9 @@ class App:
         self.export_button=ttk.Button(bottom,text="Xuất Godot",command=self.export,style="Primary.TButton");self.export_button.pack(side="right")
         footer=ttk.Frame(shell,padding=(0,8));footer.grid(row=2,column=0,columnspan=2,sticky="ew")
         ttk.Label(footer,textvariable=self.status).pack(side="left")
-        self.progress=ttk.Progressbar(footer,mode="indeterminate",length=160);self.progress.pack(side="right")
+        self.batch_label=tk.StringVar(value="")
+        ttk.Label(footer,textvariable=self.batch_label).pack(side="right",padx=8)
+        self.progress=ttk.Progressbar(footer,mode="determinate",length=160);self.progress.pack(side="right")
         self.search.trace_add("write",lambda *_:self.reset_page());self.filter.trace_add("write",lambda *_:self.reset_page())
         root.protocol("WM_DELETE_WINDOW",self.close)
         self.refresh()
@@ -137,6 +152,14 @@ class App:
         state=self.registry.get(self.selected())[0]["status"] if self.tree.selection() else ""
         self.approve_button.configure(state="normal" if state=="review" and not self.busy else "disabled")
         self.export_button.configure(state="normal" if state=="approved" and not self.busy else "disabled")
+    def report(self):
+        def run():
+            from suite_v8 import production_report
+            p=filedialog.asksaveasfilename(defaultextension=".json")
+            if p:
+                result=production_report(self.registry);Path(p).write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+                messagebox.showinfo("Báo cáo","Đã xuất tiến độ, lịch sử, QC và palette.")
+        self.guard(run)
     def palette_qc(self):
         def run():
             from suite_v7 import palette_audit
@@ -183,7 +206,7 @@ class App:
                     if not messagebox.askyesno("Chuyển workspace","Dữ liệu dự án hiện tại vẫn được giữ. Tiếp tục?",parent=win):return
                     new=Registry(workspace_path(self.base,name))
                     self.registry.db.close();self.registry=new;self.project=name;self.workflow=None;self.reference=None;Queue(new).reconcile()
-                    self.project_label.set(name+" · V7.0");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
+                    self.project_label.set(name+" · V8.0");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
                 except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
             ttk.Button(win,text="Mở / tạo workspace",command=switch).pack(pady=12)
         self.guard(run)
@@ -410,25 +433,27 @@ class App:
         if provider=="Muse" and not key:raise ValueError("Cấu hình MUSE_GATEWAY_KEY trong CMD trước khi chạy")
         if not messagebox.askyesno("Tạo ảnh",f"Gửi tối đa {len(ids)} yêu cầu {provider}, tuần tự. Xác nhận quyền và hạn mức?"):return
         batch=batch or Queue(self.registry).create(ids,provider)
-        self.busy=True;self.stopping=False;self.update_controls();self.progress.start(12)
+        self.busy=True;self.stopping=False;self.update_controls();self.progress.configure(maximum=len(ids),value=0);self.batch_label.set(f"0/{len(ids)}")
         def worker():
             reg=None
             try:
                 reg=Registry(self.registry.root);q=Queue(reg)
-                for i in ids:
+                for n,i in enumerate(ids,1):
                     if self.stopping:break
                     if not q.begin(batch,i):continue
                     self.root.after(0,lambda i=i:self.status.set("Đang tạo "+i))
                     try:reg.ingest(i,generate_comfy(reg.get(i)[1],workflow,reference=reference) if provider=="ComfyUI" else generate(reg.get(i)[1],key))
                     except Exception as e:
                         q.finish(batch,i,str(e));reg.error(i,str(e));self.root.after(0,lambda:self.status.set("Dừng hàng đợi do lỗi; xem chi tiết sheet"));break
-                    q.finish(batch,i);self.root.after(0,self.refresh)
+                    q.finish(batch,i);self.root.after(0,lambda n=n:self.batch_progress(n,len(ids)));self.root.after(0,self.refresh)
             except Exception:
                 self.root.after(0,lambda:self.status.set("Dừng: lỗi lưu tiến trình; kiểm tra lịch sử"))
             finally:
                 if reg is not None:reg.db.close()
                 self.root.after(0,self.finished)
         threading.Thread(target=worker,daemon=True).start()
+    def batch_progress(self,n,total):
+        self.progress.configure(value=n);self.batch_label.set(f"{n}/{total}")
     def finished(self):
         self.busy=False;self.progress.stop();self.refresh();self.preview()
         if not self.status.get().startswith("Dừng"):self.status.set("Hoàn tất lượt chạy")

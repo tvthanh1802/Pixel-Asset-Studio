@@ -121,3 +121,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Pixel Editor có tô vùng cùng RGBA; Character Layer Studio bật/tắt lớp để xem biến thể; Map Composer preview nhiều tile cùng kích thước và vật thể/nhân vật/công trình theo vị trí chân, xuất PNG, chưa tạo TileMap runtime.
 - QC bảng màu toàn dự án: thống kê tỷ lệ pixel gần palette theo sheet, xuất JSON; chỉ là chỉ số màu, không đánh giá ngữ nghĩa/chất lượng nghệ thuật.
 - V7.0 cần nghiệm thu Windows và Godot thật; test Python chạy trên fixture, không phải audit repo PixelFantasy thật.
+
+## V7.1–V8.0 — Professional Asset Studio RC
+- Menu sidebar theo nhóm có thể thu gọn/mở lại, Dashboard/Gallery truy cập nhanh, phân trang giữ nguyên. Gallery lọc trạng thái và category, hiển thị số ô. Tiến độ batch có thanh xác định và n/tổng, chỉ cập nhật khi lưu thành công.
+- Pixel Editor: undo tối đa 20 nét trong phiên chỉnh, click phải lấy màu RGB, tô vùng, tẩy alpha; không sửa atlas gốc. Animation preview: cache frame trong RAM, phát/tạm dừng và xem frame đã chọn.
+- Map Composer: lưu/mở map JSON bản 1 với đường dẫn asset, lưới nền và vị trí vật thể. Tải lại từ workspace, không tự tạo Godot scene; UI vẫn 8×8, một lớp vật thể trên nền. 
+- Texture Atlas Packer có tùy chọn ZIP Godot: PNG tại assets/sprites/generated/atlases, AtlasTexture .tres trỏ vào trang và rectangle, filter_clip bật. Không sửa scene hiện hữu. Kiểm tra xung đột trước khi giải nén; các gói atlas dùng cùng root, không giải nén đè lên gói khác. Godot importer chưa chạy thật.
+- Báo cáo sản xuất JSON tổng hợp số sheet/cell theo trạng thái, số job theo state, QC và palette. Benchmark fixture catalog 755 sheet/10.256 ô: load khoảng 0,09 giây và phân trang trung bình 9,5 ms (20 lượt, không gồm GUI, không phải benchmark Windows).
+- V8.0 vẫn là RC, kiểm thử Python đạt nhưng GUI Windows, EXE, model AI và Godot importer cần nghiệm thu trực tiếp.

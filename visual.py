@@ -1,5 +1,6 @@
 """Gallery and mouse-based cell editor."""
 import tkinter as tk
+import json
 from tkinter import ttk,messagebox
 from PIL import Image,ImageTk,ImageDraw
 from processing import crop_from_display, remove_border_background
@@ -16,16 +17,18 @@ def checker(im, size):
 def gallery(app):
     win=tk.Toplevel(app.root);win.title("Visual Asset Library");win.geometry("900x660");win.transient(app.root);win.grab_set()
     state={"page":0};photos=[]
-    query=tk.StringVar();label=tk.StringVar();status=tk.StringVar(value="Tất cả")
+    query=tk.StringVar();label=tk.StringVar();status=tk.StringVar(value="Tất cả");category=tk.StringVar(value="Tất cả")
     bar=ttk.Frame(win,padding=8);bar.pack(fill="x")
     ttk.Entry(bar,textvariable=query).pack(side="left",fill="x",expand=True)
     ttk.Label(bar,textvariable=label).pack(side="right")
     ttk.Combobox(bar,textvariable=status,values=["Tất cả","review","approved","exported"],state="readonly",width=12).pack(side="right",padx=8)
+    categories=sorted({json.loads(r["spec"]).get("category","other") for r in app.registry.rows()})
+    ttk.Combobox(bar,textvariable=category,values=["Tất cả",*categories],state="readonly",width=12).pack(side="right")
     grid=ttk.Frame(win,padding=8);grid.pack(fill="both",expand=True)
     def refresh():
         for child in grid.winfo_children():child.destroy()
         photos.clear()
-        rows=[r for r in app.registry.rows() if query.get().lower() in r["id"].lower() and r["status"]!="pending" and (status.get()=="Tất cả" or status.get()==r["status"])]
+        rows=[r for r in app.registry.rows() if query.get().lower() in r["id"].lower() and r["status"]!="pending" and (status.get()=="Tất cả" or status.get()==r["status"]) and (category.get()=="Tất cả" or category.get()==json.loads(r["spec"]).get("category","other"))]
         count=max(1,(len(rows)+11)//12);state["page"]=min(state["page"],count-1)
         label.set(f"{len(rows)} atlas · {state['page']+1}/{count}")
         for i,r in enumerate(rows[state["page"]*12:state["page"]*12+12]):
@@ -36,13 +39,14 @@ def gallery(app):
                 photos.append(photo);ttk.Label(card,image=photo).pack()
             def choose(id=r["id"]):
                 app.search.set(id);app.filter.set("Tất cả");app.tree.selection_set(id);app.tree.see(id);app.preview();win.destroy()
+            ttk.Label(card,text=r["status"]+" · "+str(len(json.loads(r["spec"])["cells"]))+" ô").pack()
             ttk.Button(card,text=r["id"],command=choose).pack(fill="x")
         for col in range(4):grid.columnconfigure(col,weight=1)
     def move(n):state["page"]=max(0,state["page"]+n);refresh()
     foot=ttk.Frame(win);foot.pack(fill="x")
     ttk.Button(foot,text="Trang trước",command=lambda:move(-1)).pack(side="left")
     ttk.Button(foot,text="Trang sau",command=lambda:move(1)).pack(side="right")
-    query.trace_add("write",lambda *_:refresh());status.trace_add("write",lambda *_:refresh());refresh()
+    query.trace_add("write",lambda *_:refresh());status.trace_add("write",lambda *_:refresh());category.trace_add("write",lambda *_:refresh());refresh()
 
 def editor(app,sheet_id):
     row,spec=app.registry.get(sheet_id)
