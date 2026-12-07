@@ -17,6 +17,9 @@ GUIDANCE={
 }
 def provider_prompt(spec,provider="Muse"):
     if provider not in ("Muse","ComfyUI"):raise ValueError("Unknown provider")
+    if spec.get("prompt_version")==4000:
+        from prompt_v4000 import premium_prompt
+        return premium_prompt(spec,provider)
     base=prompt(spec);extra=GUIDANCE.get(spec.get("category"),"Consistent pixel scale, silhouette and palette across cells.")
     format_hint="Return one atlas image only, without labels or captions." if provider=="Muse" else ("Single portrait atlas, clean illustration, no labels, no grid lines." if spec.get("category")=="portrait" else "Single sprite atlas, hard pixel edges, no labels, no grid lines.")
     from prompt_v1100 import art_guidance

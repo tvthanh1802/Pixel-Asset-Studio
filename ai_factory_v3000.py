@@ -7,7 +7,7 @@ from suite_v9 import provider_prompt
 
 CATEGORIES={"item":(32,32),"icon":(32,32),"prop":(32,32),"environment":(64,64),"building":(64,64),"character":(16,32),"portrait":(96,96),"tile":(16,16)}
 
-def compile_list(text,pack,category,style,grid=1):
+def compile_list(text,pack,category,style,grid=1,premium=False):
     if not re.fullmatch(r"[a-z0-9_-]{1,28}",pack):raise ValueError("Pack ID: lowercase ASCII, 1–28")
     if category not in CATEGORIES or type(grid)!=int or grid not in (1,2,3,4):raise ValueError("Invalid category or grid")
     if not 1<=len(style.strip())<=4000:raise ValueError("Style required, max 4000 characters")
@@ -30,7 +30,7 @@ def compile_list(text,pack,category,style,grid=1):
         group=entries[i:i+n*n];i+=n*n
         sid="ai_"+pack+"_"+hashlib.sha256(json.dumps([category,[x[0] for x in group]],ensure_ascii=False).encode()).hexdigest()[:24]
         cells=[{"name":desc,"path":f"assets/{'tilesets' if category=='tile' else 'sprites'}/generated/{pack}/{category}/{name}.png"} for name,desc in group]
-        specs.append(validate({"id":sid,"pack":pack,"category":category,"rows":n,"cols":n,"width":w,"height":h,"style":style.strip(),"cells":cells}))
+        specs.append(validate({"id":sid,"pack":pack,"category":category,"rows":n,"cols":n,"width":w,"height":h,"style":style.strip(),"cells":cells,**({"prompt_version":4000} if premium else {})}))
     return specs
 
 def inspect_plan(reg,specs,provider):

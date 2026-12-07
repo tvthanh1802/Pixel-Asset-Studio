@@ -4,10 +4,11 @@ from pathlib import Path
 import json
 from ai_factory_v3000 import CATEGORIES,compile_list,inspect_plan,register_plan,next_batch
 from studio import STYLE
+from prompt_v4000 import PROFILES
 
 def ai_factory_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("AI Asset Factory V3000");win.geometry("1080x780");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Asset Factory V4000");win.geometry("1080x780");win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="AI Asset Factory · Tạo ảnh hàng loạt",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
@@ -16,6 +17,8 @@ def ai_factory_window(app):
         ttk.Label(bar,text=label).pack(side="left",padx=3)
         widget=ttk.Combobox(bar,textvariable=var,values=opts,state="readonly",width=width) if opts else ttk.Entry(bar,textvariable=var,width=width)
         widget.pack(side="left",padx=2)
+    premium=tk.BooleanVar(value=True)
+    ttk.Checkbutton(body,text="Premium Prompt V4000 (mô tả theo loại asset)",variable=premium).pack(anchor="w")
     ttk.Label(body,text="Phong cách chung (áp dụng cho tất cả ảnh)").pack(anchor="w")
     style=tk.Text(body,height=3,wrap="word");style.pack(fill="x");style.insert("1.0",STYLE)
     ttk.Label(body,text="Danh sách: asset_id | mô tả ảnh (mỗi dòng một asset, tối đa 5.000)").pack(anchor="w",pady=(8,3))
@@ -33,7 +36,7 @@ def ai_factory_window(app):
     state={}
     def plan():
         if reg is not app.registry:raise ValueError("Dự án đã thay đổi")
-        specs=compile_list(entries.get("1.0","end"),pack.get(),category.get(),style.get("1.0","end"),int(grid.get()))
+        specs=compile_list(entries.get("1.0","end"),pack.get(),category.get(),style.get("1.0","end"),int(grid.get()),premium.get())
         return specs,inspect_plan(reg,specs,provider.get())
     def show():
         specs,rows=plan();state.update(specs=specs,rows=rows,provider=provider.get())
