@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V200.0 RC
+# Pixel Asset Studio — V300.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -304,3 +304,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Xuất báo cáo JSON, hoặc chạy `python smoke_v200.py`; RELEASE_CHECK.cmd tự chạy bài smoke.
 - Không thay cho nghiệm thu GUI Windows, Godot runtime hoặc tạo ảnh AI thật. V200 nối trực tiếp V120, không tuyên bố đã thực hiện hết roadmap trung gian.
 - Build Windows: BUILD_EXE.cmd → dist/v200/PixelAssetStudio.
+
+## V300.0 RC — Existing Asset Import
+
+- Xử lý → Nhập asset từ Godot: quét PNG trong assets/sprites và assets/tilesets, xem kích thước và trạng thái, nhập tối đa 100 file/lượt.
+- Mỗi PNG là một sheet 1×1 giữ kích thước, đường dẫn và byte PNG gốc. Không tự cắt atlas, không tự duyệt hay chỉnh game.
+- Bỏ qua đường dẫn không hợp lệ, PNG rỗng/lớn hơn 512 px, file đã đăng ký. Kiểm tra hash lại trước khi nhập; không ghi đè kết quả cũ.
+- V300 nối trực tiếp V200, chưa thực hiện toàn bộ roadmap trung gian. Windows build dist/v300/PixelAssetStudio.

@@ -3,7 +3,7 @@ import unicodedata
 import tkinter as tk
 from tkinter import ttk
 
-VERSION="V200.0 RC"
+VERSION="V300.0 RC"
 
 def normalize(value):
     return "".join(c for c in unicodedata.normalize("NFD",value.casefold().replace("đ","d")) if not unicodedata.combining(c))
