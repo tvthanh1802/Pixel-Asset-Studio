@@ -7,6 +7,7 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
 from studio import Registry, prompt, generate
+from unified_ui import unified_window
 from release_v30_ui import release_center
 from release_ui import release_window
 from director_ui import director_window
@@ -37,7 +38,7 @@ class App:
         Queue(self.registry).reconcile()
         self.page=0
         self.busy=False
-        root.title("Pixel Asset Studio V30.0 RC · Bright Cozy")
+        root.title("Pixel Asset Studio V40.0 RC · Bright Cozy")
         root.geometry("1450x880")
         root.minsize(1000,680)
         theme(root)
@@ -51,7 +52,7 @@ class App:
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
         ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
-        self.project_label=tk.StringVar(value="PixelFantasy · default · V30.0 RC")
+        self.project_label=tk.StringVar(value="PixelFantasy · default · V40.0 RC")
         ttk.Label(header,textvariable=self.project_label,style="Muted.TLabel").pack(side="right")
         nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
         canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
@@ -63,7 +64,7 @@ class App:
         canvas.bind("<Configure>",lambda e:canvas.itemconfigure(win,width=e.width))
         groups=[]
         ttk.Label(nav,text="WORKSPACE",style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(2,4))
-        for label,cmd in [("Dashboard",self.dashboard),("Thư viện hình ảnh",self.gallery)]:
+        for label,cmd in [("Unified Studio V40",lambda:self.guard(lambda:unified_window(self))),("Dashboard",self.dashboard),("Thư viện hình ảnh",self.gallery)]:
             b=ttk.Button(nav,text=label,command=cmd,style="Primary.TButton",width=21);b.pack(fill="x",pady=3);self.actions.append(b)
         def group(title,items):
             body=ttk.Frame(nav,style="Panel.TFrame")
@@ -213,7 +214,7 @@ class App:
                     if not messagebox.askyesno("Chuyển workspace","Dữ liệu dự án hiện tại vẫn được giữ. Tiếp tục?",parent=win):return
                     new=Registry(workspace_path(self.base,name))
                     self.registry.db.close();self.registry=new;self.project=name;self.workflow=None;self.reference=None;Queue(new).reconcile()
-                    self.project_label.set(name+" · V30.0 RC");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
+                    self.project_label.set(name+" · V40.0 RC");self.search.set("");self.filter.set("Tất cả");self.refresh();win.destroy()
                 except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
             ttk.Button(win,text="Mở / tạo workspace",command=switch).pack(pady=12)
         self.guard(run)

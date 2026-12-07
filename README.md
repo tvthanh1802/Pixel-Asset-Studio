@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V30.0 RC
+# Pixel Asset Studio — V40.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -171,3 +171,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Lưu báo cáo JSON và biên bản nghiệm thu thủ công 7 mục. PASS thủ công không thay thế test thực tế.
 - Build EXE: dist/v30/PixelAssetStudio. V20 ZIP và workspace hiện hữu vẫn tương thích.
 - Nhảy trực tiếp V20 → V30 RC, không tuyên bố đã triển khai toàn bộ roadmap V21–V29. Chưa gọi Stable trước nghiệm thu Windows, Godot và provider thật.
+
+## V40.0 RC — Unified Asset Studio
+- WORKSPACE → Unified Studio V40: danh mục tập trung, tìm nhiều từ theo ID/tên/path, lọc pack/loại/trạng thái, phân trang 50 atlas.
+- Xem trước atlas, mapping PNG, prompt theo provider đang chọn; mở đúng sheet trong workspace để tạo/chỉnh/duyệt.
+- Điều hướng nhanh Asset Director, kiểm tra sẵn sàng Godot, Production Release và Release Center.
+- Index chỉ đọc registry hiện tại, không thay đổi schema hoặc tạo lại ảnh. Kiểm thử 755 atlas / 10.256 ô kế hoạch.
+- Build EXE vào dist/v40; giữ PIXEL_STUDIO_HOME để tái sử dụng workspace.
+- V40 là RC nâng từ V30; không tuyên bố toàn bộ roadmap V31–V39 hoàn thành. Chưa nghiệm thu GUI Windows/Godot/provider thật.

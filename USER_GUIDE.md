@@ -47,3 +47,8 @@ Có thể xuất CSV danh mục và JSON báo cáo riêng. Sau khi build EXE V20
 4. Stage file mới: chọn đường dẫn thư mục mới ngoài game. Chỉ file chưa có ở game được sao chép; kể cả metadata mới cũng cần xem lại nếu nó tham chiếu asset xung đột. Không tự chép staging vào game; xem báo cáo update-report.json và backup trước khi tích hợp thủ công.
 5. Tab Nghiệm thu thủ công: chọn trạng thái thực tế rồi lưu JSON.
 6. BUILD_EXE.cmd xuất dist/v30; giữ PIXEL_STUDIO_HOME nếu muốn dùng chung dữ liệu.
+
+## Unified Studio V40
+Mở WORKSPACE → Unified Studio V40. Chọn pack, loại asset và trạng thái, hoặc tìm nhiều từ trong tên/đường dẫn.
+Chọn atlas để xem ảnh, mapping và prompt. Mở atlas đưa bạn về màn hình chính để tạo, QC và duyệt.
+Các nút dưới cùng mở Asset Director, kiểm tra sẵn sàng và công cụ phát hành. Mở lại Unified Studio để cập nhật index sau khi sửa dữ liệu.
