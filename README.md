@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V10000.0 RC
+# Pixel Asset Studio — V30000.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -256,3 +256,12 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Lọc, tìm kiếm, phân trang 100 dòng và xuất JSON chứa hash kỳ vọng/thực tế. Các dòng lỗi có thể cùng nói về một tài nguyên.
 - Đạt kiểm tra tĩnh chỉ khi có file khớp, không có lỗi hoặc sheet chưa hoàn thành và không có file quét bị bỏ qua. Không xác nhận chất lượng mỹ thuật, runtime Godot, tham chiếu động hay UID.
 - Build Windows: BUILD_EXE.cmd → dist/v10000/PixelAssetStudio.
+
+## V30000.0 RC — Godot Editor Bridge
+
+- Xuất game → Godot Editor Bridge V30000: xuất ZIP addon và catalog JSON riêng.
+- Giải nén ZIP vào thư mục gốc game (không ghi đè addon đã có), bật Pixel Asset Bridge trong Project Settings → Plugins.
+- Trong dock Pixel Assets, Load catalog, chọn JSON đã xuất. Catalog phải cùng tên project; đây là kiểm tra đơn giản, không phải định danh duy nhất.
+- Tìm kiếm, lọc lỗi, phân trang 100 asset, bấm đúp để chuyển tới FileSystem. Trạng thái hash là snapshot khi xuất; trạng thái thiếu file được kiểm tra lại khi hiển thị. Xuất catalog mới sau thay đổi.
+- Addon chỉ chạy trong editor, không sửa scene/gameplay, không dùng mạng. Đã kiểm tra khởi động addon và nạp catalog mẫu bằng Godot 4.7.2 headless; chưa nghiệm thu thao tác GUI trên Windows.
+- Build Windows: BUILD_EXE.cmd → dist/v30000/PixelAssetStudio.
