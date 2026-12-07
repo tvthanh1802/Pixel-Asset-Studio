@@ -1,15 +1,17 @@
 import os,queue,threading
 import tkinter as tk
 from tkinter import ttk,messagebox
-from director_v5000 import plan
+from director_v5000 import plan,load_settings,save_settings
 
 def director_dialog(parent,root,category,style,on_result):
-    win=tk.Toplevel(parent);win.title("AI Prompt Director V5000");win.geometry("720x530");win.transient(parent);win.grab_set()
+    win=tk.Toplevel(parent);win.title("AI Prompt Director V5300");win.geometry("720x530");win.transient(parent);win.grab_set()
     body=ttk.Frame(win,padding=16);body.pack(fill="both",expand=True)
     ttk.Label(body,text="Mô tả game, khu vực, tài nguyên muốn tạo").pack(anchor="w")
     brief=tk.Text(body,height=10,wrap="word");brief.pack(fill="both",expand=True)
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
-    total=tk.StringVar(value="100");group=tk.StringVar(value="10")
+    settings=load_settings(root,category)
+    brief.insert("1.0",settings["game"])
+    total=tk.StringVar(value=str(settings["total"]));group=tk.StringVar(value=str(settings["group"]))
     for label,var in (("Số asset",total),("Mỗi câu hỏi (1–25)",group)):
         ttk.Label(bar,text=label).pack(side="left",padx=4);ttk.Entry(bar,textvariable=var,width=7).pack(side="left")
     info=tk.StringVar(value="Muse Chat · tuần tự · cache từng nhóm hợp lệ")
@@ -22,7 +24,9 @@ def director_dialog(parent,root,category,style,on_result):
             if not 1<=n<=5000 or not 1<=g<=25 or not game:raise ValueError("Nhập mô tả và số lượng hợp lệ")
             key=os.environ.get("MUSE_GATEWAY_KEY","")
             if not key:raise ValueError("Thiếu MUSE_GATEWAY_KEY")
-            if not messagebox.askyesno("Muse Chat",f"Gửi tối đa {(n+g-1)//g} yêu cầu tuần tự (bỏ qua cache). Xác nhận?",parent=win):return
+            if not messagebox.askyesno("Muse Chat",f"Gửi tối đa {(n+g-1)//g} yêu cầu tuần tự (nhóm đã cache sẽ không gửi lại). Xác nhận?",parent=win):return
+        except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win);return
+        try:save_settings(root,category,game,n,g)
         except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win);return
         event.clear();running=True;button.configure(state="disabled")
         def work():
@@ -40,7 +44,10 @@ def director_dialog(parent,root,category,style,on_result):
                 if kind=="error":info.set("Dừng: "+value+" · chạy lại cùng cấu hình để dùng cache")
                 else:
                     if value and messagebox.askyesno("Kết quả",f"Đưa {len(value)} mô tả vào danh sách (thay danh sách hiện tại)?",parent=win):
-                        win.destroy();parent.grab_set();on_result(value);return
+                        win.destroy();parent.grab_set()
+                        try:on_result(value)
+                        except Exception as e:messagebox.showerror("Lỗi",str(e),parent=parent)
+                        return
                     info.set(f"Đã lưu {len(value)} asset vào cache")
         if running:win.after(100,poll)
     def close():

@@ -1,5 +1,7 @@
 """Muse Chat prompt planning, bounded requests and resumable local cache."""
 import hashlib,json,re,sqlite3,urllib.request
+from contextlib import closing
+from game_tools import atomic_json
 from pathlib import Path
 
 def question(game,category,style,start,count,previous=()):
@@ -44,20 +46,36 @@ def chat(prompt,key):
 def plan(root,game,category,style,total,group,key,stop=lambda:False,progress=lambda n,t:None,request=chat):
     if type(total)!=int or not 1<=total<=5000 or type(group)!=int or not 1<=group<=25:raise ValueError("Invalid count")
     rows=[]
-    from contextlib import closing
     with closing(sqlite3.connect(Path(root)/"director-v5000.sqlite")) as db:
-        try:
-            db.execute("CREATE TABLE IF NOT EXISTS groups (digest TEXT PRIMARY KEY, result TEXT NOT NULL)")
-            for start in range(1,total+1,group):
-                if stop():break
-                count=min(group,total-start+1);previous=[r["id"] for r in rows]
-                prompt=question(game,category,style,start,count,previous)
-                digest=hashlib.sha256(prompt.encode()).hexdigest()
-                cached=db.execute("SELECT result FROM groups WHERE digest=?",(digest,)).fetchone()
-                content=cached[0] if cached else request(prompt,key)
-                result=parse(content,count,previous)
-                if not cached:
-                    with db:db.execute("INSERT INTO groups VALUES (?,?)",(digest,json.dumps({"assets":result},ensure_ascii=False)))
-                rows.extend(result);progress(len(rows),total)
-        finally:db.close()
+        db.execute("CREATE TABLE IF NOT EXISTS groups (digest TEXT PRIMARY KEY, result TEXT NOT NULL)")
+        for start in range(1,total+1,group):
+            if stop():break
+            count=min(group,total-start+1);previous=[r["id"] for r in rows]
+            prompt=question(game,category,style,start,count,previous)
+            digest=hashlib.sha256(prompt.encode()).hexdigest()
+            cached=db.execute("SELECT result FROM groups WHERE digest=?",(digest,)).fetchone()
+            content=cached[0] if cached else request(prompt,key)
+            result=parse(content,count,previous)
+            if not cached:
+                with db:db.execute("INSERT INTO groups VALUES (?,?)",(digest,json.dumps({"assets":result},ensure_ascii=False)))
+            rows.extend(result);progress(len(rows),total)
     return rows
+
+def save_settings(root,category,game,total,group):
+    from ai_factory_v3000 import CATEGORIES
+    if category not in CATEGORIES or not isinstance(game,str) or not game.strip() or len(game)>12000:
+        raise ValueError("Invalid brief")
+    if type(total)!=int or type(group)!=int or not 1<=total<=5000 or not 1<=group<=25:
+        raise ValueError("Invalid count")
+    atomic_json(Path(root)/("director-settings-"+category+".json"),{"game":game,"total":total,"group":group})
+
+def load_settings(root,category):
+    from ai_factory_v3000 import CATEGORIES
+    if category not in CATEGORIES:raise ValueError("Invalid category")
+    p=Path(root)/("director-settings-"+category+".json")
+    if not p.exists():return {"game":"","total":20,"group":10}
+    try:
+        data=json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(data["game"],str) or len(data["game"])>12000 or type(data["total"])!=int or type(data["group"])!=int or not 1<=data["total"]<=5000 or not 1<=data["group"]<=25:raise ValueError()
+        return data
+    except (ValueError,KeyError,TypeError):return {"game":"","total":20,"group":10}

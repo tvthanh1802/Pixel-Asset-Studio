@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V5000.0 RC
+# Pixel Asset Studio — V5300.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -354,3 +354,9 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - AI Asset Factory → AI viết prompt: nhập brief, chọn loại asset/phong cách, số lượng 1–5000, nhóm 1–25. Muse Chat qua local Gateway 1413, tuần tự, dừng khi lỗi.
 - JSON kiểm tra số lượng, ID và mô tả; cache SQLite từng nhóm thành công. Chạy lại cùng cấu hình để khôi phục. Không tự retry.
 - Xác nhận thay danh sách, sửa mô tả nếu cần, xem prompt Premium, chạy hàng đợi ảnh riêng. Không lưu key. Chưa test Muse Web trực tiếp.
+
+## V5300 — Workflow polish
+- AI Prompt Director nhớ brief và số lượng theo loại asset, mặc định 20 asset để thử nghiệm nhỏ. Không lưu key.
+- Prompt/mapping chỉ đọc; chỉnh mô tả trong danh sách và xem lại trước khi chạy.
+- Kiểm thử offline cache sau lỗi, trùng ID, mapping và cấu hình. Chưa nghiệm thu Muse thực tế hoặc GUI Windows.
+- Build Windows: dist/v5300/PixelAssetStudio.

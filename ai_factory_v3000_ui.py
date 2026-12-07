@@ -8,7 +8,7 @@ from prompt_v4000 import PROFILES
 
 def ai_factory_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("AI Asset Factory V5000");win.geometry("1080x780");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Asset Factory V5300");win.geometry("1080x780");win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="AI Asset Factory · Tạo ảnh hàng loạt",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
@@ -31,7 +31,7 @@ def ai_factory_window(app):
         tree.heading(k,text=label);tree.column(k,width=w)
     scroll=ttk.Scrollbar(page,command=tree.yview);tree.configure(yscrollcommand=scroll.set);scroll.pack(side="right",fill="y");tree.pack(fill="both",expand=True)
     detail=ttk.Frame(tabs);tabs.add(detail,text="Prompt / mapping")
-    prompt=tk.Text(detail,wrap="word");prompt.pack(fill="both",expand=True)
+    prompt=tk.Text(detail,wrap="word",state="disabled");prompt.pack(fill="both",expand=True)
     info=tk.StringVar();ttk.Label(body,textvariable=info,wraplength=1000).pack(anchor="w")
     state={}
     def plan():
@@ -51,7 +51,7 @@ def ai_factory_window(app):
         if not tree.selection():return
         r=next((r for r in state.get("rows",[]) if r["id"]==tree.selection()[0]),None)
         if r:
-            prompt.delete("1.0","end");prompt.insert("1.0",r["prompt"]+"\n\n"+"\n".join(r["paths"]))
+            prompt.configure(state="normal");prompt.delete("1.0","end");prompt.insert("1.0",r["prompt"]+"\n\n"+"\n".join(r["paths"]));prompt.configure(state="disabled")
     def import_text():
         p=filedialog.askopenfilename(parent=win,filetypes=[("Text","*.txt *.csv"),("All","*.*")])
         if p:
