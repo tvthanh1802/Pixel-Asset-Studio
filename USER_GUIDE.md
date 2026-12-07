@@ -32,3 +32,10 @@ P0 là thiết yếu, P1 mở rộng, P2 hoàn thiện. Kiểm tra trạng thái
 Nhập kế hoạch chỉ thêm mục mới; Nhập & chạy hàng đợi chỉ gửi các mục chưa có ảnh sau khi xác nhận.
 Nếu thiết kế thay đổi làm xung đột ID hoặc đường dẫn, dùng pack mới hoặc điều chỉnh yêu cầu; không ghi đè ảnh cũ.
 Thư mục build hiện tại là dist/v11; giữ PIXEL_STUDIO_HOME nếu dùng chung workspace.
+
+## Production Release V20 RC
+Vào Xuất game → Production Release V20, chọn pack cần phát hành (hoặc Tất cả).
+Chọn Godot nếu muốn kiểm tra xung đột với dự án đích. Xem báo cáo; duyệt và sửa mọi sheet bị BLOCKED.
+Tạo ZIP release chỉ khi toàn bộ phạm vi đã chọn đạt gate. ZIP không sửa trạng thái sheet hay game.
+Nút Kiểm tra ZIP đối chiếu checksum và đường dẫn, không giải nén. Checksum phát hiện thay đổi dữ liệu, không chứng minh tác giả.
+Có thể xuất CSV danh mục và JSON báo cáo riêng. Sau khi build EXE V20, chạy checklist Windows ở trên; không xóa workspace cũ.

@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V11.0
+# Pixel Asset Studio — V20.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -155,3 +155,12 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Xuất JSON tương thích registry hoặc nhập & chạy hàng đợi hiện hành (có xác nhận, bỏ qua sheet đã có kết quả).
 - Đây là trình biên dịch yêu cầu có cấu trúc, không phải LLM đọc tự do toàn bộ tài liệu game. Không tự gửi thiết kế sang dịch vụ.
 - EXE V11: dist/v11/PixelAssetStudio. 45 kiểm thử local; Windows/Godot/provider thật chưa nghiệm thu.
+
+## V20.0 RC — Production Release
+- Xuất game → Production Release V20: kiểm tra toàn bộ hoặc từng pack. Chặn nếu có sheet chưa duyệt, thiếu PNG, sai kích thước, metadata lỗi hoặc xung đột đích Godot khi đã chọn dự án.
+- Xuất báo cáo JSON và danh mục CSV; catalog có bộ lọc ở tầng logic.
+- ZIP release có phiên bản, manifest SHA-256 và báo cáo nghiệm thu. Kiểm tra ZIP mà không giải nén; không ghi đè ZIP cũ.
+- Đóng gói từng ảnh, không giữ toàn bộ PNG trong RAM.
+- 48 test local, gồm catalog 755 atlas / 10.256 ô dự kiến và kiểm tra ZIP bị sửa.
+- Bản này nhảy từ V11 đến V20 RC; không tuyên bố các tính năng V12–V19 trong roadmap đã hoàn thành. Windows/Godot/provider thực tế cần nghiệm thu.
+- BUILD_EXE.cmd: dist/v20/PixelAssetStudio; PIXEL_STUDIO_HOME giữ workspace.
