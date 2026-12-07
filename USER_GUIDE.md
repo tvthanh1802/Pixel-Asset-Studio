@@ -76,3 +76,6 @@ Xuất game → Release Verifier V1020 → Kiểm tra ZIP. Sau khi tích hợp a
 
 ## Pixel Art Prompt Lab V1100
 Chọn atlas → Xử lý → Pixel Art Prompt Lab. Chọn Muse hoặc ComfyUI để xem prompt chính xác tương ứng; copy hoặc xuất JSON. Cảnh báo kích thước chỉ là gợi ý, không chặn asset tùy chỉnh. Prompt mới áp dụng cho yêu cầu tạo ảnh sau khi cập nhật, không thay đổi ảnh cũ.
+
+## Animation Timing Studio V1200
+Chọn animation có ảnh → Xử lý → Animation Timing V1200. Chọn hướng, FPS và hệ số từng frame. Ví dụ FPS 8, duration 2.0 tương ứng 250ms. Lưu khi sheet đang review, trước khi duyệt. Xuất GIF hướng đang xem để kiểm tra; GIF có độ chính xác thời gian giới hạn theo định dạng. Xuất TRES qua quy trình hiện có.

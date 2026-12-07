@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1100.0 RC
+# Pixel Asset Studio — V1200.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -226,3 +226,8 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Quy chuẩn riêng cho animation, portrait, tileset, building, interior, creature, seasonal, UI và VFX; không ép chân dung anime thành sprite pixel nhỏ.
 - Prompt preview và adapter Muse/ComfyUI dùng cùng hàm; không ghi đè ảnh đã tạo.
 - 72 test local; EXE dist/v1100. Chất lượng ảnh AI thực tế chưa kiểm chứng; không tuyên bố toàn bộ V1030–V1090 hoàn thành.
+
+## V1200.0 RC — Animation Timing Studio
+- Xử lý → Animation Timing V1200: chọn hướng, xem playback theo thứ tự timeline, chỉnh FPS và hệ số thời lượng từng frame (0.25–8).
+- Lưu timing chỉ khi sheet ở review; GIF preview không ghi đè file cũ. SpriteFrames TRES dùng hệ số duration, mặc định 1.0 tương thích sheet cũ.
+- 74 test local; EXE dist/v1200. Godot runtime và GUI Windows cần nghiệm thu. Nâng trực tiếp từ V1100, chưa hoàn thành toàn bộ V1110–V1190.
