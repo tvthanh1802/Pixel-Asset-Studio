@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V1000.0 RC
+# Pixel Asset Studio — V2000.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -326,3 +326,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Xuất sheet đủ điều kiện sau khi chọn và xác nhận; kiểm tra lại toàn bộ lựa chọn trước khi viết, giữ nguyên file khác nội dung. Báo cáo JSON không ghi đè.
 - Tham khảo quy trình import Godot (https://github.com/godotengine/godot-docs/blob/master/tutorials/assets_pipeline/import_process.rst) và quy trình sprite sheet của LibreSprite (https://github.com/LibreSprite/LibreSprite). Triển khai độc lập, không sao chép mã nguồn hay giao diện.
 - Đây là kiểm tra tĩnh, không chứng nhận Godot runtime. V1000 mới nối trực tiếp V400, không bao gồm toàn bộ roadmap V500–V900. Build Windows: dist/v1000/PixelAssetStudio.
+
+## V2000.0 RC — Game Preview Sandbox
+
+- Studio → Game Preview: chọn tileset 16×16 và animation 16×32 đã nhập ảnh, có tracks down/up/left/right.
+- Bản đồ 12×12, tô tile, WASD/mũi tên, collision ô vuông, phát frame theo FPS và duration, giữ pixel nearest-neighbor.
+- Lưu/mở layout JSON cùng sheet, xuất PNG pixel gốc; không ghi đè file, không chỉnh sửa dự án Godot.
+- Tham khảo workflow tilemap của Godot và animation của LibreSprite; triển khai offline độc lập. Không thay thế runtime Godot. V2000 nối trực tiếp V1000; không bao gồm toàn bộ roadmap trung gian.
+- Windows: BUILD_EXE.cmd → dist/v2000/PixelAssetStudio.
