@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V40.0 RC
+# Pixel Asset Studio — V50.0 RC
 Công cụ desktop sản xuất atlas PixelFantasy theo danh sách đã định nghĩa. Python 3.11+, Pillow, Tkinter. Không lưu key, không quản lý tài khoản hoặc vượt giới hạn dịch vụ.
 
 ## Windows
@@ -179,3 +179,11 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Index chỉ đọc registry hiện tại, không thay đổi schema hoặc tạo lại ảnh. Kiểm thử 755 atlas / 10.256 ô kế hoạch.
 - Build EXE vào dist/v40; giữ PIXEL_STUDIO_HOME để tái sử dụng workspace.
 - V40 là RC nâng từ V30; không tuyên bố toàn bộ roadmap V31–V39 hoàn thành. Chưa nghiệm thu GUI Windows/Godot/provider thật.
+
+## V50.0 RC — AI Game Asset Factory
+- WORKSPACE → AI Asset Factory V50: lọc theo pack, loại và từ khóa; chọn 1–100 atlas mỗi lượt (mặc định 10).
+- Xem trước số yêu cầu và số ô; sắp xếp theo thứ tự registry hoặc số ô nhỏ/lớn.
+- Không chọn sheet đã có ảnh hoặc đã từng gửi yêu cầu; kiểm tra lịch sử trước khi dùng chức năng tiếp tục thủ công hiện có.
+- Xuất kế hoạch JSON, xác nhận lượt chạy qua pipeline Muse/ComfyUI hiện có. Không tự retry hoặc chuyển tài khoản khi lỗi.
+- 57 test local. Build EXE dist/v50; tương thích registry V40.
+- Nhảy trực tiếp từ V40 đến V50 RC; các tính năng riêng V41–V49 chưa triển khai đầy đủ. Windows/Godot/provider thật chưa nghiệm thu.

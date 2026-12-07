@@ -52,3 +52,9 @@ Có thể xuất CSV danh mục và JSON báo cáo riêng. Sau khi build EXE V20
 Mở WORKSPACE → Unified Studio V40. Chọn pack, loại asset và trạng thái, hoặc tìm nhiều từ trong tên/đường dẫn.
 Chọn atlas để xem ảnh, mapping và prompt. Mở atlas đưa bạn về màn hình chính để tạo, QC và duyệt.
 Các nút dưới cùng mở Asset Director, kiểm tra sẵn sàng và công cụ phát hành. Mở lại Unified Studio để cập nhật index sau khi sửa dữ liệu.
+
+## AI Asset Factory V50
+Vào Workspace → AI Asset Factory V50. Chọn pack, loại, từ khóa và số atlas cho lượt sản xuất.
+Bấm Xem trước, kiểm tra số yêu cầu và danh sách. Chạy lượt đã xem sẽ dùng provider đã chọn ở màn hình chính, yêu cầu xác nhận trước khi gửi.
+Sheet đã từng gửi nhưng chưa có ảnh được loại khỏi lượt mới; kiểm tra lịch sử nhà cung cấp trước khi dùng Tiếp tục thủ công.
+Khi lỗi/hạn mức, lượt chạy dừng. Dữ liệu đã tạo được giữ lại. Duyệt ảnh rồi dùng Production Release V20 hoặc Release Center V30 để phát hành.
