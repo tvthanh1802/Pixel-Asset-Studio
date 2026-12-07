@@ -4,11 +4,11 @@ from pathlib import Path
 from PIL import Image
 from planner import animation_plan,portrait_plan,slug
 
-def save_profile(reg, name, description, palette="", reference=None):
+def save_profile(reg, name, description, palette="", reference=None,identity=""):
     key=slug(name)
     if not key or len(key)>40 or not description.strip():raise ValueError("Invalid character profile")
     folder=reg.root/"characters";folder.mkdir(exist_ok=True)
-    data={"name":name,"description":description,"palette":palette}
+    data={"name":name,"description":description,"palette":palette,"identity":identity.strip()}
     target=folder/(key+".json")
     if target.exists() and not reference:
         data.update({k:v for k,v in json.loads(target.read_text(encoding="utf-8")).items() if k=="reference"})
@@ -26,6 +26,7 @@ def profiles(reg):
 
 def character_plan(profile,action="walk"):
     name=profile["name"];desc=profile["description"]+"; palette: "+profile.get("palette","")
+    if profile.get("identity"):desc+="; locked identity: "+profile["identity"]
     sheets=portrait_plan(name,desc)+animation_plan(name,action)
     sheets[1]["style"]+=" "+desc
     return sheets

@@ -7,6 +7,9 @@ PRESETS={
 "bright_cozy":"Original Bright Cozy 16-bit pixel art, warm greens, earth tones, golden light, crisp readable silhouettes, orthographic top-down three-quarter view.",
 "mistwood":"Original magical woodland pixel art, muted teal foliage, violet shadows, luminous accents, crisp readable silhouettes, top-down three-quarter view.",
 "ancient_mine":"Original fantasy mine pixel art, warm stone, copper and blue crystal accents, crisp readable silhouettes, top-down three-quarter view.",
+"greenhaven":"Original Bright Cozy village pixel art, warm ochre roofs, moss greens, sunlight, consistent top-down three-quarter view.",
+"meadow":"Original sunny fantasy farmland pixel art, fresh greens, flowers, warm soil, clear silhouettes, top-down three-quarter view.",
+"aether_ruins":"Original ancient magical ruin pixel art, weathered sandstone, teal runes and violet accents, consistent top-down three-quarter view.",
 }
 TEMPLATES={
 "seasonal":"Keep identical silhouette, anchor, scale and perspective across seasons. Only change seasonal foliage and surface details.",

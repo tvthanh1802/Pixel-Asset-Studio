@@ -397,3 +397,29 @@ class TestSuiteV8(unittest.TestCase):
             t,o,l,m=load_map_assets(r,doc);self.assertEqual(l,[[0]]);self.assertEqual(m,{(0,0):0})
             self.assertEqual(t[0][1].size,(32,32));self.assertEqual(production_report(r)["quality"]["checked"],4)
             r.db.close()
+
+class TestSuiteV9(unittest.TestCase):
+    def test_prompt_normalizer(self):
+        from suite_v9 import provider_prompt,normalize,visual_hash
+        from planner import animation_plan
+        spec=animation_plan("Hero","walk")[0]
+        self.assertIn("same identity",provider_prompt(spec,"Muse"))
+        self.assertNotEqual(provider_prompt(spec,"Muse"),provider_prompt(spec,"ComfyUI"))
+        im=Image.new("RGBA",(16,16),"white");im.paste("red",(5,4,11,12))
+        out=normalize(im,(16,16),True,12,0,True)
+        self.assertEqual(out.getchannel("A").getbbox(),(5,8,11,16))
+        self.assertEqual(im.getpixel((0,0)),(255,255,255,255))
+        self.assertEqual(visual_hash(out),visual_hash(out.copy()))
+    def test_identity_revisions_readiness(self):
+        from suite_v9 import revision_family,readiness,near_duplicates
+        from character import save_profile,character_plan
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);profile=save_profile(r,"Hero","green outfit",identity="amber eyes")
+            self.assertIn("amber eyes",character_plan(profile)[1]["style"])
+            spec=character_plan(profile)[0];r.load_plan([spec]);rev=r.revision(spec["id"])
+            self.assertEqual({x["id"] for x in revision_family(r,rev)},{spec["id"],rev})
+            raw=io.BytesIO();Image.new("RGBA",(384,192),"green").save(raw,format="PNG")
+            r.ingest(spec["id"],raw.getvalue());r.approve(spec["id"])
+            r.ingest(rev,raw.getvalue())
+            self.assertEqual(readiness(r)["ready"],1)
+            self.assertTrue(near_duplicates(r)["matches"]);r.db.close()

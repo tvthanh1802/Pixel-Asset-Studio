@@ -267,7 +267,8 @@ def generate(spec, key, base="http://127.0.0.1:1413/v1"):
     if base.rstrip("/") != "http://127.0.0.1:1413/v1": raise ValueError("Expected local Gateway")
     ratio=spec["cols"]*spec["width"]/(spec["rows"]*spec["height"])
     size=min(((1024,1024),(1536,1024),(1024,1536),(1536,864),(864,1536)),key=lambda wh:abs(wh[0]/wh[1]-ratio))
-    payload={"model":"muse-image","prompt":prompt(spec),"n":1,"size":f"{size[0]}x{size[1]}"}
+    from suite_v9 import provider_prompt
+    payload={"model":"muse-image","prompt":provider_prompt(spec,"Muse"),"n":1,"size":f"{size[0]}x{size[1]}"}
     req=urllib.request.Request(base+"/images/generations",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
     with urllib.request.urlopen(req,timeout=600) as response:
         result=json.load(response)

@@ -16,7 +16,8 @@ def prepare_workflow(workflow,spec,reference=None):
                 if not reference or not isinstance(reference,str) or not __import__("re").fullmatch(r"[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp)",reference,__import__("re").I) or reference.startswith("."):raise ValueError("Choose a reference filename in ComfyUI input")
                 node["inputs"][key]=reference;refs+=1
             if isinstance(value,str) and "{{PROMPT}}" in value:
-                node["inputs"][key]=value.replace("{{PROMPT}}",prompt(spec));count+=value.count("{{PROMPT}}")
+                from suite_v9 import provider_prompt
+                node["inputs"][key]=value.replace("{{PROMPT}}",provider_prompt(spec,"ComfyUI"));count+=value.count("{{PROMPT}}")
     if reference and refs!=1:raise ValueError("Use exactly one LoadImage reference marker")
     if count!=1:raise ValueError("Put exactly one {{PROMPT}} marker in the positive prompt")
     return graph

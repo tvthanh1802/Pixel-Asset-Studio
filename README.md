@@ -129,3 +129,12 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Texture Atlas Packer có tùy chọn ZIP Godot: PNG tại assets/sprites/generated/atlases, AtlasTexture .tres trỏ vào trang và rectangle, filter_clip bật. Không sửa scene hiện hữu. Kiểm tra xung đột trước khi giải nén; các gói atlas dùng cùng root, không giải nén đè lên gói khác. Godot importer chưa chạy thật.
 - Báo cáo sản xuất JSON tổng hợp số sheet/cell theo trạng thái, số job theo state, QC và palette. Benchmark fixture catalog 755 sheet/10.256 ô: load khoảng 0,09 giây và phân trang trung bình 9,5 ms (20 lượt, không gồm GUI, không phải benchmark Windows).
 - V8.0 vẫn là RC, kiểm thử Python đạt nhưng GUI Windows, EXE, model AI và Godot importer cần nghiệm thu trực tiếp.
+
+## V8.1–V9.0 — Intelligent Asset Factory RC
+- Provider Prompt Builder: bổ sung hướng dẫn theo loại asset và Muse/ComfyUI, giữ mapping lưới. Tab prompt hiển thị đúng nội dung gửi provider. Không thay đổi spec cũ hoặc tự gửi thêm yêu cầu.
+- Character Identity: trường nhận diện cố định trong hồ sơ (tóc/mắt/dáng/phụ kiện), chọn action; chụp mô tả vào plan mới. Không tự đổi sheet đã tồn tại, dùng revision khi cần. Nhận diện bằng prompt không bảo đảm khuôn mặt giống tuyệt đối.
+- Smart Normalizer: thử trước/sau từng ô review, xóa nền liên thông viền theo ngưỡng màu, ngưỡng alpha, trim, palette, căn chân; không upscale sprite nhỏ. Lưu thủ công, undo qua Smart Slicer. Không phải AI segmentation.
+- QC gần trùng: dHash 64 bit, Hamming <=4, cùng kích thước, giữa sheet; tối đa 500 cặp, báo truncated. Cảnh báo tham khảo, màu/đối tượng khác có thể cùng hash.
+- Revision Compare: xem atlas gốc hai phiên bản trong cùng họ; không ghi đè. Bổ sung preset Greenhaven, Meadow, Aether Ruins.
+- Asset sẵn sàng: sheet approved/exported + QC cơ bản + kiểm tra xung đột PNG ở thư mục game; chưa xác nhận metadata hoặc chạy Godot importer. Xuất JSON.
+- V9.0 là RC, kiểm thử Windows/provider/Godot thực tế vẫn cần nghiệm thu.
