@@ -85,7 +85,7 @@ class Registry:
         with self.db:
             self.db.execute("UPDATE sheets SET error=? WHERE id=?", (str(message)[:400],sheet_id))
 
-    def ingest(self, sheet_id, raw):
+    def ingest(self, sheet_id, raw, regions=None):
         row, spec = self.get(sheet_id)
         if row["status"] != "pending": raise ValueError("Sheet already has a result")
         if len(raw)>MAX_IMAGE: raise ValueError("Image exceeds 32 MB")
@@ -94,7 +94,9 @@ class Registry:
             if im.width*im.height>32_000_000: raise ValueError("Image dimensions too large")
             im = im.convert("RGBA")
         cols, rows = spec["cols"], spec["rows"]
-        if im.width % cols or im.height % rows: raise ValueError("Image does not divide evenly into grid")
+        if regions is None and (im.width % cols or im.height % rows): raise ValueError("Image does not divide evenly into grid")
+        if regions is not None and (len(regions)!=len(spec["cells"]) or any(not (0<=a<c<=im.width and 0<=b<d<=im.height) for a,b,c,d in regions)):
+            raise ValueError("Detected regions must match planned cells")
         w,h=im.width//cols,im.height//rows
         mismatch=w*spec["height"] != h*spec["width"]
         folder=self.root/"review"/sheet_id
@@ -102,17 +104,18 @@ class Registry:
         im.save(folder/"atlas.png")
         for i,c in enumerate(spec["cells"]):
             x,y=(i%cols)*w,(i//cols)*h
-            cell=im.crop((x,y,x+w,y+h))
-            if mismatch:
-                scale=min(spec["width"]/w,spec["height"]/h)
-                cell=cell.resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.NEAREST)
+            cell=im.crop(regions[i] if regions is not None else (x,y,x+w,y+h))
+            cw,ch=cell.size
+            if cw*spec["height"] != ch*spec["width"]:
+                scale=min(spec["width"]/cw,spec["height"]/ch)
+                cell=cell.resize((max(1,round(cw*scale)),max(1,round(ch*scale))),Image.Resampling.NEAREST)
                 padded=Image.new("RGBA",(spec["width"],spec["height"]))
                 padded.alpha_composite(cell,((padded.width-cell.width)//2,(padded.height-cell.height)//2));cell=padded
             else:cell=cell.resize((spec["width"],spec["height"]),Image.Resampling.NEAREST)
             if not cell.getchannel("A").getbbox(): raise ValueError(f"Empty cell {i+1}")
             cell.save(folder/f"{i:04d}.png")
         with self.db:
-            self.db.execute("UPDATE sheets SET status='review',digest=?,error=? WHERE id=?", (hashlib.sha256(raw).hexdigest(),"Source ratio differs; cells padded. Check layout." if mismatch else None,sheet_id))
+            self.db.execute("UPDATE sheets SET status='review',digest=?,error=? WHERE id=?", (hashlib.sha256(raw).hexdigest(),"Detected regions; verify mapping manually." if regions is not None else "Source ratio differs; cells padded. Check layout." if mismatch else None,sheet_id))
 
     def cells(self,sheet_id):
         _,spec=self.get(sheet_id)
@@ -125,7 +128,7 @@ class Registry:
             with Image.open(p) as im:images.append(im.convert("RGBA"))
         return quality(images)
 
-    def edit_cell(self,sheet_id,index,box=None,remove_bg=False,colors=0,trim=False):
+    def edit_cell(self,sheet_id,index,box=None,remove_bg=False,colors=0,trim=False,palette=None):
         row,spec=self.get(sheet_id)
         if row["status"]!="review":raise ValueError("Only review sheets can be edited")
         paths=self.cells(sheet_id)
@@ -138,6 +141,9 @@ class Registry:
             im=atlas.crop(box).convert("RGBA")
             if remove_bg:im=remove_border_background(im)
             im=process_cell(im,colors,trim)
+            if palette:
+                from art_tools import remap_palette
+                im=remap_palette(im,palette)
             scale=min(spec["width"]/im.width,spec["height"]/im.height)
             im=im.resize((max(1,round(im.width*scale)),max(1,round(im.height*scale))),Image.Resampling.NEAREST)
             canvas=Image.new("RGBA",(spec["width"],spec["height"]))

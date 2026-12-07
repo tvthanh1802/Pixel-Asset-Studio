@@ -2,7 +2,8 @@
 import tkinter as tk
 from tkinter import ttk,messagebox
 from PIL import Image,ImageTk,ImageDraw
-from processing import crop_from_display
+from processing import crop_from_display, remove_border_background
+from art_tools import detect_regions,load_palette
 
 def checker(im, size):
     im=im.convert("RGBA");im.thumbnail(size,Image.Resampling.NEAREST)
@@ -64,6 +65,23 @@ def editor(app,sheet_id):
     ttk.Checkbutton(right,text="Cắt lề trong suốt",variable=trim).pack(anchor="w")
     ttk.Label(right,text="Số màu (0 = giữ nguyên)").pack(anchor="w")
     ttk.Combobox(right,textvariable=colors,values=["0","8","16","32","64","128"],state="readonly").pack(fill="x")
+    use_palette=tk.BooleanVar()
+    ttk.Checkbutton(right,text="Áp bảng màu dự án",variable=use_palette).pack(anchor="w")
+    regions=[]
+    region_choice=ttk.Combobox(right,state="readonly",width=30);region_choice.pack(fill="x")
+    def detect():
+        try:
+            regions[:]=detect_regions(remove_border_background(atlas) if bg.get() else atlas)
+            region_choice.configure(values=[f"{i+1}: {b}" for i,b in enumerate(regions)])
+            canvas.delete("detected")
+            for b in regions:canvas.create_rectangle(*(v*scale for v in b),outline="#e9a23b",tags="detected")
+            status.set(f"{len(regions)} vùng; chọn vùng rồi chọn ô đích. Kiểm tra thủ công.")
+        except Exception as e:status.set(str(e))
+    def pick_region(_):
+        i=region_choice.current()
+        if 0<=i<len(regions):box.set(",".join(map(str,regions[i])))
+    region_choice.bind("<<ComboboxSelected>>",pick_region)
+    ttk.Button(right,text="Phát hiện vùng sprite",command=detect).pack(fill="x")
     status=tk.StringVar();ttk.Label(right,textvariable=status,wraplength=300).pack(fill="x",pady=8)
     drag={}
     def start(e):drag["start"]=(e.x,e.y)
@@ -82,7 +100,7 @@ def editor(app,sheet_id):
     def apply():
         try:
             coords=tuple(map(int,box.get().split(","))) if box.get().strip() else None
-            app.registry.edit_cell(sheet_id,choice.current(),coords,bg.get(),int(colors.get()),trim.get());show()
+            app.registry.edit_cell(sheet_id,choice.current(),coords,bg.get(),int(colors.get()),trim.get(),load_palette(app.registry.root) if use_palette.get() else None);show()
         except Exception as e:messagebox.showerror("Lỗi",str(e),parent=win)
     def undo():
         try:app.registry.undo_cell(sheet_id,choice.current());show()

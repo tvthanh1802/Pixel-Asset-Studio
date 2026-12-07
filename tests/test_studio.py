@@ -156,3 +156,30 @@ class TestFactory(unittest.TestCase):
         self.assertEqual(graph["1"]["inputs"]["text"],"{{PROMPT}}")
         graph["1"]["inputs"]["text"]="{{PROMPT}} {{PROMPT}}"
         with self.assertRaises(ValueError):prepare_workflow(graph,spec)
+
+class TestArtTools(unittest.TestCase):
+    def test_regions_and_import(self):
+        from art_tools import detect_regions
+        im=Image.new("RGBA",(35,17));im.paste("red",(2,2,7,8));im.paste("blue",(20,3,30,12))
+        boxes=detect_regions(im);self.assertEqual(boxes,[(2,2,7,8),(20,3,30,12)])
+        with tempfile.TemporaryDirectory() as d:
+            r=Registry(d);r.load_plan([dict(id="irregular",rows=1,cols=2,width=16,height=16,cells=[dict(name="a",path="assets/sprites/a.png"),dict(name="b",path="assets/sprites/b.png")])])
+            b=io.BytesIO();im.save(b,format="PNG");r.ingest("irregular",b.getvalue(),boxes)
+            self.assertEqual(r.get("irregular")[0]["status"],"review")
+            with Image.open(r.cells("irregular")[1]) as cell:self.assertEqual(cell.getpixel((8,8)),(0,0,255,255))
+            r.db.close()
+    def test_palette_and_alpha(self):
+        from art_tools import save_palette,load_palette,remap_palette,color_report
+        colors=["#000000","#ffffff"]
+        with tempfile.TemporaryDirectory() as d:
+            save_palette(Path(d),colors);self.assertEqual(load_palette(Path(d)),colors)
+        im=Image.new("RGBA",(2,1));im.putdata([(240,240,240,128),(10,10,10,0)])
+        result=remap_palette(im,colors)
+        self.assertEqual(result.getpixel((0,0)),(255,255,255,128))
+        self.assertEqual(result.getpixel((1,0))[3],0)
+        self.assertEqual(color_report(result,colors)["match"],100)
+    def test_layers(self):
+        from art_tools import compose_layers
+        a=Image.new("RGBA",(2,2),"red");b=Image.new("RGBA",(2,2));b.putpixel((0,0),(0,0,255,255))
+        out=compose_layers([a,b]);self.assertEqual(out.getpixel((0,0)),(0,0,255,255));self.assertEqual(out.getpixel((1,1)),(255,0,0,255))
+        with self.assertRaises(ValueError):compose_layers([a,Image.new("RGBA",(1,1))])

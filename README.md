@@ -72,3 +72,10 @@ Kiểm thử local không cần Gateway. Muse thật và giao diện Windows c�
 - Sidebar cuộn được; giữ nguyên workspace SQLite.
 - Kiểm tra dự án Godot: chọn thư mục chứa project.godot, xem số đường dẫn tồn tại, thiếu, xung đột với ảnh review; có thể lưu JSON. Không sửa dự án. Đường dẫn đã có nhưng chưa có ảnh review chỉ được ghi nhận là tồn tại, chưa xác minh nội dung.
 - ComfyUI local: chạy ComfyUI tại 127.0.0.1:8188; chuẩn bị model và workflow tạo atlas của bạn. Đặt đúng một marker `{{PROMPT}}` trong positive prompt, xuất workflow dạng API JSON (không phải JSON giao diện), cấu hình Save Image trả đúng một ảnh. Trong Studio chọn ComfyUI, bấm Workflow và chọn JSON, sau đó chạy sheet. Ảnh được xử lý qua cùng pipeline import/QC như Muse. Không cần khóa Muse ở chế độ local. Workflow và model cần được kiểm tra thực tế; timeout không hủy job trên ComfyUI, hãy xem history trước khi thử lại.
+
+## V2.1–V2.5 — Art Production
+- Nhập sprite không đều: PNG nền trong suốt, phát hiện vùng alpha liên thông 4 hướng, sắp theo y rồi x; số vùng phải khớp số ô kế hoạch. Không nhận dạng tên/đối tượng, không tự tách vật thể chạm nhau; kiểm tra mapping trước khi duyệt.
+- Smart Sprite Slicer: khoanh vùng phát hiện, chọn vùng và ô đích, có thể dùng xóa nền viền. Atlas gốc giữ nguyên. Với nguồn không đều, luôn chọn vùng rõ ràng khi chỉnh lại.
+- Bảng màu / Style QC: lưu palette HEX RGB chung tại workspace/palette.json, mặc định 16 màu Bright Cozy. Báo tỷ lệ pixel gần palette (khoảng cách RGB <=30), không phải đánh giá phong cách bằng AI. Có tùy chọn ép màu trong editor, giữ alpha và undo.
+- Ghép lớp nhân vật: nhập PNG base/trang phục/tóc/phụ kiện cùng kích thước, đổi thứ tự lớp, xem trước và lưu PNG. Lớp phải khớp tọa độ và frame từ trước; chưa tự sinh trang phục hoặc rig.
+- Kiểm thử Python không cần Muse/ComfyUI; kiểm tra GUI Windows và Godot thực tế vẫn cần chạy trên máy người dùng.
