@@ -163,10 +163,10 @@ def vfx_window(app):
             if not prefix:return
             dest=filedialog.askdirectory(parent=win,title="Thư mục review ứng viên")
             if not dest:return
-            if not messagebox.askyesno("Tạo bộ preset","Render 4 palette Bright Cozy vào thư mục review? Không xuất trực tiếp vào game.",parent=win):return
-            task("Đang tạo 4 ứng viên…",lambda:render_pack(root,fx,c,dest,prefix),lambda paths:status.set(f"Đã tạo {len(paths)} ứng viên PNG/JSON. Kiểm tra trước khi đưa vào game."))
+            if not messagebox.askyesno("Tạo bộ preset","Render 5 palette Bright Cozy vào thư mục review? Không xuất trực tiếp vào game.",parent=win):return
+            task("Đang tạo 5 ứng viên…",lambda:render_pack(root,fx,c,dest,prefix),lambda paths:status.set(f"Đã tạo {len(paths)} ứng viên PNG/JSON. Kiểm tra trước khi đưa vào game."))
         except Exception as e:status.set(str(e))
-    for parent,label,fn in ((buttonbar,"Render A/B",compare),(ai,"AI cải tiến",ask_ai),(buttonbar,"Xuất Godot",lambda:save(True)),(buttonbar,"Xuất PNG + JSON",lambda:save(False)),(buttonbar,"Bộ 4 palette",pack)):
+    for parent,label,fn in ((buttonbar,"Render A/B",compare),(ai,"AI cải tiến",ask_ai),(buttonbar,"Xuất Godot",lambda:save(True)),(buttonbar,"Xuất PNG + JSON",lambda:save(False)),(buttonbar,"Bộ 5 palette",pack)):
         b=ttk.Button(parent,text=label,command=fn,style="Primary.TButton" if label=="Render A/B" else "TButton");b.pack(side="left",padx=4);actions.append(b)
     ttk.Label(body,textvariable=status,wraplength=1100).pack(fill="x",pady=5)
     def tick():

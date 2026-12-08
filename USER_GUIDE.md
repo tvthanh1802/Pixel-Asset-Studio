@@ -6,7 +6,7 @@
 - Tìm hiệu ứng theo ID/category. Chọn preset Harvest Ember, Leyline Water/Wood, Moonlight hoặc Golden Harvest. Render A/B so sánh gốc và biến thể cùng seed/FPS; thay palette, glow, scale, tốc độ playback, riêng campfire có chiều cao ngọn lửa.
 - Nút AI cải tiến gửi contact sheet và brief trò chơi sang Muse Chat/9Router sau xác nhận. Dùng model hỗ trợ ảnh. AI chỉ đề xuất JSON giới hạn, không sửa code. Render lại để kiểm tra.
 - Xem animation, kiểm tra frame rỗng/trùng, biên, kết thúc và vòng lặp. QC là kiểm tra kỹ thuật, không đảm bảo thẩm mỹ. Hiệu ứng phụ thuộc actor có thể mang silhouette dummy; xem trước với nhân vật của bạn.
-- Xuất PNG + Aseprite JSON hoặc Godot SpriteFrames vào assets/sprites/vfx/TÊN. Giữ tên mới, không ghi đè. Đọc PIVOT.txt để đặt anchor (centered=false, nearest). Không sửa scene game. Bộ 4 palette tạo ứng viên ở thư mục review, không xuất game tự động.
+- Xuất PNG + Aseprite JSON hoặc Godot SpriteFrames vào assets/sprites/vfx/TÊN. Giữ tên mới, không ghi đè. Đọc PIVOT.txt để đặt anchor (centered=false, nearest). Không sửa scene game. Bộ 5 palette tạo ứng viên ở thư mục review, không xuất game tự động.
 - Mã upstream checkout theo commit 5294518ce7c72e48b6100a744596e0acf57f2826; MIT, giữ license/notice trong mỗi pack xuất. Không dùng font Patch.
 - Kiểm thử thực tế tùy chọn: set PIXELFX_TEST_ROOT=đường_dẫn_pixelfx rồi chạy RELEASE_CHECK.cmd.
 
