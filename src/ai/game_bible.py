@@ -128,7 +128,9 @@ def validate_draft(data):
         value=data.get(field,"")
         if not isinstance(value,str) or len(value)>limit:raise ValueError("Invalid draft field: "+field)
         result[field]=value
-    if result["source"] not in ("Muse Chat","9Router"):raise ValueError("Invalid AI source")
+    # Backward compatibility for drafts saved before the provider names were clarified.
+    if result["source"]=="Muse Chat":result["source"]="Muse Web"
+    if result["source"] not in ("GPT Web","Muse Web","9Router"):raise ValueError("Invalid AI source")
     if result["reference"] and not re.fullmatch("[a-f0-9]{64}",result["reference"]):raise ValueError("Invalid reference")
     return result
 
