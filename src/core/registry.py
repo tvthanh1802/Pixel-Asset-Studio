@@ -34,6 +34,8 @@ def validate(spec):
         raise ValueError("Cell count mismatch")
     if "reference_digest" in spec and (not isinstance(spec["reference_digest"],str) or not re.fullmatch(r"[a-f0-9]{64}",spec["reference_digest"])):
         raise ValueError("Invalid reference digest")
+    if "layout_digest" in spec and (not spec.get("reference_digest") or not isinstance(spec["layout_digest"],str) or not re.fullmatch(r"[a-f0-9]{64}",spec["layout_digest"])):
+        raise ValueError("Invalid layout digest")
     paths = [safe_path(c["path"]) for c in spec["cells"]]
     if len(set(paths)) != len(paths):
         raise ValueError("Duplicate paths")
@@ -103,6 +105,10 @@ class Registry:
         if regions is None and (im.width % cols or im.height % rows): raise ValueError("Image does not divide evenly into grid")
         if regions is not None and (len(regions)!=len(spec["cells"]) or any(not (0<=a<c<=im.width and 0<=b<d<=im.height) for a,b,c,d in regions)):
             raise ValueError("Detected regions must match planned cells")
+        layout_warnings=[]
+        if spec.get("layout_digest") and regions is None:
+            from src.ai.reference_studio import inspect_layout
+            layout_warnings=inspect_layout(spec,im)
         w,h=im.width//cols,im.height//rows
         mismatch=w*spec["height"] != h*spec["width"]
         folder=self.root/"review"/sheet_id
@@ -125,7 +131,7 @@ class Registry:
                 cell.save(stage/f"{i:04d}.png")
             for p in stage.iterdir():p.replace(folder/p.name)
         with self.db:
-            self.db.execute("UPDATE sheets SET status='review',digest=?,error=? WHERE id=?", (hashlib.sha256(raw).hexdigest(),"Detected regions; verify mapping manually." if regions is not None else "Source ratio differs; cells padded. Check layout." if mismatch else None,sheet_id))
+            self.db.execute("UPDATE sheets SET status='review',digest=?,error=? WHERE id=?", (hashlib.sha256(raw).hexdigest(),"Detected regions; verify mapping manually." if regions is not None else "; ".join(layout_warnings)[:400] if layout_warnings else "Source ratio differs; cells padded. Check layout." if mismatch else None,sheet_id))
 
             from src.ai.recovery import clear_result
             clear_result(self,sheet_id)
@@ -286,7 +292,10 @@ def generate(spec, key, base="http://127.0.0.1:1413/v1",root=None):
         from src.ai.references import reference_data
         ref=reference_data(root,spec["reference_digest"])
         prompt_text=payload["prompt"]+f"\nUse the attached image only as an art-style reference, not as a subject to copy. Output aspect ratio {size[0]}:{size[1]}."
-        chat_payload={"model":"muse-image","messages":[{"role":"user","content":[{"type":"text","text":prompt_text},{"type":"image_url","image_url":{"url":ref}}]}],"stream":False,"new_chat":True}
+        parts=[{"type":"text","text":prompt_text},{"type":"image_url","image_url":{"url":ref}}]
+        if spec.get("layout_digest"):
+            parts.append({"type":"image_url","image_url":{"url":reference_data(root,spec["layout_digest"])}})
+        chat_payload={"model":"muse-image","messages":[{"role":"user","content":parts}],"stream":False,"new_chat":True}
         req=urllib.request.Request(base+"/chat/completions",data=json.dumps(chat_payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
         with urllib.request.urlopen(req,timeout=600) as response:
             raw=response.read(2_000_001)

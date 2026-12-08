@@ -8,7 +8,7 @@ from src.ai.prompt_director import chat,router_chat,ROUTER_MODELS
 
 def bible_window(app,parent=None,on_close=None):
     reg=app.registry;parent=parent or app.root
-    win=tk.Toplevel(parent);win.title("Game Bible · V6300");win.geometry("1020x760");win.transient(parent);win.grab_set()
+    win=tk.Toplevel(parent);win.title("Game Bible · V6400");win.geometry("1020x760");win.transient(parent);win.grab_set()
     body=ttk.Frame(win,padding=12);body.pack(fill="both",expand=True)
     saved=load_bible(reg.root) or {"name":"PixelFantasy","context":PIXEL_CONTEXT,"style":PIXEL_STYLE}
     head=ttk.Frame(body);head.pack(fill="x")
@@ -105,18 +105,17 @@ def bible_window(app,parent=None,on_close=None):
         if filename:
             from src.ai.references import store_reference
             ref.set(store_reference(reg.root,filename));status.set("Đã lưu ảnh mẫu phong cách: "+ref.get()[:12])
-    def clear_ref():ref.set("");status.set("Không dùng ảnh mẫu")
+    def clear_ref():ref.set("");status.set("Bỏ ảnh thủ công; dùng thiết lập Reference Studio")
     def calculate():
         specs=compile_catalog(profile(),parse_rows(get(assets)),pack.get())
         provider=app.provider.get()
-        if ref.get():
-            if provider!="Muse":raise ValueError("Ảnh mẫu của Game Bible chỉ hỗ trợ Muse; chọn Muse ở cửa sổ chính")
-            for spec in specs:spec["reference_digest"]=ref.get()
+        from src.ai.reference_studio import apply_references
+        specs=apply_references(reg,specs,provider,ref.get())
         rows=inspect_plan(reg,specs,provider)
         return specs,rows,provider
     def show():
         specs,rows,provider=calculate();state.update(specs=specs,rows=rows,provider=provider)
-        preview.configure(state="normal");put(preview,"\n\n".join(r["state"]+" · "+r["id"]+"\n"+r["prompt"]+"\n"+("Reference: "+ref.get()+"\n" if ref.get() else "")+"\n".join(r["paths"]) for r in rows));preview.configure(state="disabled");tabs.select(preview.master)
+        preview.configure(state="normal");put(preview,"\n\n".join(r["state"]+" · "+r["id"]+"\n"+r["prompt"]+"\n"+("\n".join(k+": "+r[k] for k in ("reference_digest","layout_digest") if k in r)+"\n")+"\n".join(r["paths"]) for r in rows));preview.configure(state="disabled");tabs.select(preview.master)
         status.set(f"{sum(r['cells'] for r in rows)} assets · {len(rows)} jobs · {sum(r['state']=='conflict' for r in rows)} xung đột")
     def register():
         if running:raise ValueError("Chờ AI phân tích hoàn tất")
@@ -143,8 +142,11 @@ def bible_window(app,parent=None,on_close=None):
         win.destroy()
         if parent is not app.root:parent.grab_set()
         if on_close:on_close()
+    def refs():
+        from src.ui.reference_studio import reference_window
+        reference_window(win,reg.root,lambda:status.set("Đã cập nhật thư viện; xem trước job lại"))
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
-    for label,fn in (("Nhập nhiều GDD",load_docs),("Từ thư mục game",linked_docs),("Lưu hồ sơ",save),("Lưu nháp",draft_save),("Ảnh mẫu",select_ref),("Bỏ ảnh mẫu",clear_ref)):
+    for label,fn in (("Nhập nhiều GDD",load_docs),("Từ thư mục game",linked_docs),("Lưu hồ sơ",save),("Lưu nháp",draft_save),("Ảnh mẫu",select_ref),("Bỏ ảnh mẫu",clear_ref),("Reference Studio",refs)):
         ttk.Button(bar,text=label,command=lambda fn=fn:guard(fn)).pack(side="left",padx=3)
     actions=ttk.Frame(body);actions.pack(fill="x",pady=(0,4))
     for label,fn in (("Xem trước job",show),("Lưu hàng đợi",register),("Chạy lượt mới",run)):

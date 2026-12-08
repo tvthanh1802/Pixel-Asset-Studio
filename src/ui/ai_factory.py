@@ -8,7 +8,7 @@ from src.ai.prompts import PROFILES
 
 def ai_factory_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("AI Asset Factory V6300");win.geometry("1080x780");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Asset Factory V6400");win.geometry("1080x780");win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="AI Asset Factory · Tạo ảnh hàng loạt",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
@@ -26,7 +26,12 @@ def ai_factory_window(app):
     if bible:
         style.delete("1.0","end");style.insert("1.0",bible["style"]+"\nGame: "+bible["name"]+". "+bible["context"][:1900])
     def recommend():grid.set(str(GRIDS[category.get()]))
-    ttk.Button(body,text="Đề xuất lưới theo loại asset",command=recommend).pack(anchor="w")
+    controls=ttk.Frame(body);controls.pack(fill="x")
+    ttk.Button(controls,text="Đề xuất lưới theo loại asset",command=recommend).pack(side="left")
+    def refs():
+        from src.ui.reference_studio import reference_window
+        reference_window(win,reg.root,lambda:guard(show))
+    ttk.Button(controls,text="Reference Studio",command=refs).pack(side="left",padx=8)
     ttk.Label(body,text="Danh sách: asset_id | mô tả ảnh (mỗi dòng một asset, tối đa 5.000)").pack(anchor="w",pady=(8,3))
     entries=tk.Text(body,height=7,wrap="none");entries.pack(fill="x");entries.insert("1.0","moonroot_seed | magical moonroot seed\nbronze_pickaxe | bronze mining pickaxe\nherbal_potion | green healing herb potion\nriver_stone | smooth river stone")
     tabs=ttk.Notebook(body);tabs.pack(fill="both",expand=True,pady=8)
@@ -43,6 +48,8 @@ def ai_factory_window(app):
     def plan():
         if reg is not app.registry:raise ValueError("Dự án đã thay đổi")
         specs=compile_list(entries.get("1.0","end"),pack.get(),category.get(),style.get("1.0","end"),int(grid.get()),premium.get())
+        from src.ai.reference_studio import apply_references
+        specs=apply_references(reg,specs,provider.get())
         return specs,inspect_plan(reg,specs,provider.get())
     def show():
         specs,rows=plan();state.update(specs=specs,rows=rows,provider=provider.get())
@@ -57,7 +64,7 @@ def ai_factory_window(app):
         if not tree.selection():return
         r=next((r for r in state.get("rows",[]) if r["id"]==tree.selection()[0]),None)
         if r:
-            prompt.configure(state="normal");prompt.delete("1.0","end");prompt.insert("1.0",r["prompt"]+"\n\n"+"\n".join(r["paths"]));prompt.configure(state="disabled")
+            prompt.configure(state="normal");prompt.delete("1.0","end");prompt.insert("1.0",r["prompt"]+"\n\n"+"\n".join(k+": "+r[k] for k in ("reference_digest","layout_digest") if k in r)+"\n"+"\n".join(r["paths"]));prompt.configure(state="disabled")
     def import_text():
         p=filedialog.askopenfilename(parent=win,filetypes=[("Text","*.txt *.csv"),("All","*.*")])
         if p:

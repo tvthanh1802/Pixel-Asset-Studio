@@ -5,6 +5,9 @@ from PIL import Image
 
 def store_reference(root,source):
     with Path(source).open("rb") as f:raw=f.read(12*1024**2+1)
+    return store_reference_bytes(root,raw)
+
+def store_reference_bytes(root,raw):
     if len(raw)>12*1024**2:raise ValueError("Reference exceeds 12 MB")
     with Image.open(io.BytesIO(raw)) as im:
         if im.format not in ("PNG","JPEG","WEBP") or im.width*im.height>16_000_000:raise ValueError("Invalid reference image")

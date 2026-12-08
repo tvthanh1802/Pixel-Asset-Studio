@@ -1,6 +1,6 @@
 # Pixel Asset Studio — hướng dẫn sử dụng và nghiệm thu
 
-## Quy trình chính V6300
+## Quy trình chính V6400
 
 1. Khởi động 9Router hoặc Muse Gateway, đặt biến môi trường tương ứng như README. Muse dùng cổng 1413, 9Router dùng 20128.
 2. AI Asset Factory → Game Bible: nhập GDD, chọn model, phân tích tối đa 60 asset mỗi lượt. Xem lại mô tả, hồ sơ và mapping trước khi lưu kế hoạch. Có thể dùng danh sách thủ công.
@@ -9,11 +9,18 @@
 5. Nếu đã tải ảnh nhưng bước tách thất bại, chọn sheet pending rồi dùng Xử lý → Khôi phục ảnh đã tải. Chọn Có để thử tách lại tại máy; nếu tách sai, chọn Không để lưu ảnh gốc ra file, sửa hoặc dùng nhập ảnh thủ công. Nếu nhập thành công, bản tạm trong SQLite được dọn; atlas review và PNG vẫn còn.
 6. Kiểm tra kỹ ảnh, duyệt và xuất Godot. Các hướng dẫn dưới đây dành cho tính năng phụ trợ và các bản trước.
 
+## Reference Studio (V6400)
+- Trong AI Asset Factory hoặc Game Bible, mở Reference Studio. Có 8 mẫu Bright Cozy gốc theo nhóm asset; có thể nhập PNG/JPEG/WebP riêng theo loại. Mẫu mặc định tự chọn cho Art Direction chứa Bright Cozy, ảnh riêng theo loại ưu tiên hơn; không ép phong cách Bright Cozy vào dự án khác.
+- Khi bật tự chọn và dùng Muse, job mới lưu 2 ảnh theo checksum: ảnh phong cách và lưới đúng số hàng/cột, tỷ lệ ô. Lưới xem trước hỗ trợ 1/2/3/4/8; giới hạn tạo batch hiện tại vẫn 1–4.
+- Ảnh mẫu thủ công trong Game Bible ưu tiên hơn thư viện. Để chỉ gửi văn bản, bỏ ảnh mẫu thủ công và tắt tự chọn. ComfyUI không dùng tính năng này (workflow riêng vẫn hoạt động).
+- Job đã đăng ký giữ nguyên các ảnh đã chốt; đổi tham chiếu chỉ áp dụng cho job mới. Không sửa hoặc gửi lại job cũ.
+- Tool kiểm tra chia lưới, ô trống và cảnh báo nền đục/chạm mép khi ảnh có alpha; không thể xác nhận đúng chủ thể hoặc thẩm mỹ. Nếu tách lỗi, dùng khôi phục ảnh đã tải.
+
 ## Bắt đầu
 - Cài Python 3.11+ có Tk, chạy START.cmd. Không cần API key nếu nhập PNG thủ công.
 - Sao lưu dự án bằng Sao lưu / khôi phục trước khi cập nhật. Không xóa workspace cũ.
 - Muốn bản nguồn và EXE cùng dùng một workspace, đặt biến môi trường `PIXEL_STUDIO_HOME` trỏ đến thư mục chứa workspace/ và projects/ hiện hữu. Mặc định vẫn dùng thư mục ứng dụng.
-- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v6300. Không tự ghi đè bản build cũ.
+- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v6400. Không tự ghi đè bản build cũ.
 
 ## Sản xuất asset
 1. Kế hoạch → PixelFantasy V10 pack. 50 atlas / 260 ô, chỉ tạo kế hoạch, không tự gửi prompt hoặc phát sinh ảnh.

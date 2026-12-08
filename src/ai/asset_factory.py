@@ -41,7 +41,7 @@ def inspect_plan(reg,specs,provider):
         sid=spec["id"];old=existing.get(sid)
         if old:state=old["status"] if json.loads(old["spec"])==spec else "conflict"
         else:state="conflict" if any(c["path"] in paths for c in spec["cells"]) else "new"
-        rows.append({"id":sid,"state":state,"cells":len(spec["cells"]),"prompt":provider_prompt(spec,provider),"paths":[c["path"] for c in spec["cells"]]})
+        rows.append({"id":sid,"state":state,"cells":len(spec["cells"]),"prompt":provider_prompt(spec,provider),"paths":[c["path"] for c in spec["cells"]],**({k:spec[k] for k in ("reference_digest","layout_digest") if k in spec})})
     return rows
 
 def register_plan(reg,specs,provider):

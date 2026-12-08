@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V6300 RC
+# Pixel Asset Studio — V6400 RC
 
 > 🎧 **Nghiện Truyện Đêm — Kênh YouTube của người phát triển**
 >
@@ -35,7 +35,7 @@ Không cần API OpenAI trực tiếp; nhập ảnh thủ công không cần key
 ## Sử dụng
 
 1. **AI Asset Factory → Game Bible:** chọn GDD, chỉnh hồ sơ game và Art Direction.
-2. Chọn AI phân tích để đề xuất asset, xem prompt và mapping; tùy chọn ảnh mẫu.
+2. Chọn AI phân tích để đề xuất asset, xem prompt và mapping; chọn Reference Studio để xem ảnh mẫu Bright Cozy và lưới tự động (Muse).
 3. Lưu kế hoạch rồi chạy hàng đợi. Tool ghi nhớ liên kết job, vị trí lưới và tên PNG.
 4. Kiểm tra sprite, chỉnh nền/crop, duyệt và xuất vào thư mục Godot.
 5. Dùng **Lưu nháp** để tiếp tục hồ sơ/danh sách; **Khôi phục ảnh đã tải** nếu ảnh đã nhận nhưng tách lỗi. Không cần gửi lại chỉ vì lỗi tách lưới.

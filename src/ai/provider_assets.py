@@ -19,11 +19,18 @@ def provider_prompt(spec,provider="Muse"):
     if provider not in ("Muse","ComfyUI"):raise ValueError("Unknown provider")
     if spec.get("prompt_version")==4000:
         from src.ai.prompts import premium_prompt
-        return premium_prompt(spec,provider)
+        return premium_prompt(spec,provider) + reference_guidance(spec,provider)
     base=prompt(spec);extra=GUIDANCE.get(spec.get("category"),"Consistent pixel scale, silhouette and palette across cells.")
     format_hint="Return one atlas image only, without labels or captions." if provider=="Muse" else ("Single portrait atlas, clean illustration, no labels, no grid lines." if spec.get("category")=="portrait" else "Single sprite atlas, hard pixel edges, no labels, no grid lines.")
     from src.ai.prompts import art_guidance
-    return f"{base}\n{extra}\n{art_guidance(spec)}\n{format_hint}"
+    return f"{base}\n{extra}\n{art_guidance(spec)}\n{format_hint}" + reference_guidance(spec,provider)
+
+def reference_guidance(spec,provider):
+    if provider == "Muse" and spec.get("layout_digest"):
+        return ("\nImage 1 is style only. Image 2 is a technical layout guide only: follow its exact cell positions and proportions, "
+                "not the sample numbers, lines or background. Never draw the guide itself. "
+                "Use only the named subjects in row-major order.")
+    return ""
 
 def normalize(im,size,remove=False,tolerance=12,alpha_threshold=0,trim=False,palette=None):
     if not 0<=tolerance<=80 or not 0<=alpha_threshold<=254:raise ValueError("Invalid normalization threshold")

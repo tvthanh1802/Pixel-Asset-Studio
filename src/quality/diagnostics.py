@@ -28,6 +28,7 @@ def preflight(reg,provider,ids,workflow=None,reference=None,key_configured=False
                 if provider!="Muse":raise ValueError("Sheet uses a Muse reference; select Muse")
                 from src.ai.references import reference_data
                 reference_data(reg.root,spec["reference_digest"])
+                if spec.get("layout_digest"):reference_data(reg.root,spec["layout_digest"])
             if provider=="ComfyUI" and workflow:prepare_workflow(workflow,spec,reference)
         except Exception as e:issues.append(f"{sid}: {e}")
     return {"provider":provider,"sheets":len(ids),"issues":issues,"passed":not issues}

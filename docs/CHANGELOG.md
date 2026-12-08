@@ -1,3 +1,12 @@
+# V6400 — AI Reference Studio
+
+- 8 ảnh tham chiếu gốc Bright Cozy theo loại asset, tạo bằng AI; riêng ảnh chân dung dùng minh họa anime.
+- Ảnh riêng theo loại, xem trước lưới, tự chọn và lưu checksum cho job Muse mới.
+- Đính kèm hai ảnh với vai trò tách biệt; kiểm tra bố cục kỹ thuật, giữ ảnh khi tách lỗi.
+- Không thay đổi job đã đăng ký.
+
+---
+
 # V6300 — Sắp xếp mã nguồn
 
 - Gom module theo chức năng trong `src/`, bỏ hậu tố phiên bản khỏi tên module.
