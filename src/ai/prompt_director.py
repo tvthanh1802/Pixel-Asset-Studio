@@ -60,14 +60,14 @@ def router_models(key,timeout=15):
     found=[]
     for row in rows:
         model=row.get("id") if isinstance(row,dict) else row
-        if isinstance(model,str) and re.fullmatch(r"[a-zA-Z0-9_./+\\[\\]-]{1,120}",model):
+        if isinstance(model,str) and re.fullmatch(r"[a-zA-Z0-9_./+\[\]-]{1,120}",model):
             if model not in found:found.append(model)
     if not found:raise ValueError("9Router did not return any valid model IDs")
     return tuple(sorted(found,key=str.casefold))
 
 def router_chat(prompt,key,model=ROUTER_MODELS[0]):
     if not key:raise ValueError("Missing NINEROUTER_KEY")
-    if not isinstance(model,str) or not re.fullmatch(r"[a-zA-Z0-9_./+\\[\\]-]{1,120}",model):raise ValueError("Invalid 9Router model")
+    if not isinstance(model,str) or not re.fullmatch(r"[a-zA-Z0-9_./+\[\]-]{1,120}",model):raise ValueError("Invalid 9Router model")
     return _chat_request(_router_base()+"/chat/completions",model,prompt,key)
 
 def _chat_request(url,model,prompt,key):
@@ -94,8 +94,8 @@ def _gateway_json(method="GET",query=None,payload=None,timeout=20):
         raw=response.read(1_000_001)
     if len(raw)>1_000_000:raise ValueError("GPT Web Gateway response is too large")
     result=json.loads(raw)
-    if not isinstance(result,dict):raise ValueError("Invalid GPT Web Gateway response")
-    if result.get("error"):raise RuntimeError(str(result["error"]))
+    if not isinstance(result,(dict,list)):raise ValueError("Invalid GPT Web Gateway response")
+    if isinstance(result,dict) and result.get("error"):raise RuntimeError(str(result["error"]))
     return result
 
 def chatgpt_web_chat(prompt,key="",timeout=900,poll_interval=2):
