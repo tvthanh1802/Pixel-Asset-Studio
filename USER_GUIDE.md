@@ -1,5 +1,16 @@
 # Pixel Asset Studio — hướng dẫn sử dụng và nghiệm thu
 
+## V7100 — Muse Task API và giao diện mới
+
+- Khởi động Muse Gateway local tại `127.0.0.1:1413` (bản có `POST /v1/tasks` và `GET /v1/tasks/ID`). Đặt `MUSE_GATEWAY_KEY` như trước.
+- Tạo ảnh Muse gửi đúng một task cho mỗi sheet, kèm hai ảnh tham chiếu nếu có. ID và trạng thái được lưu trong SQLite trước khi bắt đầu theo dõi. Ảnh hợp lệ được lưu ngay trước bước tách.
+- Bấm **Tạm dừng** để dừng theo dõi, không hủy task đang chạy trên Gateway. Khi mở lại workspace, bấm **Tiếp tục** để theo dõi ID cũ. Không đổi provider cho sheet có liên kết Muse.
+- Nếu POST chưa nhận được ID và không thể xác nhận yêu cầu bị từ chối, xem Activity của Gateway, tải và nhập đúng ảnh thủ công. Không tự gửi lại yêu cầu không rõ kết quả.
+- Với task failed/cancelled, chọn sheet → Xử lý → Muse Task · thử lại lỗi. Tool kiểm tra trạng thái Gateway; sau khi xác nhận đã hết lỗi/hạn mức, bạn có thể bấm Tiếp tục để tạo tác vụ mới. Không tự chuyển tài khoản, không tự retry lỗi hạn mức.
+- Nếu task thành công nhưng không tải được ảnh, Tiếp tục sẽ lấy lại kết quả cùng Task ID. Link có thể hết hạn do chính sách lưu trữ của Gateway; khi đó cần khôi phục từ Media Gallery nếu còn.
+- Production Center có thẻ thống kê và cột Gateway; bảng bên phải màn hình chính có Task ID và nút Copy ID. Giao diện native giữ tương thích Windows/EXE.
+
+
 ## Quy trình chính V7000
 
 1. Khởi động 9Router hoặc Muse Gateway, đặt biến môi trường tương ứng như README. Muse dùng cổng 1413, 9Router dùng 20128.

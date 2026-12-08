@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V7000 RC
+# Pixel Asset Studio — V7100 RC
 
 > 🎧 **Nghiện Truyện Đêm — Kênh YouTube của người phát triển**
 >
@@ -36,9 +36,11 @@ Không cần API OpenAI trực tiếp; nhập ảnh thủ công không cần key
 
 1. **Production Center → Game Bible:** chọn GDD, chỉnh hồ sơ game và Art Direction.
 2. Chọn AI phân tích để đề xuất asset, xem prompt và mapping; chọn Reference Studio để xem ảnh mẫu Bright Cozy và lưới tự động (Muse).
-3. Lưu kế hoạch rồi chạy hàng đợi. Tool ghi nhớ liên kết job, vị trí lưới và tên PNG.
+3. Lưu kế hoạch rồi chạy hàng đợi. Muse Task API tự lưu ID, trạng thái và tải ảnh về đúng sheet; Tạm dừng/Tiếp tục không gửi lại job đã có ID. Tool giữ mapping vị trí lưới và tên PNG.
 4. Visual QA: kiểm tra kỹ thuật hoặc AI vision, tách nền/căn sprite, tạo lại từng ô lỗi; duyệt và xuất Godot.
 5. Dùng **Lưu nháp** để tiếp tục hồ sơ/danh sách; **Khôi phục ảnh đã tải** nếu ảnh đã nhận nhưng tách lỗi. Không cần gửi lại chỉ vì lỗi tách lưới.
+
+**V7100:** đổi giao diện dashboard và tích hợp `/v1/tasks` của Muse Gateway (cần bản Gateway có endpoint này). Nếu mất phản hồi trước khi nhận ID, kiểm tra Activity và nhập ảnh gốc thủ công; tool không tự gửi lại. Tạm dừng chỉ ngừng theo dõi tại máy, không hủy tác vụ Gateway.
 
 ## Dữ liệu & kiểm thử
 

@@ -19,6 +19,8 @@ def preflight(reg,provider,ids,workflow=None,reference=None,key_configured=False
             row,spec=reg.get(sid);validate(spec)
             if spec["id"]!=sid:raise ValueError("Registry ID mismatch")
             if row["status"]!="pending":raise ValueError("Not pending")
+            from src.ai.muse_tasks import linked_task
+            if provider!="Muse" and linked_task(reg,sid):raise ValueError("Sheet has an existing Muse task; resume Muse or import the result")
             from src.ai.recovery import has_result
             if has_result(reg,sid):raise ValueError("Ảnh đã tải; dùng Khôi phục ảnh đã tải trước khi gửi lại")
             folder=reg.root/"review"/sid
@@ -29,6 +31,9 @@ def preflight(reg,provider,ids,workflow=None,reference=None,key_configured=False
                 from src.ai.references import reference_data
                 reference_data(reg.root,spec["reference_digest"])
                 if spec.get("layout_digest"):reference_data(reg.root,spec["layout_digest"])
+            if provider=="Muse":
+                from src.ai.muse_tasks import task_payload
+                task_payload(spec,reg.root)
             if provider=="ComfyUI" and workflow:prepare_workflow(workflow,spec,reference)
         except Exception as e:issues.append(f"{sid}: {e}")
     return {"provider":provider,"sheets":len(ids),"issues":issues,"passed":not issues}

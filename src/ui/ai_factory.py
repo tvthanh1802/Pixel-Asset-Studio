@@ -8,7 +8,7 @@ from src.ai.prompts import PROFILES
 
 def ai_factory_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("AI Asset Factory V7000");win.geometry("1080x780");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Asset Factory V7100");win.geometry("1080x780");win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="AI Asset Factory · Tạo ảnh hàng loạt",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)

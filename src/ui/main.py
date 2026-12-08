@@ -6,7 +6,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 from PIL import Image, ImageTk
-from src.core.registry import Registry, prompt, generate
+from src.core.registry import Registry, prompt
+from src.ai.muse_tasks import generate_task, linked_task, TaskPaused, reset_failed
 from src.ui.navigation import VERSION, command_palette
 from src.quality.diagnostics import preflight
 from src.ui.diagnostics import diagnostics_window
@@ -74,17 +75,20 @@ class App:
         self.status=tk.StringVar(value="Sẵn sàng")
         self.selection_title=tk.StringVar(value="Chọn một atlas")
         self.selection_detail=tk.StringVar(value="Nhập kế hoạch để bắt đầu.")
-        shell=ttk.Frame(root,padding=14);shell.pack(fill="both",expand=True)
+        self.task_detail=tk.StringVar(value="")
+        shell=ttk.Frame(root,padding=16);shell.pack(fill="both",expand=True)
         shell.columnconfigure(1,weight=1);shell.rowconfigure(1,weight=1)
         header=ttk.Frame(shell,style="Panel.TFrame",padding=14);header.grid(row=0,column=0,columnspan=2,sticky="ew",pady=(0,12))
-        ttk.Label(header,text="PIXEL  /  ASSET STUDIO",style="Title.TLabel").pack(side="left")
+        brand=ttk.Frame(header,style="Panel.TFrame");brand.pack(side="left")
+        ttk.Label(brand,text="Pixel Asset Studio",style="Title.TLabel").pack(anchor="w")
+        ttk.Label(brand,text="AI ART PRODUCTION  /  CREATE · REVIEW · EXPORT",style="Muted.TLabel").pack(anchor="w")
         self.project_label=tk.StringVar(value=f"PixelFantasy · default · {VERSION}")
         ttk.Label(header,textvariable=self.project_label,style="Muted.TLabel").pack(side="right")
-        nav_shell=ttk.Frame(shell,style="Panel.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
-        canvas=tk.Canvas(nav_shell,bg=PANEL,highlightthickness=0,width=230)
+        nav_shell=ttk.Frame(shell,style="Sidebar.TFrame");nav_shell.grid(row=1,column=0,sticky="ns",padx=(0,12))
+        canvas=tk.Canvas(nav_shell,bg="#152b39",highlightthickness=0,width=238)
         scroll=ttk.Scrollbar(nav_shell,orient="vertical",command=canvas.yview)
         canvas.configure(yscrollcommand=scroll.set);scroll.pack(side="right",fill="y");canvas.pack(side="left",fill="y",expand=True)
-        nav=ttk.Frame(canvas,style="Panel.TFrame",padding=10)
+        nav=ttk.Frame(canvas,style="Sidebar.TFrame",padding=12)
         win=canvas.create_window(0,0,window=nav,anchor="nw")
         nav.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")))
         canvas.bind("<Configure>",lambda e:canvas.itemconfigure(win,width=e.width))
@@ -95,12 +99,12 @@ class App:
             return "break"
         root.bind("<Control-k>",open_palette)
         finder=ttk.Button(nav,text="Tìm chức năng · Ctrl+K",command=open_palette,style="Primary.TButton");finder.pack(fill="x",pady=3);self.actions.append(finder)
-        ttk.Label(nav,text="WORKSPACE",style="Muted.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(2,4))
-        for label,cmd in [("Workspace Health",lambda:self.guard(lambda:audit_window(self))),("AI Asset Factory",lambda:self.guard(lambda:ai_factory_window(self))),("Lượt sản xuất cũ",lambda:self.guard(lambda:factory_window(self))),("Unified Studio",lambda:self.guard(lambda:unified_window(self))),("Dashboard",self.dashboard),("Thư viện hình ảnh",self.gallery)]:
+        ttk.Label(nav,text="WORKSPACE",style="Sidebar.TLabel",font=("Segoe UI",9,"bold")).pack(anchor="w",pady=(2,4))
+        for label,cmd in [("Production Center",lambda:self.guard(lambda:production_center_v7000(self))),("Workspace Health",lambda:self.guard(lambda:audit_window(self))),("AI Asset Factory",lambda:self.guard(lambda:ai_factory_window(self))),("Lượt sản xuất cũ",lambda:self.guard(lambda:factory_window(self))),("Unified Studio",lambda:self.guard(lambda:unified_window(self))),("Dashboard",self.dashboard),("Thư viện hình ảnh",self.gallery)]:
             commands.append((label,"Workspace",cmd))
-            b=ttk.Button(nav,text=label,command=cmd,style="Primary.TButton",width=21);b.pack(fill="x",pady=3);self.actions.append(b)
+            b=ttk.Button(nav,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=3);self.actions.append(b)
         def group(title,items):
-            body=ttk.Frame(nav,style="Panel.TFrame")
+            body=ttk.Frame(nav,style="Sidebar.TFrame")
             expanded=tk.BooleanVar(value=False)
             def toggle():
                 expanded.set(not expanded.get());update()
@@ -113,9 +117,9 @@ class App:
                 commands.append((label,title,cmd))
                 b=ttk.Button(body,text=label,command=cmd,style="Nav.TButton",width=21);b.pack(fill="x",pady=1);self.actions.append(b)
             groups.append(body);update()
-        group("01  KẾ HOẠCH",[("Production Center V7000",lambda:self.guard(lambda:production_center_v7000(self))),("Game Bible",lambda:self.guard(lambda:bible_window(self))),("Production Hub",lambda:self.guard(lambda:readiness_window(self))),("Production Self-test",lambda:self.guard(lambda:smoke_window(self))),("Production Diagnostics",lambda:self.guard(lambda:diagnostics_window(self))),("Production Suite",lambda:self.guard(lambda:suite_window(self))),("Báo cáo sản xuất",self.report),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("PixelFantasy V10 pack",self.pixel_pack),("Production Studio",lambda:production_window(self)),("Asset Director",lambda:self.guard(lambda:director_window(self))),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision),("So sánh phiên bản",lambda:self.guard(lambda:compare_window(self,self.selected())))])
+        group("01  KẾ HOẠCH",[("Production Center V7100",lambda:self.guard(lambda:production_center_v7000(self))),("Game Bible",lambda:self.guard(lambda:bible_window(self))),("Production Hub",lambda:self.guard(lambda:readiness_window(self))),("Production Self-test",lambda:self.guard(lambda:smoke_window(self))),("Production Diagnostics",lambda:self.guard(lambda:diagnostics_window(self))),("Production Suite",lambda:self.guard(lambda:suite_window(self))),("Báo cáo sản xuất",self.report),("Quản lý dự án",self.projects),("Sao lưu / khôi phục",self.backup),("Nhập JSON",self.load),("Catalog cơ bản",self.catalog),("Catalog mở rộng",self.production),("Factory catalog",self.factory),("PixelFantasy V10 pack",self.pixel_pack),("Production Studio",lambda:production_window(self)),("Asset Director",lambda:self.guard(lambda:director_window(self))),("Game Design → Asset",lambda:self.guard(lambda:design_window(self))),("Phiên bản mới",self.revision),("So sánh phiên bản",lambda:self.guard(lambda:compare_window(self,self.selected())))])
         group("02  CÔNG CỤ NÂNG CAO",[("Game Preview",lambda:self.guard(lambda:preview_window(self))),("Sprite Animation",self.animation),("Character Portrait",self.portrait),("Hồ sơ nhân vật",self.characters),("Character Consistency",lambda:self.guard(lambda:consistency_window(self))),("Ghép lớp nhân vật",lambda:layer_window(self)),("Tileset",self.tileset),("World Studio",self.world),("Map Composer",lambda:self.guard(lambda:map_composer(self))),("Item Database",lambda:items_window(self))])
-        group("03  XỬ LÝ",[("Nhập Sprite Sheet",lambda:self.guard(lambda:atlas_import_window(self))),("Nhập asset từ Godot",lambda:self.guard(lambda:import_window(self))),("Asset Library",lambda:self.guard(lambda:library_window(self))),("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Khôi phục ảnh đã tải",self.recover_result),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Pixel Art Prompt Lab",lambda:self.guard(lambda:prompt_window(self,self.selected()))),("Smart Grid Slicer",lambda:self.guard(lambda:slicer_window(self,self.selected()))),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("Smart Normalizer",lambda:self.guard(lambda:normalize_window(self,self.selected()))),("QC gần trùng",lambda:self.guard(lambda:export_report(self,"near"))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Animation Timing",lambda:self.guard(lambda:animation_window(self,self.selected()))),("Xem animation",self.play)])
+        group("03  XỬ LÝ",[("Nhập Sprite Sheet",lambda:self.guard(lambda:atlas_import_window(self))),("Nhập asset từ Godot",lambda:self.guard(lambda:import_window(self))),("Asset Library",lambda:self.guard(lambda:library_window(self))),("Download Inbox",lambda:self.guard(lambda:downloads_window(self))),("Khôi phục ảnh đã tải",self.recover_result),("Muse Task · thử lại lỗi",self.retry_muse_task),("Nhập ảnh có sẵn",self.ingest),("Nhập sprite không đều",self.ingest_regions),("Pixel Art Prompt Lab",lambda:self.guard(lambda:prompt_window(self,self.selected()))),("Smart Grid Slicer",lambda:self.guard(lambda:slicer_window(self,self.selected()))),("Gallery",self.gallery),("Chỉnh ô / QC",self.edit),("Pixel Editor",lambda:self.guard(lambda:pixel_window(self,self.selected()))),("Smart Normalizer",lambda:self.guard(lambda:normalize_window(self,self.selected()))),("QC gần trùng",lambda:self.guard(lambda:export_report(self,"near"))),("QC toàn dự án",self.project_qc),("QC bảng màu dự án",self.palette_qc),("Bảng màu / Style QC",lambda:palette_window(self)),("Animation Timing",lambda:self.guard(lambda:animation_window(self,self.selected()))),("Xem animation",self.play)])
         group("04  XUẤT GAME",[("Godot Editor Bridge",lambda:self.guard(lambda:bridge_window(self))),("Asset Acceptance",lambda:self.guard(lambda:acceptance_window(self))),("Asset QA V6000",lambda:self.guard(lambda:quality_window(self))),("Production Control",lambda:self.guard(lambda:production_window_v3000(self))),("Godot Integration",lambda:self.guard(lambda:integration_window(self))),("Release Verifier",lambda:self.guard(lambda:verify_window(self))),("Production Gate",lambda:self.guard(lambda:production_center(self))),("Release Center",lambda:self.guard(lambda:release_center(self))),("Production Release",lambda:self.guard(lambda:release_window(self))),("Liên kết game Godot",self.link_game),("Kiểm tra dự án",self.audit),("Asset sẵn sàng",lambda:self.guard(lambda:export_report(self,"ready"))),("Asset Dependencies",lambda:self.guard(lambda:dependency_window(self))),("Texture Atlas Packer",lambda:self.guard(lambda:atlas_dialog(self))),("Đóng gói ZIP",self.package),("Xuất metadata",self.metadata),("Xuất tất cả đã duyệt",self.export_all)])
         main=ttk.Frame(shell);main.grid(row=1,column=1,sticky="nsew");main.rowconfigure(2,weight=1);main.columnconfigure(0,weight=1)
         metrics=ttk.Frame(main);metrics.grid(row=0,column=0,sticky="ew",pady=(0,12))
@@ -123,17 +127,17 @@ class App:
         for col,(state,label) in enumerate((("pending","Chờ tạo"),("review","Chờ duyệt"),("approved","Đã duyệt"),("exported","Đã xuất"))):
             metrics.columnconfigure(col,weight=1,uniform="metric")
             card=ttk.Frame(metrics,style="Panel.TFrame",padding=12);card.grid(row=0,column=col,sticky="ew",padx=(0,8 if col<3 else 0))
-            ttk.Label(card,text=label,style="Muted.TLabel").pack(anchor="w")
+            ttk.Label(card,text=label.upper(),style="Muted.TLabel").pack(anchor="w")
             value=tk.StringVar(value="0");self.metrics[state]=value
-            ttk.Label(card,textvariable=value,style="Metric.TLabel").pack(anchor="w")
+            ttk.Label(card,textvariable=value,style=state+".Metric.TLabel").pack(anchor="w",pady=(4,0))
         toolbar=ttk.Frame(main,style="Panel.TFrame",padding=10);toolbar.grid(row=1,column=0,sticky="ew",pady=(0,10))
         provider_bar=ttk.Frame(toolbar,style="Panel.TFrame");provider_bar.pack(side="bottom",fill="x",pady=(6,0))
-        ttk.Label(provider_bar,text="Nguồn tạo ảnh",style="Muted.TLabel").pack(side="left")
-        for label,cmd,sty in [("Tạo ảnh đang chọn",self.one,"Primary.TButton"),("Chạy hàng đợi",self.batch,"TButton"),("Tiếp tục",self.resume,"TButton"),("Dừng",self.stop,"TButton")]:
+        ttk.Label(provider_bar,text="NGUỒN TẠO ẢNH  ·  Muse Task API / ComfyUI",style="Muted.TLabel").pack(side="left")
+        for label,cmd,sty in [("Tạo ảnh đang chọn",self.one,"Primary.TButton"),("Chạy hàng đợi",self.batch,"TButton"),("Tiếp tục",self.resume,"TButton"),("Tạm dừng",self.stop,"Danger.TButton")]:
             b=ttk.Button(toolbar,text=label,command=cmd,style=sty);b.pack(side="left",padx=(0,6))
             if cmd==self.stop:self.stop_button=b
             else:self.actions.append(b)
-        ttk.Combobox(provider_bar,textvariable=self.provider,values=["Muse","ComfyUI"],state="readonly",width=9).pack(side="right")
+        self.provider_select=ttk.Combobox(provider_bar,textvariable=self.provider,values=["Muse","ComfyUI"],state="readonly",width=9);self.provider_select.pack(side="right")
         b=ttk.Button(provider_bar,text="Workflow",command=self.select_workflow);b.pack(side="right");self.actions.append(b)
         b=ttk.Button(provider_bar,text="Ảnh tham chiếu",command=self.select_reference);b.pack(side="right");self.actions.append(b)
         b=ttk.Button(provider_bar,text="Test kết nối",command=lambda:self.guard(lambda:messagebox.showinfo("Local services","\n".join(f"{k}: {v}" for k,v in probe().items()))));b.pack(side="right");self.actions.append(b)
@@ -155,6 +159,9 @@ class App:
         self.tree.bind("<<TreeviewSelect>>",self.preview)
         ttk.Label(right,textvariable=self.selection_title,style="Title.TLabel").pack(anchor="w")
         ttk.Label(right,textvariable=self.selection_detail,style="Muted.TLabel").pack(anchor="w",pady=(3,10))
+        taskbar=ttk.Frame(right,style="Panel.TFrame");taskbar.pack(fill="x",pady=(0,8))
+        ttk.Label(taskbar,textvariable=self.task_detail,style="Muted.TLabel",wraplength=350).pack(side="left",fill="x",expand=True)
+        ttk.Button(taskbar,text="Copy ID",command=self.copy_task).pack(side="right")
         tabs=ttk.Notebook(right);tabs.pack(fill="both",expand=True)
         preview=ttk.Frame(tabs,style="Panel.TFrame",padding=8);prompt_tab=ttk.Frame(tabs,style="Panel.TFrame",padding=8);mapping=ttk.Frame(tabs,style="Panel.TFrame",padding=8)
         tabs.add(preview,text="Xem atlas");tabs.add(prompt_tab,text="Prompt");tabs.add(mapping,text="Vị trí & file")
@@ -177,7 +184,7 @@ class App:
         self.refresh()
     def close(self):
         if self.busy:
-            messagebox.showinfo("Đang tạo ảnh","Bấm Dừng, chờ ảnh hiện tại hoàn thành rồi đóng.");return
+            messagebox.showinfo("Đang tạo ảnh","Bấm Tạm dừng và chờ theo dõi kết thúc. Với Muse, Task ID được lưu để tiếp tục sau.");return
         self.registry.db.close();self.root.destroy()
     def schedule_preview(self,*_):
         if getattr(self,"preview_timer",None):self.root.after_cancel(self.preview_timer)
@@ -191,6 +198,7 @@ class App:
     def update_controls(self):
         for b in self.actions:b.configure(state="disabled" if self.busy else "normal")
         self.stop_button.configure(state="normal" if self.busy else "disabled")
+        self.provider_select.configure(state="disabled" if self.busy else "readonly")
         state=self.registry.get(self.selected())[0]["status"] if self.tree.selection() else ""
         self.approve_button.configure(state="normal" if state=="review" and not self.busy else "disabled")
         self.export_button.configure(state="normal" if state=="approved" and not self.busy else "disabled")
@@ -404,16 +412,24 @@ class App:
         self.image.configure(image="",text="Chưa có ảnh")
         self.text.delete("1.0","end");self.mapping.delete("1.0","end")
         if not self.tree.selection():
-            self.selection_title.set("Chọn một atlas");self.selection_detail.set("Nhập kế hoạch để bắt đầu.");self.update_controls();return
+            self.task_detail.set("");self.selection_title.set("Chọn một atlas");self.selection_detail.set("Nhập kế hoạch để bắt đầu.");self.update_controls();return
         r,s=self.registry.get(self.selected())
         self.selection_title.set(r["id"])
-        self.selection_detail.set(f"{STATES.get(r['status'],r['status'])}  ·  {s['cols']} × {s['rows']} ô  ·  {s['width']} × {s['height']} px")
+        link=linked_task(self.registry,r["id"])
+        task_info=f" · Muse: {link['state']}" if link else ""
+        self.selection_detail.set(f"{STATES.get(r['status'],r['status'])}  ·  {s['cols']} × {s['rows']} ô  ·  {s['width']} × {s['height']} px{task_info}")
+        self.task_detail.set((link['task_id'] or 'Chưa xác nhận ID · kiểm tra Activity') if link else 'Chưa có tác vụ Muse')
         self.text.insert("1.0",provider_prompt(s,self.provider.get())+"\n\n"+str(r["error"] or ""))
         self.mapping.insert("1.0","\n\n".join(f"Hàng {i//s['cols']+1}, cột {i%s['cols']+1} · {c['name']}\nres://{c['path']}" for i,c in enumerate(s["cells"])))
         p=self.registry.root/"review"/r["id"]/"atlas.png"
         if p.exists() and r["status"]!="pending":
             self.preview_path=p;self.resize_preview()
         self.update_controls()
+    def copy_task(self):
+        if self.tree.selection():
+            link=linked_task(self.registry,self.selected())
+            if link and link["task_id"]:
+                self.root.clipboard_clear();self.root.clipboard_append(link["task_id"])
     def copy(self):
         if self.tree.selection():
             self.root.clipboard_clear();self.root.clipboard_append(provider_prompt(self.registry.get(self.selected())[1],self.provider.get()))
@@ -426,6 +442,26 @@ class App:
         def run():
             i=self.selected();p=filedialog.askopenfilename(filetypes=[("Images","*.png *.webp *.jpg *.jpeg")])
             if p:self.registry.ingest(i,Path(p).read_bytes());self.refresh();self.preview()
+        self.guard(run)
+    def retry_muse_task(self):
+        def run():
+            sid=self.selected();link=linked_task(self.registry,sid)
+            if not link or not link["task_id"]:raise ValueError("Không có Task ID; kiểm tra Activity và nhập ảnh thủ công nếu đã tạo.")
+            if not messagebox.askyesno("Muse Task",f"{link['task_id']}\nChỉ chuẩn bị thử lại nếu Gateway xác nhận failed/cancelled. Kiểm tra hạn mức và kết quả trước khi tiếp tục?",parent=self.root):return
+            key=os.environ.get("MUSE_GATEWAY_KEY","")
+            self.busy=True;self.update_controls()
+            workspace=self.registry.root
+            def worker():
+                reg=None
+                try:
+                    reg=Registry(workspace);reset_failed(reg,sid,key)
+                    self.root.after(0,lambda:messagebox.showinfo("Muse Task","Đã xác nhận tác vụ cũ kết thúc lỗi. Chọn Tiếp tục hoặc Tạo ảnh để gửi yêu cầu mới."))
+                except Exception as exc:
+                    self.root.after(0,lambda msg=str(exc):messagebox.showerror("Muse Task",msg))
+                finally:
+                    if reg is not None:reg.db.close()
+                    self.root.after(0,self.finished)
+            threading.Thread(target=worker,daemon=True).start()
         self.guard(run)
     def recover_result(self):
         def run():
@@ -484,14 +520,14 @@ class App:
             if n:self.start(ids[:n])
         self.guard(run)
     def stop(self):
-        self.stopping=True;self.status.set("Dừng sau ảnh hiện tại")
+        self.stopping=True;self.status.set("Dừng theo dõi Muse; ComfyUI chờ ảnh hiện tại")
     def resume(self):
         def run():
             q=Queue(self.registry);q.reconcile();b=q.latest()
             if not b:raise ValueError("Chưa có lượt chạy")
             ids=q.remaining(b["id"])
             if not ids:raise ValueError("Lượt chạy đã hoàn thành")
-            if not messagebox.askyesno("Tiếp tục","Nếu job bị gián đoạn, kiểm tra kết quả bên provider trước khi gửi lại. Tiếp tục thủ công?",parent=self.root):return
+            if not messagebox.askyesno("Tiếp tục","Muse: tiếp tục theo dõi Task ID đã lưu, không gửi lại. Job cũ chưa có ID hoặc ComfyUI: kiểm tra provider trước khi tiếp tục. Bạn xác nhận?",parent=self.root):return
             self.provider.set(b["provider"]);self.start(ids,b["id"])
         self.guard(run)
     def start(self,ids,batch=None):
@@ -502,7 +538,7 @@ class App:
         readiness=preflight(self.registry,provider,ids,workflow,reference,bool(key))
         if not readiness["passed"]:
             raise ValueError("Kiểm tra trước khi chạy:\n"+"\n".join(readiness["issues"][:15]))
-        if not messagebox.askyesno("Tạo ảnh",f"Gửi tối đa {len(ids)} yêu cầu {provider}, tuần tự. Xác nhận quyền và hạn mức?"):return
+        if not messagebox.askyesno("Tạo ảnh",f"Xử lý tối đa {len(ids)} sheet {provider}, tuần tự. Task Muse đã lưu chỉ được theo dõi. Xác nhận quyền và hạn mức?"):return
         batch=batch or Queue(self.registry).create(ids,provider)
         self.busy=True;self.stopping=False;self.update_controls();self.progress.configure(maximum=len(ids),value=0);self.batch_label.set(f"0/{len(ids)}")
         def worker():
@@ -515,9 +551,17 @@ class App:
                     self.root.after(0,lambda i=i:self.status.set("Đang tạo "+i))
                     try:
                         from src.ai.recovery import save_result,ingest_saved
-                        raw=generate_comfy(reg.get(i)[1],workflow,reference=reference) if provider=="ComfyUI" else generate(reg.get(i)[1],key,root=reg.root)
-                        save_result(reg,i,raw)
+                        if provider=="ComfyUI":
+                            raw=generate_comfy(reg.get(i)[1],workflow,reference=reference)
+                            save_result(reg,i,raw)
+                        else:
+                            generate_task(reg,i,key,stop=lambda:self.stopping,
+                                          progress=lambda state:self.root.after(0,lambda state=state,i=i:self.status.set(f"Muse · {state} · {i}")))
                         ingest_saved(reg,i)
+                    except TaskPaused:
+                        q.finish(batch,i,"Paused; continue existing Muse task")
+                        self.root.after(0,lambda:self.status.set("Dừng theo dõi · Tiếp tục để nhận ảnh"))
+                        break
                     except Exception as e:
                         q.finish(batch,i,str(e));reg.error(i,str(e));self.root.after(0,lambda:self.status.set("Dừng hàng đợi do lỗi; xem chi tiết sheet"));break
                     q.finish(batch,i);self.root.after(0,lambda n=n:self.batch_progress(n,len(ids)));self.root.after(0,self.refresh)

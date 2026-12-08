@@ -1,3 +1,11 @@
+# V7100 — Muse Task API & Dashboard
+
+- Tích hợp giao thức task local từ lib.zip do chủ dự án cung cấp, lưu intent trước POST, Task ID sau phản hồi.
+- Tạm dừng polling, khôi phục qua GET, xác nhận thủ công task thất bại, không tự gửi lại yêu cầu chưa xác định.
+- Kiểm tra một ảnh kết quả, URL media local, kích thước và định dạng; lưu trước tách lưới.
+- Giao diện native phong cách dashboard, sidebar navy, thẻ trạng thái, cột Gateway và Copy ID.
+- Giữ ComfyUI, prompt, tham chiếu, QC và quy trình xuất hiện tại.
+
 # V7000 — Production Center & Visual QA
 
 - Trung tâm sản xuất, tận dụng Game Bible, Reference Studio, Character Studio và kiểm kê Godot.

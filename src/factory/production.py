@@ -2,6 +2,7 @@
 import json
 from collections import Counter
 from src.ai.recovery import has_result
+from src.ai.muse_tasks import linked_task
 from src.core.operations import Queue
 
 
@@ -19,7 +20,8 @@ def production_state(reg):
         elif status in ("approved","exported"):
             action="export" if status=="approved" else "exported"
         else:action="blocked"
-        result.append(dict(id=sid,category=spec.get("category",""),cells=len(spec["cells"]),status=status,action=action))
+        link=linked_task(reg,sid)
+        result.append(dict(id=sid,category=spec.get("category",""),cells=len(spec["cells"]),status=status,action=action,muse_state=link["state"] if link else ""))
     return {"rows":result,"counts":dict(Counter(r["action"] for r in result))}
 
 
