@@ -19,6 +19,7 @@ def bible_window(app,parent=None,on_close=None):
     model=tk.StringVar(value=os.environ.get("NINEROUTER_TEXT_MODEL") or ROUTER_MODELS[0])
     for label,var,width in (("Game",name,20),("Pack",pack,18),("Tối đa (1–60)",maximum,5)):
         ttk.Label(head,text=label).pack(side="left",padx=3);ttk.Entry(head,textvariable=var,width=width).pack(side="left")
+    ttk.Label(head,text="Nguồn AI").pack(side="left",padx=(6,1))
     source_box=ttk.Combobox(head,textvariable=source,values=["GPT Web","Muse Web","9Router"],state="readonly",width=12)
     source_box.pack(side="left",padx=4)
     model_label=ttk.Label(head,text="Model");model_label.pack(side="left",padx=(4,1))
