@@ -1,3 +1,8 @@
+## V7300 RC — Git sample library and AI art direction
+
+- 13 verified CC0 image references from two pinned Git sources; source hashes, author and license provenance.
+- Vision-based asset design drafts and existing Muse Factory reference + grid workflow, explicit review before sending.
+
 # V7200 — VFX Studio
 
 - Kết nối local Pixelfx (244 hiệu ứng tại commit đã kiểm thử), không sao chép thư viện vào repo.

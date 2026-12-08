@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V7200 RC
+# Pixel Asset Studio — V7300 RC
 
 > 🎧 **Nghiện Truyện Đêm — Kênh YouTube của người phát triển**
 >
@@ -41,6 +41,10 @@ Không cần API OpenAI trực tiếp; nhập ảnh thủ công không cần key
 5. Dùng **Lưu nháp** để tiếp tục hồ sơ/danh sách; **Khôi phục ảnh đã tải** nếu ảnh đã nhận nhưng tách lỗi. Không cần gửi lại chỉ vì lỗi tách lưới.
 
 **V7100:** đổi giao diện dashboard và tích hợp `/v1/tasks` của Muse Gateway (cần bản Gateway có endpoint này). Nếu mất phản hồi trước khi nhận ID, kiểm tra Activity và nhập ảnh gốc thủ công; tool không tự gửi lại. Tạm dừng chỉ ngừng theo dõi tại máy, không hủy tác vụ Gateway.
+
+## Kho mẫu Git (V7300)
+
+13 ảnh mẫu CC0 thật từ Kenney và Pixel-Boy, đóng gói sẵn. Mở **Kho mẫu Git**, chọn mẫu, chọn Muse Chat/9Router để AI đề xuất thiết kế mới theo Game Bible, chuyển danh sách và ảnh tham chiếu vào Factory, kiểm tra mapping rồi chạy Muse. Không tự chép asset gốc vào game. [Nguồn và giấy phép](src/resources/git_samples/catalog.json).
 
 ## VFX Studio (V7200)
 

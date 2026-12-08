@@ -6,7 +6,7 @@ from src.factory.production import production_state,new_jobs
 
 def production_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("Production Center · V7200");win.geometry("1120x720");win.minsize(900,580)
+    win=tk.Toplevel(app.root);win.title("Production Center · V7300");win.geometry("1120x720");win.minsize(900,580)
     win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     header=ttk.Frame(body,style="Panel.TFrame",padding=16);header.pack(fill="x")

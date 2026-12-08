@@ -8,7 +8,7 @@ from src.ai.prompt_director import chat,router_chat,ROUTER_MODELS
 
 def bible_window(app,parent=None,on_close=None):
     reg=app.registry;parent=parent or app.root
-    win=tk.Toplevel(parent);win.title("Game Bible · V7200");win.geometry("1020x760");win.transient(parent);win.grab_set()
+    win=tk.Toplevel(parent);win.title("Game Bible · V7300");win.geometry("1020x760");win.transient(parent);win.grab_set()
     body=ttk.Frame(win,padding=12);body.pack(fill="both",expand=True)
     saved=load_bible(reg.root) or {"name":"PixelFantasy","context":PIXEL_CONTEXT,"style":PIXEL_STYLE}
     head=ttk.Frame(body);head.pack(fill="x")

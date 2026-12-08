@@ -6,9 +6,9 @@ from src.ai.asset_factory import CATEGORIES,compile_list,inspect_plan,register_p
 from src.core.registry import STYLE
 from src.ai.prompts import PROFILES
 
-def ai_factory_window(app):
+def ai_factory_window(app, open_samples=False):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("AI Asset Factory V7200");win.geometry("1080x780");win.transient(app.root);win.grab_set()
+    win=tk.Toplevel(app.root);win.title("AI Asset Factory V7300");win.geometry("1080x780");win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="AI Asset Factory · Tạo ảnh hàng loạt",style="Title.TLabel").pack(anchor="w")
     bar=ttk.Frame(body);bar.pack(fill="x",pady=8)
@@ -45,11 +45,12 @@ def ai_factory_window(app):
     prompt=tk.Text(detail,wrap="word",state="disabled");prompt.pack(fill="both",expand=True)
     info=tk.StringVar();ttk.Label(body,textvariable=info,wraplength=1000).pack(anchor="w")
     state={}
+    source_ref={"digest":"","category":""}
     def plan():
         if reg is not app.registry:raise ValueError("Dự án đã thay đổi")
         specs=compile_list(entries.get("1.0","end"),pack.get(),category.get(),style.get("1.0","end"),int(grid.get()),premium.get())
         from src.ai.reference_studio import apply_references
-        specs=apply_references(reg,specs,provider.get())
+        specs=apply_references(reg,specs,provider.get(),manual=source_ref["digest"] if source_ref["category"]==category.get() else "")
         return specs,inspect_plan(reg,specs,provider.get())
     def show():
         specs,rows=plan();state.update(specs=specs,rows=rows,provider=provider.get())
@@ -88,6 +89,28 @@ def ai_factory_window(app):
         app.refresh();show()
         if not ids:raise ValueError("Không có job mới; dùng Tiếp tục để xử lý lượt đã ghi nhận")
         app.provider.set(provider.get());win.destroy();app.guard(lambda:app.start(ids))
+    sample_status=tk.StringVar(value="Mẫu Git: chưa chọn")
+    ttk.Label(controls,textvariable=sample_status).pack(side="left",padx=6)
+    def open_git():
+        from src.ui.git_samples import samples_window
+        def apply(kind,digest,rows):
+            # Reuse existing provider/mapping and quality gates; never start a job here.
+            if reg is not app.registry:raise ValueError("Dự án đã thay đổi")
+            category.set(kind);provider.set("Muse");recommend()
+            source_ref.update(digest=digest,category=kind)
+            sample_status.set("Mẫu Git: "+kind+" · "+digest[:8])
+            if rows is not None:
+                entries.delete("1.0","end")
+                entries.insert("1.0","\n".join(r["id"]+" | "+r["description"] for r in rows))
+                premium.set(True)
+            # Show validation errors without losing the chosen draft.
+            guard(show)
+        samples_window(win,reg.root,style.get("1.0","end").strip(),category.get(),apply)
+    def clear_git():
+        source_ref.update(digest="",category="")
+        sample_status.set("Mẫu Git: chưa chọn");guard(show)
+    ttk.Button(controls,text="Kho mẫu Git",command=lambda:guard(open_git)).pack(side="left",padx=3)
+    ttk.Button(controls,text="Bỏ mẫu Git",command=clear_git).pack(side="left",padx=3)
     def director():
         from src.ui.prompt_director import director_dialog
         def apply(rows):
@@ -110,3 +133,4 @@ def ai_factory_window(app):
     for label,fn in (("Game Bible",bible_dialog),("AI viết prompt",director),("Nhập danh sách TXT",import_text),("Xem trước",show),("Xuất prompt JSON",save),("Lưu danh mục",register),("Chạy lượt mới",run)):
         ttk.Button(buttons,text=label,command=lambda fn=fn:guard(fn)).pack(side="left",padx=3)
     show()
+    if open_samples:win.after_idle(lambda:guard(open_git))

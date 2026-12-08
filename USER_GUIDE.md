@@ -1,5 +1,12 @@
 # Pixel Asset Studio — hướng dẫn sử dụng và nghiệm thu
 
+## V7300 — Kho mẫu Git
+- Mở Kho mẫu Git trên sidebar (hoặc trong AI Asset Factory). 13 PNG gốc từ 2 kho Git được đóng gói, xem hình và tác giả/giấy phép ngay cả khi offline.
+- Chọn mẫu, loại asset đích, số mô tả 1–25, brief Game Bible, Muse Chat hoặc 9Router có hỗ trợ vision. AI đọc ảnh và đề xuất thiết kế mới; chỉ gửi khi xác nhận.
+- Chọn Chuyển đề xuất + mẫu vào Factory hoặc Chỉ dùng ảnh tham chiếu. Kiểm tra danh sách, prompt, mapping rồi Chạy lượt mới; Factory dùng Muse, kèm mẫu và lưới đích.
+- Mẫu lưu theo digest, có file provenance bên cạnh trong workspace references. Không đổi job đã đăng ký; muốn tạo biến thể mới đổi pack/ID. Chưa đảm bảo AI vẽ chuẩn grid/nét; duyệt QA trước khi xuất Godot. Sprite sheet nhân vật chỉ là tham chiếu, không tự tạo animation đúng frame.
+- Nguồn: Kenney qua bill2432/kenney-2d-mirror (giấy phép trong ZIP gốc) và Pixel-Boy + AAA qua pixel-boy/NinjaAdventure (CC0 theo trang asset pack tác giả). Commit, đường dẫn, SHA256 ghi trong catalog.json. Không chạy code từ các kho mẫu.
+ 
 ## V7200 — VFX Studio
 
 - Cài Git và Node.js 18+, chạy INSTALL_PIXELFX.cmd ở thư mục dự án. Chọn thư mục pixelfx đã cài (chỉ chạy checkout đáng tin cậy). Mở VFX Studio trên sidebar.

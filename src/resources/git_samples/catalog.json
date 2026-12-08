@@ -1,0 +1,249 @@
+[
+  {
+    "id": "kenney_town",
+    "title": "Kenney · Tiny Town",
+    "category": "building",
+    "file": "kenney_town.png",
+    "sha256": "3a54d99ecde790d4fdea207a3644cf130fc56fa838f1beb1507c185a95b8e902",
+    "size": [
+      192,
+      176
+    ],
+    "repo": "https://github.com/bill2432/kenney-2d-mirror",
+    "revision": "0bad91b963b136b84068c03b000397c38b8c9390",
+    "path": "packs/tiny-town.zip!Tilemap/tilemap_packed.png",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/tiny-town",
+    "license": "CC0-1.0",
+    "license_evidence": "License.txt inside original archive (CC0)",
+    "notes": "Tham khảo kiến trúc, mái nhà, cây, hàng rào; không phải atlas hoàn chỉnh của game mới."
+  },
+  {
+    "id": "kenney_dungeon",
+    "title": "Kenney · Tiny Dungeon",
+    "category": "tile",
+    "file": "kenney_dungeon.png",
+    "sha256": "d24e60a41e4ac7a745c0304dfde121143688557f40215f23221c29cfe683825f",
+    "size": [
+      192,
+      176
+    ],
+    "repo": "https://github.com/bill2432/kenney-2d-mirror",
+    "revision": "0bad91b963b136b84068c03b000397c38b8c9390",
+    "path": "packs/tiny-dungeon.zip!Tilemap/tilemap_packed.png",
+    "author": "Kenney",
+    "source": "https://kenney.nl/assets/tiny-dungeon",
+    "license": "CC0-1.0",
+    "license_evidence": "License.txt inside original archive (CC0)",
+    "notes": "Mẫu 16px cho Ancient Mine; tạo bộ địa hình và vách đá riêng."
+  },
+  {
+    "id": "kenney_rpg",
+    "title": "Kenney · RPG objects",
+    "category": "item",
+    "file": "kenney_rpg.png",
+    "sha256": "808c8d734480bc949b284f3bcc252e87e1ee53b24178791a6838cce6a319c439",
+    "size": [
+      968,
+      526
+    ],
+    "repo": "https://github.com/bill2432/kenney-2d-mirror",
+    "revision": "0bad91b963b136b84068c03b000397c38b8c9390",
+    "path": "packs/roguelike-rpg-pack.zip!Spritesheet/roguelikeSheet_transparent.png",
+    "author": "Kenney (RPG pack: with Lynn Evers)",
+    "source": "https://kenney.nl/assets/roguelike-rpg-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "License.txt inside original archive (CC0)",
+    "notes": "Tham khảo cách tổ chức vật phẩm, địa hình, nội thất; sheet có khoảng cách 1px."
+  },
+  {
+    "id": "ninja_village",
+    "title": "Pixel-Boy · Village tiles",
+    "category": "building",
+    "file": "ninja_village.png",
+    "sha256": "6787c6e22a4d44ceee4f158309b2519707bdb70c59aca00b3d49006cadcca06e",
+    "size": [
+      320,
+      192
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/map/tileset_village_abandoned.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Tham khảo cấu trúc làng, vật liệu gỗ/đá; thiết kế Greenhaven mới."
+  },
+  {
+    "id": "ninja_ground",
+    "title": "Pixel-Boy · Ground tiles",
+    "category": "tile",
+    "file": "ninja_ground.png",
+    "sha256": "e111065065edf806e7e893330086e68efc8755175d92f14d087b42d40a331e16",
+    "size": [
+      352,
+      417
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/map/tileset_floor.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Lưới 16px, bề mặt và chuyển tiếp địa hình; cần kiểm tra cạnh khi dùng tile."
+  },
+  {
+    "id": "ninja_interior",
+    "title": "Pixel-Boy · Interior flooring",
+    "category": "tile",
+    "file": "ninja_interior.png",
+    "sha256": "e281598e2d90f43b31fd557b94c2d2abb00d307758a053b7df301575bf535e3a",
+    "size": [
+      352,
+      272
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/map/tileset_interior_floor.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Mẫu sàn nội thất và họa tiết lặp."
+  },
+  {
+    "id": "ninja_wall",
+    "title": "Pixel-Boy · Wall tiles",
+    "category": "tile",
+    "file": "ninja_wall.png",
+    "sha256": "ad5eb80ab4d5e65dbcda9dc012f9981323b277717349cdab012fc65ce06e43b2",
+    "size": [
+      160,
+      176
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/map/tileset_wall_simple.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Mẫu vách và các hướng cạnh."
+  },
+  {
+    "id": "ninja_motion",
+    "title": "Pixel-Boy · Character sheet",
+    "category": "character",
+    "file": "ninja_motion.png",
+    "sha256": "552e1af74a8d565408519ced8c5bb309d291a9d3002e4e37c881d2181f413e96",
+    "size": [
+      64,
+      112
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/character/samurai_green/samurai_green.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Chỉ tham khảo nhịp và bố cục frame 16px; PixelFantasy dùng nhân vật gốc 16×32 riêng."
+  },
+  {
+    "id": "ninja_animal",
+    "title": "Pixel-Boy · Animal sprite",
+    "category": "character",
+    "file": "ninja_animal.png",
+    "sha256": "778a33eab2674e1fcf60c915ae327710af08ebaa586050ef9e30bb00307c21d8",
+    "size": [
+      32,
+      16
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/character/pig/pig.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Tham khảo silhouette động vật; không sao chép thiết kế."
+  },
+  {
+    "id": "ninja_crate",
+    "title": "Pixel-Boy · Crate",
+    "category": "prop",
+    "file": "ninja_crate.png",
+    "sha256": "ff1465852d5ee375341a2a68a97cd086103fe3856142a247cb39f4050366fcda",
+    "size": [
+      14,
+      15
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/destroyable/crate.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Mẫu tỷ lệ và mặt gỗ."
+  },
+  {
+    "id": "ninja_pot",
+    "title": "Pixel-Boy · Pot",
+    "category": "prop",
+    "file": "ninja_pot.png",
+    "sha256": "9e23e3809522c9e2c447fa1f413bdbee67a0e3407e4144cb25298bb88ea5c762",
+    "size": [
+      14,
+      16
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/destroyable/pot.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Mẫu silhouette đồ gốm."
+  },
+  {
+    "id": "ninja_axe",
+    "title": "Pixel-Boy · Axe",
+    "category": "item",
+    "file": "ninja_axe.png",
+    "sha256": "122b3452d5d948acb34bb04d803fe1081cf1dd93bbf756fefe63ab84982bf39d",
+    "size": [
+      11,
+      13
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/weapon/axe/sprite.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Mẫu icon công cụ, tạo thiết kế rìu riêng."
+  },
+  {
+    "id": "ninja_book",
+    "title": "Pixel-Boy · Book",
+    "category": "item",
+    "file": "ninja_book.png",
+    "sha256": "002f4bb82b508af0ef3a492f4305fb52b5ef8aba293f8dfadf2ed3dbe3c42e8a",
+    "size": [
+      9,
+      9
+    ],
+    "repo": "https://github.com/pixel-boy/NinjaAdventure",
+    "revision": "6ac78232d5aedcc85ce5f27d060ea92366f7c24a",
+    "path": "content/weapon/book/sprite.png",
+    "author": "Pixel-Boy + AAA",
+    "source": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+    "license": "CC0-1.0",
+    "license_evidence": "Author asset-pack page explicitly releases assets under CC0 and links the Godot 4 GitHub project.",
+    "notes": "Mẫu icon sách nhỏ, thiết kế sách phép riêng."
+  }
+]
