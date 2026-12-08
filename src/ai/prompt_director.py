@@ -1,5 +1,5 @@
 """Muse Chat prompt planning, bounded requests and resumable local cache."""
-import hashlib,json,re,sqlite3,urllib.request
+import hashlib,json,re,sqlite3,urllib.request,time
 from contextlib import closing
 from src.core.game_data import atomic_json
 from pathlib import Path
@@ -38,16 +38,37 @@ def parse(content,count,previous=()):
 
 ROUTER_MODELS=("cx/gpt-5.6-sol","cx/gpt-6-sol","cx/gpt-6-luna","cx/gpt-5.6-luna[1m]","ag/gemini-3-flash","ag/gemini-4-hydrogen-low")
 
-def router_chat(prompt,key,model=ROUTER_MODELS[0]):
+def _router_base():
     import os
     from urllib.parse import urlsplit
     base=os.environ.get("NINEROUTER_URL","http://localhost:20128/v1").rstrip("/")
     url=urlsplit(base)
     if url.scheme!="http" or url.hostname not in ("localhost","127.0.0.1","::1") or url.username or url.password or url.query or url.fragment or url.path!="/v1":
         raise ValueError("Use local 9Router URL, e.g. http://localhost:20128/v1")
+    return base
+
+def router_models(key,timeout=15):
+    """Read available model IDs from the local OpenAI-compatible 9Router."""
     if not key:raise ValueError("Missing NINEROUTER_KEY")
-    if not re.fullmatch(r"[a-zA-Z0-9_./+\[\]-]{1,120}",model):raise ValueError("Invalid 9Router model")
-    return _chat_request(base+"/chat/completions",model,prompt,key)
+    req=urllib.request.Request(_router_base()+"/models",headers={"Authorization":"Bearer "+key})
+    with urllib.request.urlopen(req,timeout=timeout) as response:
+        raw=response.read(1_000_001)
+    if len(raw)>1_000_000:raise ValueError("9Router model list is too large")
+    data=json.loads(raw)
+    rows=data.get("data",data.get("models",[])) if isinstance(data,dict) else None
+    if not isinstance(rows,list):raise ValueError("9Router /models returned an unsupported response")
+    found=[]
+    for row in rows:
+        model=row.get("id") if isinstance(row,dict) else row
+        if isinstance(model,str) and re.fullmatch(r"[a-zA-Z0-9_./+\\[\\]-]{1,120}",model):
+            if model not in found:found.append(model)
+    if not found:raise ValueError("9Router did not return any valid model IDs")
+    return tuple(sorted(found,key=str.casefold))
+
+def router_chat(prompt,key,model=ROUTER_MODELS[0]):
+    if not key:raise ValueError("Missing NINEROUTER_KEY")
+    if not isinstance(model,str) or not re.fullmatch(r"[a-zA-Z0-9_./+\\[\\]-]{1,120}",model):raise ValueError("Invalid 9Router model")
+    return _chat_request(_router_base()+"/chat/completions",model,prompt,key)
 
 def _chat_request(url,model,prompt,key):
     req=urllib.request.Request(url,data=json.dumps({"model":model,"messages":[{"role":"user","content":prompt}],"stream":False}).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+key})
@@ -57,8 +78,67 @@ def _chat_request(url,model,prompt,key):
     return json.loads(raw)["choices"][0]["message"]["content"]
 
 def chat(prompt,key):
+    """Send a text request through Muse Web's local Gateway."""
     if not key:raise ValueError("Missing MUSE_GATEWAY_KEY")
     return _chat_request("http://127.0.0.1:1413/v1/chat/completions","muse-chat",prompt,key)
+
+def _gateway_json(method="GET",query=None,payload=None,timeout=20):
+    from urllib.parse import urlencode
+    url="http://127.0.0.1:1413/api/chatgpt-web"
+    if query:url+="?"+urlencode(query)
+    data=None if payload is None else json.dumps(payload,ensure_ascii=False).encode("utf-8")
+    headers={"Accept":"application/json"}
+    if data is not None:headers["Content-Type"]="application/json"
+    req=urllib.request.Request(url,data=data,headers=headers,method=method)
+    with urllib.request.urlopen(req,timeout=timeout) as response:
+        raw=response.read(1_000_001)
+    if len(raw)>1_000_000:raise ValueError("GPT Web Gateway response is too large")
+    result=json.loads(raw)
+    if not isinstance(result,dict):raise ValueError("Invalid GPT Web Gateway response")
+    if result.get("error"):raise RuntimeError(str(result["error"]))
+    return result
+
+def chatgpt_web_chat(prompt,key="",timeout=900,poll_interval=2):
+    """Create and wait for one structured-text job through Muse Gateway's GPT Web worker.
+
+    The user's GPT Web Auto Worker and at least one Online account must already be
+    available. This function never enables Auto or changes account settings.
+    """
+    if not isinstance(prompt,str) or not prompt.strip():raise ValueError("Empty GPT Web prompt")
+    auto=_gateway_json(query={"auto":"1"})
+    if not auto.get("enabled"):
+        raise RuntimeError("GPT Web Auto Worker đang tắt. Hãy bật Auto trong Muse Gateway rồi thử lại.")
+    accounts=_gateway_json(query={"accounts":"1"})
+    if not isinstance(accounts,list) or not any(
+        isinstance(a,dict) and a.get("enabled") and a.get("state") in ("online","working")
+        for a in accounts
+    ):
+        raise RuntimeError("GPT Web chưa có tài khoản Online. Kiểm tra tài khoản trong Muse Gateway.")
+    job=_gateway_json(method="POST",payload={
+        "action":"create","kind":"text","prompt":prompt,
+        "label":"Pixel Asset Studio - Game Bible",
+        "required":["context","style","assets"]
+    })
+    job_id=job.get("id")
+    if not isinstance(job_id,str) or not re.fullmatch(r"[a-f0-9]{64}",job_id):
+        raise RuntimeError("GPT Web Gateway không trả về job ID hợp lệ")
+    deadline=time.monotonic()+max(1,int(timeout))
+    while True:
+        status=_gateway_json(query={"id":job_id})
+        state=status.get("status")
+        if state=="complete":
+            result=_gateway_json(query={"id":job_id,"result":"1"})
+            if not all(k in result for k in ("context","style","assets")):
+                raise ValueError("GPT Web result thiếu context/style/assets")
+            return json.dumps(result,ensure_ascii=False)
+        if state=="cancelled":
+            raise RuntimeError("GPT Web job đã bị hủy")
+        if status.get("dispatchState")=="review":
+            detail=str(status.get("lastError") or "Job cần kiểm tra thủ công")
+            raise RuntimeError("GPT Web job cần kiểm tra thủ công: "+detail)
+        if time.monotonic()>=deadline:
+            raise TimeoutError("GPT Web chưa hoàn thành trong thời gian chờ; job được giữ trong Gateway để kiểm tra.")
+        time.sleep(max(0.25,poll_interval))
 
 def plan(root,game,category,style,total,group,key,stop=lambda:False,progress=lambda n,t:None,request=chat,cache_namespace=""):
     if type(total)!=int or not 1<=total<=5000 or type(group)!=int or not 1<=group<=25:raise ValueError("Invalid count")
