@@ -16,7 +16,7 @@ from src.ai.prompt_director import ROUTER_MODELS
 
 def quality_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("Asset QA · V7100");win.geometry("1100x720")
+    win=tk.Toplevel(app.root);win.title("Asset QA · V7200");win.geometry("1100x720")
     win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     ttk.Label(body,text="Visual Quality Control",style="Title.TLabel").pack(anchor="w")

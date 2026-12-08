@@ -10,3 +10,5 @@ projects/
 dist/
 build/
 *.spec
+
+pixelfx/

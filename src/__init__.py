@@ -1,2 +1,2 @@
 """Pixel Asset Studio source package."""
-VERSION = "V7100.0 RC"
+VERSION = "V7200.0 RC"

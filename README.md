@@ -1,4 +1,4 @@
-# Pixel Asset Studio — V7100 RC
+# Pixel Asset Studio — V7200 RC
 
 > 🎧 **Nghiện Truyện Đêm — Kênh YouTube của người phát triển**
 >
@@ -41,6 +41,10 @@ Không cần API OpenAI trực tiếp; nhập ảnh thủ công không cần key
 5. Dùng **Lưu nháp** để tiếp tục hồ sơ/danh sách; **Khôi phục ảnh đã tải** nếu ảnh đã nhận nhưng tách lỗi. Không cần gửi lại chỉ vì lỗi tách lưới.
 
 **V7100:** đổi giao diện dashboard và tích hợp `/v1/tasks` của Muse Gateway (cần bản Gateway có endpoint này). Nếu mất phản hồi trước khi nhận ID, kiểm tra Activity và nhập ảnh gốc thủ công; tool không tự gửi lại. Tạm dừng chỉ ngừng theo dõi tại máy, không hủy tác vụ Gateway.
+
+## VFX Studio (V7200)
+
+Chạy `INSTALL_PIXELFX.cmd` (cần Git và Node.js 18+) để cài mã nguồn MIT Pixelfx riêng, hoặc chọn checkout chính chủ đã có. VFX Studio → render A/B → preset Bright Cozy hoặc AI đề xuất tinh chỉnh → xuất PNG atlas, JSON và Godot SpriteFrames. Không thực thi code do AI sinh, không sửa thư viện gốc. [Xem ảnh so sánh render thực](docs/vfx-demo/comparison.png).
 
 ## Dữ liệu & kiểm thử
 

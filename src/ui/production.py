@@ -6,7 +6,7 @@ from src.factory.production import production_state,new_jobs
 
 def production_window(app):
     reg=app.registry
-    win=tk.Toplevel(app.root);win.title("Production Center · V7100");win.geometry("1120x720");win.minsize(900,580)
+    win=tk.Toplevel(app.root);win.title("Production Center · V7200");win.geometry("1120x720");win.minsize(900,580)
     win.transient(app.root);win.grab_set()
     body=ttk.Frame(win,padding=14);body.pack(fill="both",expand=True)
     header=ttk.Frame(body,style="Panel.TFrame",padding=16);header.pack(fill="x")
@@ -34,7 +34,8 @@ def production_window(app):
     from src.ui.advanced import character_window
     from src.ui.integration import integration_window
     from src.ui.sheet_quality import quality_window
-    for label,fn in (("Game Bible",bible_window),("AI Asset Factory",ai_factory_window),("Hồ sơ nhân vật",character_window),("Đồng nhất nhân vật",consistency_window),("Quét Godot",integration_window),("Kiểm tra ảnh",quality_window)):
+    from src.ui.vfx import vfx_window
+    for label,fn in (("Game Bible",bible_window),("AI Asset Factory",ai_factory_window),("Hồ sơ nhân vật",character_window),("Đồng nhất nhân vật",consistency_window),("Quét Godot",integration_window),("Kiểm tra ảnh",quality_window),("VFX Studio",vfx_window)):
         ttk.Button(top,text=label,command=lambda fn=fn:guard(lambda:open_tool(fn))).pack(side="left",padx=3)
     pane=ttk.Frame(body);pane.pack(fill="both",expand=True,pady=8)
     table=ttk.Treeview(pane,columns=("category","cells","status","action","muse"),show="tree headings",selectmode="extended")

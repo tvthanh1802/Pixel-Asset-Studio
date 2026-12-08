@@ -1,3 +1,10 @@
+# V7200 — VFX Studio
+
+- Kết nối local Pixelfx (244 hiệu ứng tại commit đã kiểm thử), không sao chép thư viện vào repo.
+- Render A/B, preset Bright Cozy, AI vision đề xuất tham số đã kiểm tra, giữ nguồn gốc và seed.
+- Xuất PNG atlas alpha chính xác, Aseprite JSON, Godot SpriteFrames + pivot/attribution; tạo bộ 4 palette.
+- Kiểm tra animation kỹ thuật và hiển thị cảnh báo; không tự duyệt thẩm mỹ hoặc sửa game.
+
 # V7100 — Muse Task API & Dashboard
 
 - Tích hợp giao thức task local từ lib.zip do chủ dự án cung cấp, lưu intent trước POST, Task ID sau phản hồi.
