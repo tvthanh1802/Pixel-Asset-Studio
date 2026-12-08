@@ -4,7 +4,7 @@ from tkinter import ttk,messagebox,filedialog
 from pathlib import Path
 from src.ai.game_bible import *
 from src.ai.asset_factory import inspect_plan,register_plan,next_batch
-from src.ai.prompt_director import chat,router_chat,ROUTER_MODELS
+from src.ai.prompt_director import chat,chatgpt_web_chat,router_chat,router_models,ROUTER_MODELS
 
 def bible_window(app,parent=None,on_close=None):
     reg=app.registry;parent=parent or app.root
@@ -13,12 +13,19 @@ def bible_window(app,parent=None,on_close=None):
     saved=load_bible(reg.root) or {"name":"PixelFantasy","context":PIXEL_CONTEXT,"style":PIXEL_STYLE}
     head=ttk.Frame(body);head.pack(fill="x")
     name=tk.StringVar(value=saved["name"]);pack=tk.StringVar(value="pixelfantasy");maximum=tk.StringVar(value="24")
-    source=tk.StringVar(value="9Router" if os.environ.get("NINEROUTER_KEY") else "Muse Chat")
+    default_source=("9Router" if os.environ.get("NINEROUTER_KEY") else
+                    "Muse Web" if os.environ.get("MUSE_GATEWAY_KEY") else "GPT Web")
+    source=tk.StringVar(value=default_source)
     model=tk.StringVar(value=os.environ.get("NINEROUTER_TEXT_MODEL") or ROUTER_MODELS[0])
     for label,var,width in (("Game",name,20),("Pack",pack,18),("Tối đa (1–60)",maximum,5)):
         ttk.Label(head,text=label).pack(side="left",padx=3);ttk.Entry(head,textvariable=var,width=width).pack(side="left")
-    ttk.Combobox(head,textvariable=source,values=["Muse Chat","9Router"],state="readonly",width=12).pack(side="left",padx=4)
-    ttk.Combobox(head,textvariable=model,values=ROUTER_MODELS,width=25).pack(side="left")
+    source_box=ttk.Combobox(head,textvariable=source,values=["GPT Web","Muse Web","9Router"],state="readonly",width=12)
+    source_box.pack(side="left",padx=4)
+    model_label=ttk.Label(head,text="Model");model_label.pack(side="left",padx=(4,1))
+    model_box=ttk.Combobox(head,textvariable=model,values=ROUTER_MODELS,width=25)
+    model_box.pack(side="left")
+    refresh_model_button=ttk.Button(head,text="Tải model")
+    refresh_model_button.pack(side="left",padx=3)
     tabs=ttk.Notebook(body);tabs.pack(fill="both",expand=True,pady=8)
     def editor(title,value="",height=8):
         pane=ttk.Frame(tabs,padding=8);tabs.add(pane,text=title)
@@ -31,6 +38,34 @@ def bible_window(app,parent=None,on_close=None):
     preview.configure(state="disabled")
     status=tk.StringVar(value="Hồ sơ mẫu PixelFantasy · chỉnh sửa theo tài liệu thật trước khi phân tích")
     ttk.Label(body,textvariable=status,wraplength=980).pack(anchor="w")
+    def provider_controls(*_):
+        provider=source.get()
+        if provider=="9Router":
+            model_label.configure(text="Model 9Router")
+            model_box.configure(values=ROUTER_MODELS,state="normal")
+            refresh_model_button.configure(state="normal")
+            if model.get() in ("muse-chat","Model đang chọn trên ChatGPT Web",""):
+                model.set(os.environ.get("NINEROUTER_TEXT_MODEL") or ROUTER_MODELS[0])
+        elif provider=="Muse Web":
+            model_label.configure(text="Model")
+            model.set("muse-chat")
+            model_box.configure(values=("muse-chat",),state="readonly")
+            refresh_model_button.configure(state="disabled")
+        else:
+            model_label.configure(text="Model (chọn trên ChatGPT Web)")
+            model.set("Model đang chọn trên ChatGPT Web")
+            model_box.configure(values=(),state="disabled")
+            refresh_model_button.configure(state="disabled")
+    def refresh_models():
+        if source.get()!="9Router":raise ValueError("Chỉ 9Router có danh sách model API")
+        key=os.environ.get("NINEROUTER_KEY","").strip()
+        if not key:raise ValueError("Thiếu NINEROUTER_KEY")
+        models=router_models(key)
+        model_box.configure(values=models)
+        if model.get() not in models:model.set(models[0])
+        status.set(f"Đã tải {len(models)} model từ 9Router")
+    source.trace_add("write",provider_controls)
+    refresh_model_button.configure(command=lambda:guard(refresh_models))
     def get(widget):return widget.get("1.0","end-1c").strip()
     def put(widget,value):
         widget.delete("1.0","end");widget.insert("1.0",value)
@@ -61,13 +96,23 @@ def bible_window(app,parent=None,on_close=None):
         p=profile();m=int(maximum.get());existing=known_ids(reg,pack.get())
         prompt=analysis_prompt(p,get(docs),m,existing)
         provider=source.get();selected=model.get().strip()
-        key=os.environ.get("NINEROUTER_KEY" if provider=="9Router" else "MUSE_GATEWAY_KEY","").strip()
-        if not key:raise ValueError("Thiếu key Gateway tương ứng")
+        if provider=="9Router":
+            key=os.environ.get("NINEROUTER_KEY","").strip()
+            if not key:raise ValueError("Thiếu NINEROUTER_KEY")
+            if not selected:raise ValueError("Chọn model 9Router")
+            request=lambda text,api_key:router_chat(text,api_key,selected)
+        elif provider=="Muse Web":
+            key=os.environ.get("MUSE_GATEWAY_KEY","").strip()
+            if not key:raise ValueError("Thiếu MUSE_GATEWAY_KEY")
+            request=chat
+        else:
+            key=""
+            request=chatgpt_web_chat
         if not messagebox.askyesno("AI phân tích",f"Gửi hồ sơ và {len(get(docs))} ký tự tài liệu đã xem trước đến {provider}? Tối đa {m} asset mới. Không tự tạo ảnh.",parent=win):return
         running=True;analyze_button.configure(state="disabled");status.set("Đang phân tích tài liệu…")
         def worker():
             try:
-                reply=router_chat(prompt,key,selected) if provider=="9Router" else chat(prompt,key)
+                reply=request(prompt,key)
                 messages.put(("done",parse_analysis(reply,p["name"],m,existing)))
             except Exception as e:messages.put(("error",str(e)))
         threading.Thread(target=worker,daemon=True).start();win.after(100,poll)
@@ -87,6 +132,7 @@ def bible_window(app,parent=None,on_close=None):
         for widget,field in ((context,"context"),(style,"style"),(docs,"docs"),(assets,"assets")):put(widget,draft[field])
         for var,field in ((name,"name"),(pack,"pack"),(maximum,"maximum"),(source,"source"),(model,"model"),(ref,"reference")):var.set(draft[field])
         status.set("Đã khôi phục bản nháp Game Bible từ workspace")
+    provider_controls()
     def draft_data():
         return dict(name=name.get(),context=get(context),style=get(style),docs=get(docs),assets=get(assets),
                     pack=pack.get(),maximum=maximum.get(),source=source.get(),model=model.get(),reference=ref.get())
