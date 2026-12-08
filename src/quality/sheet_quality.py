@@ -59,7 +59,7 @@ def retry_plan(reg, sid, guidance):
     if not guidance or len(guidance)>1000:
         raise ValueError("Correction required (1–1000 characters)")
     row, spec = reg.get(sid)
-    if row["status"] != "review":
+    if row["status"] != "review" or spec.get("repair_of"):
         raise ValueError("Only review sheets can be revised here")
     # Traverse the root and cap extra attempts across this family.
     from src.ai.provider_assets import revision_family

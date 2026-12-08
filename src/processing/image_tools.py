@@ -111,3 +111,24 @@ def compose_layers(layers):
     result=Image.new("RGBA",size)
     for im in layers:result.alpha_composite(im.convert("RGBA"))
     return result
+
+
+def clean_sprite(image, size, tolerance=12, padding=1, anchor="bottom"):
+    """Remove connected flat border background, crop and fit without distortion."""
+    if not 0<=tolerance<=80 or anchor not in ("bottom","center"):
+        raise ValueError("Invalid cleanup settings")
+    w,h=size
+    if type(padding) is not int or not 0<=padding<min(w,h)/2:
+        raise ValueError("Invalid padding")
+    im=image.convert("RGBA")
+    # Existing transparency is preferable to destructive color guessing.
+    if im.getchannel("A").getextrema()==(255,255):
+        im=remove_border_background(im,tolerance)
+    bounds=im.getchannel("A").getbbox()
+    if not bounds:raise ValueError("Cleanup would remove the whole asset")
+    im=im.crop(bounds)
+    scale=min((w-2*padding)/im.width,(h-2*padding)/im.height)
+    im=im.resize((max(1,round(im.width*scale)),max(1,round(im.height*scale))),Image.Resampling.NEAREST)
+    canvas=Image.new("RGBA",(w,h))
+    canvas.alpha_composite(im,((w-im.width)//2,h-padding-im.height if anchor=="bottom" else (h-im.height)//2))
+    return canvas

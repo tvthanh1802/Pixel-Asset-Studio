@@ -1,3 +1,12 @@
+# V7000 — Production Center & Visual QA
+
+- Trung tâm sản xuất, tận dụng Game Bible, Reference Studio, Character Studio và kiểm kê Godot.
+- AI vision theo ô, phản hồi JSON có kiểm tra và cache gắn với hash ảnh; chỉ tư vấn.
+- Tách nền phẳng/căn sprite có xem trước và undo; ứng viên sửa từng ô, không ghi đè bản đã duyệt.
+- Tham chiếu nhận diện nhân vật theo revision. Giữ queue và cơ chế khôi phục cũ.
+
+---
+
 # V6400 — AI Reference Studio
 
 - 8 ảnh tham chiếu gốc Bright Cozy theo loại asset, tạo bằng AI; riêng ảnh chân dung dùng minh họa anime.

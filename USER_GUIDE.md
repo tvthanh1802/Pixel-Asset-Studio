@@ -1,6 +1,6 @@
 # Pixel Asset Studio — hướng dẫn sử dụng và nghiệm thu
 
-## Quy trình chính V6400
+## Quy trình chính V7000
 
 1. Khởi động 9Router hoặc Muse Gateway, đặt biến môi trường tương ứng như README. Muse dùng cổng 1413, 9Router dùng 20128.
 2. AI Asset Factory → Game Bible: nhập GDD, chọn model, phân tích tối đa 60 asset mỗi lượt. Xem lại mô tả, hồ sơ và mapping trước khi lưu kế hoạch. Có thể dùng danh sách thủ công.
@@ -8,6 +8,15 @@
 4. Chọn Muse hoặc ComfyUI và chạy từng lượt sau khi xác nhận. Tool dừng khi gặp lỗi; không tự gửi lại.
 5. Nếu đã tải ảnh nhưng bước tách thất bại, chọn sheet pending rồi dùng Xử lý → Khôi phục ảnh đã tải. Chọn Có để thử tách lại tại máy; nếu tách sai, chọn Không để lưu ảnh gốc ra file, sửa hoặc dùng nhập ảnh thủ công. Nếu nhập thành công, bản tạm trong SQLite được dọn; atlas review và PNG vẫn còn.
 6. Kiểm tra kỹ ảnh, duyệt và xuất Godot. Các hướng dẫn dưới đây dành cho tính năng phụ trợ và các bản trước.
+
+## Production Center (V7000)
+- Mở Kế hoạch → Production Center V7000. Tạo kế hoạch từ Game Bible, AI Asset Factory hoặc quét tham chiếu Godot tĩnh; quét không tự biết các asset chưa được khai báo.
+- Danh sách hiển thị job mới, chờ tiếp tục, ảnh cần khôi phục, chờ duyệt, ứng viên sửa, đã duyệt và đã xuất. Chọn job mới để chạy lượt có giới hạn; không gửi lại job cũ tự động.
+- Kiểm tra ảnh: xem từng ô, chọn tối đa 16 ô và model hỗ trợ vision qua Muse Chat hoặc 9Router. Xác nhận gửi ảnh/mô tả; AI nhận xét pass/fail/uncertain, không tự duyệt. Kết quả cũ không còn hiệu lực nếu ảnh đã thay đổi. Model không hỗ trợ vision hoặc trả JSON lỗi thì báo lỗi, không tự đổi model hoặc gửi lại.
+- Tách nền/căn sprite tĩnh: chỉ nền phẳng nối với mép, xem trước và xác nhận; có hoàn tác một bước. Tile và animation không tự căn lại để giữ cạnh và baseline.
+- Tạo lại ô: chọn một ô và nhập yêu cầu sửa. Mỗi ô tối đa 2 ứng viên, tạo job 1×1 riêng. Sau khi có ảnh, mở ứng viên trong QA, xem rồi áp dụng vào đúng ô của sheet gốc còn review. Nếu ô gốc đã đổi, ứng viên cũ bị chặn. Không xuất ứng viên riêng; kiểm tra lại và duyệt sheet gốc.
+- Character Consistency: chọn hồ sơ có ảnh riêng, bật đính kèm khi dùng Muse. Ảnh nhận diện và lưới được đóng băng theo revision cho mọi hướng, hành động và chân dung; không bảo đảm AI giữ chính xác mọi đặc điểm.
+- Xuất đã duyệt: kiểm tra đường dẫn và không ghi đè file game khác nội dung. Cần nghiệm thu trong Godot.
 
 ## Reference Studio (V6400)
 - Trong AI Asset Factory hoặc Game Bible, mở Reference Studio. Có 8 mẫu Bright Cozy gốc theo nhóm asset; có thể nhập PNG/JPEG/WebP riêng theo loại. Mẫu mặc định tự chọn cho Art Direction chứa Bright Cozy, ảnh riêng theo loại ưu tiên hơn; không ép phong cách Bright Cozy vào dự án khác.
@@ -20,7 +29,7 @@
 - Cài Python 3.11+ có Tk, chạy START.cmd. Không cần API key nếu nhập PNG thủ công.
 - Sao lưu dự án bằng Sao lưu / khôi phục trước khi cập nhật. Không xóa workspace cũ.
 - Muốn bản nguồn và EXE cùng dùng một workspace, đặt biến môi trường `PIXEL_STUDIO_HOME` trỏ đến thư mục chứa workspace/ và projects/ hiện hữu. Mặc định vẫn dùng thư mục ứng dụng.
-- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v6400. Không tự ghi đè bản build cũ.
+- Chạy BUILD_EXE.cmd để tạo bản độc lập trong dist/v7000. Không tự ghi đè bản build cũ.
 
 ## Sản xuất asset
 1. Kế hoạch → PixelFantasy V10 pack. 50 atlas / 260 ô, chỉ tạo kế hoạch, không tự gửi prompt hoặc phát sinh ảnh.

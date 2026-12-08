@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk,messagebox
 from src.factory.character import profiles
-from src.factory.character_consistency import identity_plan,ACTIONS
+from src.factory.character_consistency import identity_plan,reference_identity_plan,ACTIONS
 
 def consistency_window(app):
     data=profiles(app.registry)
@@ -16,8 +16,15 @@ def consistency_window(app):
     portrait=tk.BooleanVar(value=True);ttk.Checkbutton(win,text="Chân dung 8 biểu cảm",variable=portrait).pack()
     frames=tk.IntVar(value=4);ttk.Label(win,text="Frame mỗi hướng").pack();ttk.Spinbox(win,from_=2,to=8,textvariable=frames,width=5).pack()
     result=tk.Text(win,height=13,wrap="word");result.pack(fill="both",expand=True,padx=14,pady=8)
+    use_ref=tk.BooleanVar(value=app.provider.get()=="Muse")
+    ttk.Checkbutton(win,text="Đính kèm ảnh nhân vật đã lưu (Muse)",variable=use_ref).pack()
     state={}
-    def plan():return identity_plan(data[combo.current()],[a for a,v in choices.items() if v.get()],portrait.get(),frames.get())
+    def plan():
+        args=(data[combo.current()],[a for a,v in choices.items() if v.get()],portrait.get(),frames.get())
+        if use_ref.get():
+            if app.provider.get()!="Muse":raise ValueError("Chọn Muse ở cửa sổ chính")
+            return reference_identity_plan(app.registry,*args)
+        return identity_plan(*args)
     def preview():
         state.clear();result.delete("1.0","end")
         try:

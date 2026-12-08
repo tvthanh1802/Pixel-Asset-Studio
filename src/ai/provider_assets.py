@@ -27,7 +27,7 @@ def provider_prompt(spec,provider="Muse"):
 
 def reference_guidance(spec,provider):
     if provider == "Muse" and spec.get("layout_digest"):
-        return ("\nImage 1 is style only. Image 2 is a technical layout guide only: follow its exact cell positions and proportions, "
+        return (("\nImage 1 defines the character identity; preserve face, hair, clothes and palette. " if spec.get("reference_role")=="identity" else "\nImage 1 is style only. ") + "Image 2 is a technical layout guide only: follow its exact cell positions and proportions, "
                 "not the sample numbers, lines or background. Never draw the guide itself. "
                 "Use only the named subjects in row-major order.")
     return ""

@@ -9,4 +9,4 @@ class TestNavigation(unittest.TestCase):
         self.assertEqual(search_commands(commands,"baO cao"),commands[1:2])
         self.assertEqual(search_commands(commands,""),commands)
         self.assertEqual(search_commands(commands,"unknown"),[])
-        self.assertEqual(VERSION,"V6400.0 RC")
+        self.assertEqual(VERSION,"V7000.0 RC")

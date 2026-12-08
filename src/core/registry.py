@@ -36,6 +36,14 @@ def validate(spec):
         raise ValueError("Invalid reference digest")
     if "layout_digest" in spec and (not spec.get("reference_digest") or not isinstance(spec["layout_digest"],str) or not re.fullmatch(r"[a-f0-9]{64}",spec["layout_digest"])):
         raise ValueError("Invalid layout digest")
+    if spec.get("reference_role") not in (None,"identity"):
+        raise ValueError("Invalid reference role")
+    if "repair_of" in spec:
+        if (not isinstance(spec["repair_of"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}",spec["repair_of"])
+            or spec["repair_of"]==spec["id"] or type(spec.get("repair_index")) is not int
+            or not 1<=spec["repair_index"]<=1024 or not isinstance(spec.get("repair_base"),str)
+            or not re.fullmatch(r"[a-f0-9]{64}",spec["repair_base"]) or spec["rows"]!=1 or spec["cols"]!=1):
+            raise ValueError("Invalid repair candidate")
     paths = [safe_path(c["path"]) for c in spec["cells"]]
     if len(set(paths)) != len(paths):
         raise ValueError("Duplicate paths")
@@ -174,6 +182,23 @@ class Registry:
             backup.write_bytes(paths[index].read_bytes())
             temp.replace(paths[index])
 
+    def replace_cell(self,sheet_id,index,image):
+        """Replace only an explicitly reviewed cell, retaining a reversible backup."""
+        row,spec=self.get(sheet_id)
+        if row["status"]!="review" or type(index) is not int or not 0<=index<len(spec["cells"]):
+            raise ValueError("Select a review cell")
+        image=image.convert("RGBA")
+        if image.size!=(spec["width"],spec["height"]) or not image.getchannel("A").getbbox():
+            raise ValueError("Invalid replacement dimensions or empty image")
+        path=self.cells(sheet_id)[index]
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=path.parent) as stage:
+            stage=Path(stage)
+            replacement=stage/"replacement.png";image.save(replacement)
+            undo=stage/"undo.png";undo.write_bytes(path.read_bytes())
+            undo.replace(path.with_suffix(".undo.png"))
+            replacement.replace(path)
+
     def undo_cell(self,sheet_id,index):
         row,_=self.get(sheet_id)
         if row["status"]!="review":raise ValueError("Only review sheets can be edited")
@@ -235,7 +260,8 @@ class Registry:
         return self.report(sheet_id)
 
     def approve(self, sheet_id):
-        row,_=self.get(sheet_id)
+        row,spec=self.get(sheet_id)
+        if spec.get("repair_of"):raise ValueError("Apply the repair candidate to the original sheet instead")
         if row["status"]!="review": raise ValueError("Only review sheets can be approved")
         self.check(sheet_id)
         with self.db: self.db.execute("UPDATE sheets SET status='approved' WHERE id=?", (sheet_id,))
@@ -291,7 +317,8 @@ def generate(spec, key, base="http://127.0.0.1:1413/v1",root=None):
         if root is None:raise ValueError("Missing reference workspace")
         from src.ai.references import reference_data
         ref=reference_data(root,spec["reference_digest"])
-        prompt_text=payload["prompt"]+f"\nUse the attached image only as an art-style reference, not as a subject to copy. Output aspect ratio {size[0]}:{size[1]}."
+        role=("Preserve the character identity from the attached image, adapt pose and expression to the requested cell." if spec.get("reference_role")=="identity" else "Use the attached image only as an art-style reference, not as a subject to copy.")
+        prompt_text=payload["prompt"]+f"\n{role} Output aspect ratio {size[0]}:{size[1]}."
         parts=[{"type":"text","text":prompt_text},{"type":"image_url","image_url":{"url":ref}}]
         if spec.get("layout_digest"):
             parts.append({"type":"image_url","image_url":{"url":reference_data(root,spec["layout_digest"])}})
